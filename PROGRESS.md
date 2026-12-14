@@ -6,7 +6,10 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 1 Complete** → Ready for **Phase 2 (Market Data Engine)** upon approval.
+- **Active Phase:** **Phase 2 — Market Data Engine** (**In Progress**)
+- **Completed in Phase 2:**
+  - [x] **Feature 2.1 — Market Data Schema & Symbol/Timeframe Registry:** Added Flyway `V2__market_data.sql` (`symbols`, `market_candles`, `funding_rates`, `data_gap_logs`; seeded `BTCUSDT`, `ETHUSDT`, `SOLUSDT` Binance perpetuals) and Spring Boot `/api/market/symbols`, `/api/market/candles`, `/api/market/funding-rates` with strict validation and `BigDecimal` precision.
+    - Verified: `backend-api` `mvn test` **4/4 passed** (including `MarketDataIntegrationTest`).
 - **Completed in Phase 1:**
   - [x] **Feature 1.1 — Modular Monorepo Structure & Skeletons:** `frontend/` (React 19 + TS + Tailwind v4 + `lightweight-charts` v5.4.0), `backend-api/` (Spring Boot 3.4.4, Java 21, Maven), `python-worker/` (FastAPI + `.venv`).
   - [x] **Feature 1.2 — Native PostgreSQL 16 (+ Flyway) & Redis 7 Wiring:** PostgreSQL 16.16 (`tih_db` / `tih_app`) and password-protected Redis 7.0.15 running in WSL2 `Ubuntu-24.04` on `127.0.0.1:5432` and `127.0.0.1:6379`; Flyway `V1__foundation_auth.sql` (`users`, `user_sessions`, `audit_events`); strict UTC JDBC/JVM; live `/api/health` + `/health`.
