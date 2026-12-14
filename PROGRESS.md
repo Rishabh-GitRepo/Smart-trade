@@ -6,14 +6,13 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 2 — Market Data Engine** (**In Progress**)
+- **Active Phase:** **Phase 2 Complete** → Ready for **Phase 3 (Trading Terminal and Charting)** upon approval.
 - **Completed in Phase 2:**
-  - [x] **Feature 2.1 — Market Data Schema & Symbol/Timeframe Registry:** Added Flyway `V2__market_data.sql` (`symbols`, `market_candles`, `funding_rates`, `data_gap_logs`; seeded `BTCUSDT`, `ETHUSDT`, `SOLUSDT` Binance perpetuals) and Spring Boot `/api/market/symbols`, `/api/market/candles`, `/api/market/funding-rates` with strict validation and `BigDecimal` precision.
-    - Verified: `backend-api` `mvn test` **4/4 passed** (including `MarketDataIntegrationTest`).
-  - [x] **Feature 2.2 — Binance Perpetuals REST Ingestion & Rate Limiter:** Implemented `BinanceWeightRateLimiter` (`X-MBX-USED-WEIGHT-1M` + `429` backoff), `BinanceFuturesRestClient` (`/fapi/v1/klines`, `/fapi/v1/fundingRate`), idempotent PostgreSQL upserts, and `/internal/market/ingest/history` + `/funding` endpoints.
-    - Verified: `python-worker` `pytest` **4/4 passed** + live public Binance Futures kline/funding probe succeeded.
-  - [x] **Feature 2.3 — Missing Candle & Duplicate Detection + Gap Backfill:** Added `gap_detector.py` (`detect_gaps`, `count_duplicates`, `scan_and_backfill_gaps`), `/internal/market/gaps/repair`, and Spring Boot `GET /api/market/gaps` endpoint.
-    - Verified: `python-worker` `pytest` **6/6 passed** (artificial gap detected in `data_gap_logs`, backfilled, and marked `backfilled`), `backend-api` `mvn test` **4/4 passed**.
+  - [x] **Feature 2.1 (`1b0b356`) — Market Data Schema & Symbol/Timeframe Registry:** Flyway `V2__market_data.sql` (`symbols`, `market_candles`, `funding_rates`, `data_gap_logs`; seeded `BTCUSDT`, `ETHUSDT`, `SOLUSDT` Binance perpetuals) and Spring Boot `/api/market/symbols`, `/candles`, `/funding-rates`.
+  - [x] **Feature 2.2 (`db0fa91`) — Binance Perpetuals REST Ingestion & Rate Limiter:** `BinanceWeightRateLimiter` (`X-MBX-USED-WEIGHT-1M` + `429` backoff), `BinanceFuturesRestClient` (`/fapi/v1/klines`, `/fapi/v1/fundingRate`), idempotent PostgreSQL upserts, and `/internal/market/ingest/history` + `/funding`.
+  - [x] **Feature 2.3 (`f9af31f`) — Missing Candle & Duplicate Detection + Gap Backfill:** `gap_detector.py` (`detect_gaps`, `count_duplicates`, `scan_and_backfill_gaps`), `/internal/market/gaps/repair`, and Spring Boot `GET /api/market/gaps`.
+  - [x] **Feature 2.4 — Real-Time WebSocket Streamer, Reconnect Recovery & WS Relay:** `BinanceWsStreamer` (combined `kline` + `markPrice` frames, exponential-backoff reconnect + automatic gap recovery, Redis Pub/Sub `tih:pubsub:candles:*` + `tih:tick:*` + closed-bar PostgreSQL persistence), `/internal/market/stream/*`, and Spring Boot `/ws/market` relay (`MarketStreamHandler` + `RedisMarketSubscriber`).
+    - Verified: `python-worker` `pytest` **8/8 passed**; `backend-api` `mvn test` **5/5 passed** (incl. `MarketWebSocketIntegrationTest`); `frontend` build + Vitest **7/7 passed**; live Binance REST sync verified `50` 15m bars + `5` funding rates with `0` gaps for `BTCUSDT`, `ETHUSDT`, `SOLUSDT`.
 - **Completed in Phase 1:**
   - [x] **Feature 1.1 — Modular Monorepo Structure & Skeletons:** `frontend/` (React 19 + TS + Tailwind v4 + `lightweight-charts` v5.4.0), `backend-api/` (Spring Boot 3.4.4, Java 21, Maven), `python-worker/` (FastAPI + `.venv`).
   - [x] **Feature 1.2 — Native PostgreSQL 16 (+ Flyway) & Redis 7 Wiring:** PostgreSQL 16.16 (`tih_db` / `tih_app`) and password-protected Redis 7.0.15 running in WSL2 `Ubuntu-24.04` on `127.0.0.1:5432` and `127.0.0.1:6379`; Flyway `V1__foundation_auth.sql` (`users`, `user_sessions`, `audit_events`); strict UTC JDBC/JVM; live `/api/health` + `/health`.

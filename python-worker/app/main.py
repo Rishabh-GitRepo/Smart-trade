@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 import hmac
 import logging
@@ -8,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from app.config import settings
 from app.market.binance_rest import ALLOWED_INTERVALS, BinanceFuturesRestClient, SUPPORTED_SYMBOLS
+from app.market.binance_ws import BinanceWsStreamer
 from app.market.gap_detector import scan_and_backfill_gaps
 from app.market.rate_limiter import BinanceWeightRateLimiter
 from app.market.repository import upsert_candles, upsert_funding_rates
@@ -146,3 +148,48 @@ async def repair_gaps(req: RepairGapsRequest) -> dict[str, object]:
         scan_limit=req.scan_limit,
     )
     return {"symbol": symbol, "timeframe": req.timeframe, **result}
+
+
+_streamer: BinanceWsStreamer | None = None
+_stream_task: asyncio.Task[None] | None = None
+
+
+@app.post("/internal/market/stream/start", dependencies=[Depends(require_internal_token)])
+async def start_market_stream() -> dict[str, object]:
+    global _streamer, _stream_task
+    if _stream_task is not None and not _stream_task.done():
+        return {"running": True, "alreadyRunning": True}
+    _streamer = BinanceWsStreamer(
+        postgres_dsn=settings.postgres_dsn,
+        redis_host=settings.redis_host,
+        redis_port=settings.redis_port,
+        redis_password=settings.redis_password,
+        rest_client=BinanceFuturesRestClient(settings.binance_fapi_base_url, rate_limiter=_rest_limiter),
+    )
+    _stream_task = asyncio.create_task(_streamer.run())
+    return {"running": True, "alreadyRunning": False}
+
+
+@app.post("/internal/market/stream/stop", dependencies=[Depends(require_internal_token)])
+async def stop_market_stream() -> dict[str, object]:
+    global _stream_task
+    if _streamer is not None:
+        _streamer.stop()
+    if _stream_task is not None and not _stream_task.done():
+        _stream_task.cancel()
+        try:
+            await _stream_task
+        except asyncio.CancelledError:
+            pass
+    _stream_task = None
+    return {"running": False}
+
+
+@app.get("/internal/market/stream/status", dependencies=[Depends(require_internal_token)])
+def market_stream_status() -> dict[str, object]:
+    running = _stream_task is not None and not _stream_task.done()
+    return {
+        "running": running,
+        "reconnectCount": _streamer.reconnect_count if _streamer else 0,
+        "messagesProcessed": _streamer.messages_processed if _streamer else 0,
+    }
