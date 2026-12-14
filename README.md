@@ -36,9 +36,11 @@ TIH uses native Windows services for production-compatible PostgreSQL + Redis wi
    CREATE EXTENSION IF NOT EXISTS timescaledb;
    ```
 
-### 2. Install Native Redis (Memurai or WSL2 Redis)
-- **Option A (Native Windows):** Install **Memurai Developer Edition** (Redis-compatible native Windows service on port `6379`).
-- **Option B (WSL2 Redis):** Inside Ubuntu/WSL2, run `sudo apt update && sudo apt install -y redis-server && sudo service redis-server start` (exposes `127.0.0.1:6379` to Windows).
+### 2. Start PostgreSQL 16 & Redis 7 (Configured in WSL2 `Ubuntu-24.04`)
+PostgreSQL 16.16 (`tih_db`) and Redis 7.0.15 are provisioned in WSL2 `Ubuntu-24.04` and forwarded to Windows `127.0.0.1:5432` and `127.0.0.1:6379`. To ensure WSL2 stays active across sessions, keep one WSL terminal/background session running:
+```powershell
+wsl -d Ubuntu-24.04 -u root -- bash -lc "service postgresql start && service redis-server start && tail -f /dev/null"
+```
 
 ### 3. Configure Environment & Verify Connectivity
 1. Copy placeholders to `.env` (never commit `.env`):

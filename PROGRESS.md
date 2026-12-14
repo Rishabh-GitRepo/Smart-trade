@@ -10,7 +10,9 @@
 - **Completed in Phase 1:**
   - [x] **Feature 1.1 — Modular Monorepo Structure & Skeletons:** Moved Vite/React prototype into `frontend/`, scaffolded `backend-api/` (Spring Boot 3.4.4, Java 21, Maven) and `python-worker/` (FastAPI + `.venv` + `pytest`).
     - Verified: `frontend` (`tsc -b && vite build` + 4 Vitest tests passed), `backend-api` (`mvn test` 1/1 passed), `python-worker` (`pytest` 1/1 passed).
-- **Next Feature:** **Feature 1.2** — Install & verify PostgreSQL + Redis (WSL2 `Ubuntu-24.04` exposing `127.0.0.1:5432` & `127.0.0.1:6379`) and wire Flyway + Redis health checks.
+  - [x] **Feature 1.2 — Native PostgreSQL 16 (+ Flyway) & Redis 7 Wiring:** Installed and started PostgreSQL 16.16 (`tih_db` / `tih_app`) and password-protected Redis 7.0.15 in WSL2 `Ubuntu-24.04` (listening on `127.0.0.1:5432` and `127.0.0.1:6379`); added Flyway migration `V1__foundation_auth.sql` (`users`, `user_sessions`, `audit_events`), strict UTC JDBC/JVM enforcement, and live `/api/health` + `/health` probes.
+    - Verified: `backend-api` (`mvn test` 2/2 passed including `DatabaseAndRedisIntegrationTest`), `python-worker` (`pytest` 1/1 passed against live PostgreSQL + Redis).
+- **Next Feature:** **Feature 1.3** — Authentication (JWT + BCrypt + refresh sessions), RBAC, centralized `@RestControllerAdvice` exception handling, and correlation-ID logging.
 
 ---
 
