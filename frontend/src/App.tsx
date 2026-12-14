@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AuthStatusModal } from './components/auth/AuthStatusModal';
 import { TradingChartCanvas } from './components/chart/TradingChartCanvas';
 import { CommentComposerModal } from './components/inspector/CommentComposerModal';
 import { TradeReasonDrawer } from './components/inspector/TradeReasonDrawer';
@@ -6,6 +7,11 @@ import { StrategyTesterPanel } from './components/layout/StrategyTesterPanel';
 import { TopToolbar } from './components/layout/TopToolbar';
 import { useEngineData } from './hooks/useEngineData';
 import { useReplayController } from './hooks/useReplayController';
+import {
+  fetchBackendHealth,
+  type AuthSession,
+  type BackendHealth,
+} from './services/apiClient';
 import { exportCommentsAsMarkdown } from './services/commentStorage';
 import { computeMetricsUpTo } from './utils/metrics';
 
@@ -40,6 +46,23 @@ export function App() {
 
   const [commentMode, setCommentMode] = useState(false);
   const [showSkipped, setShowSkipped] = useState(true);
+  const [backendHealth, setBackendHealth] = useState<BackendHealth>({ status: 'OFFLINE' });
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const pollHealth = async () => {
+      const next = await fetchBackendHealth();
+      if (active) setBackendHealth(next);
+    };
+    void pollHealth();
+    const timer = window.setInterval(pollHealth, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const visibleBars = useMemo(
     () => run.bars.slice(0, replay.cursorIndex + 1),
@@ -99,6 +122,8 @@ export function App() {
         maxIndex={maxIndex}
         commentMode={commentMode}
         showSkipped={showSkipped}
+        backendHealth={backendHealth}
+        authSession={authSession}
         onTogglePlay={togglePlay}
         onStepForward={stepForward}
         onStepBackward={stepBackward}
@@ -111,6 +136,7 @@ export function App() {
         onUploadFile={loadRunFromFile}
         onExportNotes={handleExportNotes}
         onResetDemo={resetToDemoRun}
+        onOpenAuth={() => setAuthModalOpen(true)}
       />
 
       {loadError && (
@@ -180,6 +206,15 @@ export function App() {
           target={commentTarget}
           onClose={() => setCommentTarget(null)}
           onSave={addComment}
+        />
+      )}
+
+      {authModalOpen && (
+        <AuthStatusModal
+          session={authSession}
+          onClose={() => setAuthModalOpen(false)}
+          onAuthenticated={(next) => setAuthSession(next)}
+          onSignedOut={() => setAuthSession(null)}
         />
       )}
     </div>

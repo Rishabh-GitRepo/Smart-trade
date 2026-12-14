@@ -8,12 +8,14 @@ import {
   Pause,
   Play,
   RotateCcw,
+  ShieldCheck,
   SkipBack,
   SkipForward,
   StepBack,
   StepForward,
   Upload,
 } from 'lucide-react';
+import type { AuthSession, BackendHealth } from '../../services/apiClient';
 import type { EngineRun, ReplayState } from '../../types/engine';
 import { formatUtcTimestamp } from '../../utils/formatters';
 
@@ -23,6 +25,8 @@ interface TopToolbarProps {
   maxIndex: number;
   commentMode: boolean;
   showSkipped: boolean;
+  backendHealth: BackendHealth;
+  authSession: AuthSession | null;
   onTogglePlay: () => void;
   onStepForward: () => void;
   onStepBackward: () => void;
@@ -35,6 +39,7 @@ interface TopToolbarProps {
   onUploadFile: (file: File) => void;
   onExportNotes: () => void;
   onResetDemo: () => void;
+  onOpenAuth: () => void;
 }
 
 const SPEEDS = [1, 2, 4, 10, 20];
@@ -45,6 +50,8 @@ export function TopToolbar({
   maxIndex,
   commentMode,
   showSkipped,
+  backendHealth,
+  authSession,
   onTogglePlay,
   onStepForward,
   onStepBackward,
@@ -57,6 +64,7 @@ export function TopToolbar({
   onUploadFile,
   onExportNotes,
   onResetDemo,
+  onOpenAuth,
 }: TopToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const currentBar = run.bars[replay.cursorIndex];
@@ -229,6 +237,25 @@ export function TopToolbar({
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#161c28] hover:bg-[#1e2636] border border-[#263044] text-slate-200 transition"
+            title={`Backend: ${backendHealth.status} (DB: ${backendHealth.database ?? 'N/A'}, Redis: ${backendHealth.redis ?? 'N/A'})`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                backendHealth.status === 'UP'
+                  ? 'bg-emerald-400'
+                  : backendHealth.status === 'DEGRADED'
+                    ? 'bg-amber-400'
+                    : 'bg-slate-500'
+              }`}
+            />
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+            <span>{authSession ? authSession.user.displayName : 'Sign In'}</span>
+          </button>
         </div>
       </div>
 
