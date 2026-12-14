@@ -6,9 +6,11 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** Phase 1 — Project Foundation (**Plan Ready · Waiting on Native DB Install + User Approval**)
-- **Application Code Written Since Roadmap Sync:** None.
-- **Prior Baseline in `TradingView/src/`:** Standalone React 19 + TypeScript + Tailwind v4 + `lightweight-charts` v5.4.0 Bar Replay & Trade-Reason UI prototype (`tsc -b && vite build` passed; `vitest run` 2 files / 4 tests passed).
+- **Active Phase:** Phase 1 — Project Foundation (**In Progress**)
+- **Completed in Phase 1:**
+  - [x] **Feature 1.1 — Modular Monorepo Structure & Skeletons:** Moved Vite/React prototype into `frontend/`, scaffolded `backend-api/` (Spring Boot 3.4.4, Java 21, Maven) and `python-worker/` (FastAPI + `.venv` + `pytest`).
+    - Verified: `frontend` (`tsc -b && vite build` + 4 Vitest tests passed), `backend-api` (`mvn test` 1/1 passed), `python-worker` (`pytest` 1/1 passed).
+- **Next Feature:** **Feature 1.2** — Install & verify PostgreSQL + Redis (WSL2 `Ubuntu-24.04` exposing `127.0.0.1:5432` & `127.0.0.1:6379`) and wire Flyway + Redis health checks.
 
 ---
 
