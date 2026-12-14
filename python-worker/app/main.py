@@ -5,7 +5,11 @@ import psycopg
 import redis
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from app.config import settings
+from app.market.binance_rest import ALLOWED_INTERVALS, BinanceFuturesRestClient, SUPPORTED_SYMBOLS
+from app.market.rate_limiter import BinanceWeightRateLimiter
+from app.market.repository import upsert_candles, upsert_funding_rates
 
 logging.basicConfig(
     level=logging.INFO,
@@ -79,3 +83,41 @@ def health() -> JSONResponse:
 @app.get("/internal/ping", dependencies=[Depends(require_internal_token)])
 def internal_ping() -> dict[str, str]:
     return {"status": "ok", "service": settings.service_name}
+
+
+class IngestHistoryRequest(BaseModel):
+    symbol: str = Field(..., min_length=3, max_length=32)
+    timeframe: str = Field(default="15m")
+    limit: int = Field(default=500, ge=1, le=1500)
+
+
+class IngestFundingRequest(BaseModel):
+    symbol: str = Field(..., min_length=3, max_length=32)
+    limit: int = Field(default=100, ge=1, le=1000)
+
+
+_rest_limiter = BinanceWeightRateLimiter(settings.binance_max_weight_per_minute)
+
+
+@app.post("/internal/market/ingest/history", dependencies=[Depends(require_internal_token)])
+async def ingest_history(req: IngestHistoryRequest) -> dict[str, object]:
+    symbol = req.symbol.strip().upper()
+    if symbol not in SUPPORTED_SYMBOLS:
+        raise HTTPException(status_code=400, detail=f"Unsupported symbol: {symbol}")
+    if req.timeframe not in ALLOWED_INTERVALS:
+        raise HTTPException(status_code=400, detail=f"Unsupported timeframe: {req.timeframe}")
+    client = BinanceFuturesRestClient(settings.binance_fapi_base_url, rate_limiter=_rest_limiter)
+    rows = await client.fetch_klines(symbol, req.timeframe, limit=req.limit)
+    stored = upsert_candles(settings.postgres_dsn, rows)
+    return {"symbol": symbol, "timeframe": req.timeframe, "fetched": len(rows), "processed": stored}
+
+
+@app.post("/internal/market/ingest/funding", dependencies=[Depends(require_internal_token)])
+async def ingest_funding(req: IngestFundingRequest) -> dict[str, object]:
+    symbol = req.symbol.strip().upper()
+    if symbol not in SUPPORTED_SYMBOLS:
+        raise HTTPException(status_code=400, detail=f"Unsupported symbol: {symbol}")
+    client = BinanceFuturesRestClient(settings.binance_fapi_base_url, rate_limiter=_rest_limiter)
+    rows = await client.fetch_funding_rates(symbol, limit=req.limit)
+    stored = upsert_funding_rates(settings.postgres_dsn, rows)
+    return {"symbol": symbol, "fetched": len(rows), "processed": stored}

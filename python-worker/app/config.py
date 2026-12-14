@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     redis_port: int = 6379
     redis_password: str = ""
 
+    binance_fapi_base_url: str = "https://fapi.binance.com"
+    binance_max_weight_per_minute: int = 1200
+
     model_config = SettingsConfigDict(
         env_file="../.env",
         env_file_encoding="utf-8",
