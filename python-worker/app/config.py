@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     service_name: str = "tih-python-worker"
     python_worker_host: str = "127.0.0.1"
     python_worker_port: int = 8090
+    internal_worker_token: str = ""
 
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5432
