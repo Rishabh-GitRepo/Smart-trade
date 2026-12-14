@@ -12,6 +12,8 @@
     - Verified: `backend-api` `mvn test` **4/4 passed** (including `MarketDataIntegrationTest`).
   - [x] **Feature 2.2 — Binance Perpetuals REST Ingestion & Rate Limiter:** Implemented `BinanceWeightRateLimiter` (`X-MBX-USED-WEIGHT-1M` + `429` backoff), `BinanceFuturesRestClient` (`/fapi/v1/klines`, `/fapi/v1/fundingRate`), idempotent PostgreSQL upserts, and `/internal/market/ingest/history` + `/funding` endpoints.
     - Verified: `python-worker` `pytest` **4/4 passed** + live public Binance Futures kline/funding probe succeeded.
+  - [x] **Feature 2.3 — Missing Candle & Duplicate Detection + Gap Backfill:** Added `gap_detector.py` (`detect_gaps`, `count_duplicates`, `scan_and_backfill_gaps`), `/internal/market/gaps/repair`, and Spring Boot `GET /api/market/gaps` endpoint.
+    - Verified: `python-worker` `pytest` **6/6 passed** (artificial gap detected in `data_gap_logs`, backfilled, and marked `backfilled`), `backend-api` `mvn test` **4/4 passed**.
 - **Completed in Phase 1:**
   - [x] **Feature 1.1 — Modular Monorepo Structure & Skeletons:** `frontend/` (React 19 + TS + Tailwind v4 + `lightweight-charts` v5.4.0), `backend-api/` (Spring Boot 3.4.4, Java 21, Maven), `python-worker/` (FastAPI + `.venv`).
   - [x] **Feature 1.2 — Native PostgreSQL 16 (+ Flyway) & Redis 7 Wiring:** PostgreSQL 16.16 (`tih_db` / `tih_app`) and password-protected Redis 7.0.15 running in WSL2 `Ubuntu-24.04` on `127.0.0.1:5432` and `127.0.0.1:6379`; Flyway `V1__foundation_auth.sql` (`users`, `user_sessions`, `audit_events`); strict UTC JDBC/JVM; live `/api/health` + `/health`.

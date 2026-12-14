@@ -1,6 +1,7 @@
 package com.tih.core.market;
 
 import com.tih.core.market.MarketDtos.CandleDto;
+import com.tih.core.market.MarketDtos.DataGapDto;
 import com.tih.core.market.MarketDtos.FundingRateDto;
 import com.tih.core.market.MarketDtos.SymbolDto;
 import java.sql.Timestamp;
@@ -103,5 +104,31 @@ public class MarketDataRepository {
                 rs.getTimestamp("funding_time_utc").toInstant(),
                 rs.getBigDecimal("funding_rate"),
                 rs.getBigDecimal("mark_price")));
+    }
+
+    public List<DataGapDto> findDataGaps(String exchange, String symbol, int limit) {
+        String sql = "SELECT id, exchange, symbol, timeframe, gap_start_utc, gap_end_utc, missing_bars, status, detected_at, resolved_at "
+                + "FROM data_gap_logs "
+                + "WHERE exchange = :exchange AND symbol = :symbol "
+                + "ORDER BY detected_at DESC LIMIT :limit";
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("exchange", exchange)
+                .addValue("symbol", symbol)
+                .addValue("limit", limit);
+
+        return jdbc.query(sql, params, (rs, rowNum) -> {
+            Timestamp resolved = rs.getTimestamp("resolved_at");
+            return new DataGapDto(
+                    rs.getLong("id"),
+                    rs.getString("exchange"),
+                    rs.getString("symbol"),
+                    rs.getString("timeframe"),
+                    rs.getTimestamp("gap_start_utc").toInstant(),
+                    rs.getTimestamp("gap_end_utc").toInstant(),
+                    rs.getInt("missing_bars"),
+                    rs.getString("status"),
+                    rs.getTimestamp("detected_at").toInstant(),
+                    resolved != null ? resolved.toInstant() : null);
+        });
     }
 }

@@ -37,4 +37,16 @@ public final class MarketDtos {
             Instant fundingTimeUtc,
             BigDecimal fundingRate,
             BigDecimal markPrice) {}
+
+    public record DataGapDto(
+            long id,
+            String exchange,
+            String symbol,
+            String timeframe,
+            Instant gapStartUtc,
+            Instant gapEndUtc,
+            int missingBars,
+            String status,
+            Instant detectedAt,
+            Instant resolvedAt) {}
 }

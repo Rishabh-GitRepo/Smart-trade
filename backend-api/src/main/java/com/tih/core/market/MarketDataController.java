@@ -2,6 +2,7 @@ package com.tih.core.market;
 
 import com.tih.core.common.ApiException;
 import com.tih.core.market.MarketDtos.CandleDto;
+import com.tih.core.market.MarketDtos.DataGapDto;
 import com.tih.core.market.MarketDtos.FundingRateDto;
 import com.tih.core.market.MarketDtos.SymbolDto;
 import java.time.Instant;
@@ -69,6 +70,17 @@ public class MarketDataController {
         String normSymbol = normalizeSymbol(symbol);
         int boundedLimit = Math.max(1, Math.min(500, limit));
         return repository.findFundingRates(normExchange, normSymbol, boundedLimit);
+    }
+
+    @GetMapping("/gaps")
+    public List<DataGapDto> getDataGaps(
+            @RequestParam(defaultValue = "binance_perp") String exchange,
+            @RequestParam String symbol,
+            @RequestParam(defaultValue = "100") int limit) {
+        String normExchange = normalizeExchange(exchange);
+        String normSymbol = normalizeSymbol(symbol);
+        int boundedLimit = Math.max(1, Math.min(500, limit));
+        return repository.findDataGaps(normExchange, normSymbol, boundedLimit);
     }
 
     private static String normalizeExchange(String exchange) {

@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from app.config import settings
 from app.market.binance_rest import ALLOWED_INTERVALS, BinanceFuturesRestClient, SUPPORTED_SYMBOLS
+from app.market.gap_detector import scan_and_backfill_gaps
 from app.market.rate_limiter import BinanceWeightRateLimiter
 from app.market.repository import upsert_candles, upsert_funding_rates
 
@@ -121,3 +122,27 @@ async def ingest_funding(req: IngestFundingRequest) -> dict[str, object]:
     rows = await client.fetch_funding_rates(symbol, limit=req.limit)
     stored = upsert_funding_rates(settings.postgres_dsn, rows)
     return {"symbol": symbol, "fetched": len(rows), "processed": stored}
+
+
+class RepairGapsRequest(BaseModel):
+    symbol: str = Field(..., min_length=3, max_length=32)
+    timeframe: str = Field(default="15m")
+    scan_limit: int = Field(default=2000, ge=2, le=10000)
+
+
+@app.post("/internal/market/gaps/repair", dependencies=[Depends(require_internal_token)])
+async def repair_gaps(req: RepairGapsRequest) -> dict[str, object]:
+    symbol = req.symbol.strip().upper()
+    if symbol not in SUPPORTED_SYMBOLS:
+        raise HTTPException(status_code=400, detail=f"Unsupported symbol: {symbol}")
+    if req.timeframe not in ALLOWED_INTERVALS:
+        raise HTTPException(status_code=400, detail=f"Unsupported timeframe: {req.timeframe}")
+    client = BinanceFuturesRestClient(settings.binance_fapi_base_url, rate_limiter=_rest_limiter)
+    result = await scan_and_backfill_gaps(
+        settings.postgres_dsn,
+        client,
+        symbol=symbol,
+        timeframe=req.timeframe,
+        scan_limit=req.scan_limit,
+    )
+    return {"symbol": symbol, "timeframe": req.timeframe, **result}
