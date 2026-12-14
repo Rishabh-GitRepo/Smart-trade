@@ -1,0 +1,28 @@
+# Node / Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment & Secrets (never commit real credentials)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Java / Maven
+target/
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

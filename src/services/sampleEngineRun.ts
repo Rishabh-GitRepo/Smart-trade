@@ -1,0 +1,348 @@
+import type {
+  CandleBar,
+  ChartComment,
+  EngineRun,
+  EquityPoint,
+  IndicatorPoint,
+  SkippedSignal,
+  TradeRecord,
+} from '../types/engine';
+
+function computeEma(bars: CandleBar[], period: number): IndicatorPoint[] {
+  const k = 2 / (period + 1);
+  let ema = bars[0].close;
+  return bars.map((bar, idx) => {
+    ema = idx === 0 ? bar.close : bar.close * k + ema * (1 - k);
+    return { time: bar.time, value: Number(ema.toFixed(2)) };
+  });
+}
+
+function computeRsi(bars: CandleBar[], period = 14): IndicatorPoint[] {
+  const out: IndicatorPoint[] = [];
+  let avgGain = 0;
+  let avgLoss = 0;
+
+  for (let i = 0; i < bars.length; i += 1) {
+    if (i === 0) {
+      out.push({ time: bars[i].time, value: 50 });
+      continue;
+    }
+    const diff = bars[i].close - bars[i - 1].close;
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? -diff : 0;
+
+    if (i <= period) {
+      avgGain += gain / period;
+      avgLoss += loss / period;
+    } else {
+      avgGain = (avgGain * (period - 1) + gain) / period;
+      avgLoss = (avgLoss * (period - 1) + loss) / period;
+    }
+
+    const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+    const rsi = avgLoss === 0 ? 100 : 100 - 100 / (1 + rs);
+    out.push({ time: bars[i].time, value: Number(rsi.toFixed(2)) });
+  }
+  return out;
+}
+
+/**
+ * Deterministic 180-bar 15m sample dataset representing a Step-1 Engine run
+ * so the user can immediately test Bar Replay, Trade Reasons, and Chart Comments.
+ */
+export function createSampleEngineRun(): {
+  run: EngineRun;
+  starterComments: ChartComment[];
+} {
+  const startTime = Math.floor(Date.UTC(2026, 9, 1, 0, 0, 0) / 1000);
+  const stepSec = 15 * 60;
+  const totalBars = 180;
+  const initialCapital = 100_000;
+
+  // Deterministic pseudo-market path with trends, chop regimes, and breakouts.
+  const bars: CandleBar[] = [];
+  let price = 62_400;
+  for (let i = 0; i < totalBars; i += 1) {
+    const wave =
+      Math.sin(i * 0.14) * 190 +
+      Math.cos(i * 0.37) * 95 +
+      (i >= 35 && i <= 75 ? 48 : 0) +
+      (i >= 80 && i <= 112 ? -42 : 0) +
+      (i >= 120 && i <= 165 ? 36 : 0);
+    const drift = wave * 0.22;
+    const open = price;
+    const close = Math.max(58_000, open + drift);
+    const wickScale = 65 + (i % 7) * 18;
+    const high = Math.max(open, close) + wickScale;
+    const low = Math.min(open, close) - wickScale * 0.85;
+    const volume = Math.round(900 + Math.abs(drift) * 18 + (i % 5) * 210);
+
+    bars.push({
+      time: startTime + i * stepSec,
+      open: Number(open.toFixed(2)),
+      high: Number(high.toFixed(2)),
+      low: Number(low.toFixed(2)),
+      close: Number(close.toFixed(2)),
+      volume,
+    });
+    price = close;
+  }
+
+  const ema20 = computeEma(bars, 20);
+  const ema50 = computeEma(bars, 50);
+  const rsi14 = computeRsi(bars, 14);
+
+  const b = (idx: number) => bars[idx];
+
+  const trades: TradeRecord[] = [
+    {
+      id: 'T-001',
+      side: 'long',
+      entryTime: b(22).time,
+      entryPrice: b(22).close,
+      exitTime: b(33).time,
+      exitPrice: b(33).close,
+      qty: 0.4,
+      fee: 19.8,
+      slippage: 8.5,
+      pnl: Number(((b(33).close - b(22).close) * 0.4 - 28.3).toFixed(2)),
+      pnlPct: Number((((b(33).close - b(22).close) / b(22).close) * 100).toFixed(2)),
+      mae: -145,
+      mfe: 420,
+      stopLoss: Number((b(22).close * 0.992).toFixed(2)),
+      takeProfit: Number((b(22).close * 1.016).toFixed(2)),
+      entryReason:
+        'EMA(20) crossed above EMA(50) while RSI(14) held above 52 with 1.4x average bar volume.',
+      exitReason:
+        'Trailing stop triggered after 2 consecutive lower closes below EMA(20).',
+      researchBasis: 'Step-1 Momentum Trend Cross (no higher-timeframe regime filter yet)',
+      evidence: [
+        { label: 'EMA(20) > EMA(50)', value: `${ema20[22].value} > ${ema50[22].value}`, passed: true },
+        { label: 'RSI(14) Bull Zone', value: `${rsi14[22].value} (> 50)`, passed: true },
+        { label: 'Volume > 1.2x SMA', value: `${b(22).volume} vol`, passed: true },
+        { label: 'Higher-TF Trend Check', value: 'Not implemented in Step 1', passed: false },
+      ],
+      tags: ['step-1', 'trend-follow'],
+    },
+    {
+      id: 'T-002',
+      side: 'long',
+      entryTime: b(42).time,
+      entryPrice: b(42).close,
+      exitTime: b(64).time,
+      exitPrice: b(64).close,
+      qty: 0.45,
+      fee: 22.1,
+      slippage: 11.2,
+      pnl: Number(((b(64).close - b(42).close) * 0.45 - 33.3).toFixed(2)),
+      pnlPct: Number((((b(64).close - b(42).close) / b(42).close) * 100).toFixed(2)),
+      mae: -95,
+      mfe: 910,
+      stopLoss: Number((b(42).close * 0.99).toFixed(2)),
+      takeProfit: Number((b(42).close * 1.022).toFixed(2)),
+      entryReason:
+        'Breakout close above 20-bar range high during steady expansion phase.',
+      exitReason:
+        'Take-profit target hit at +2.2% structural extension.',
+      researchBasis: 'Volatility Expansion Breakout',
+      evidence: [
+        { label: '20-Bar High Breakout', value: `Close ${b(42).close}`, passed: true },
+        { label: 'EMA(20) Slope', value: 'Positive (+0.31%)', passed: true },
+        { label: 'RSI(14) < Overbought', value: `${rsi14[42].value} (< 75)`, passed: true },
+      ],
+      tags: ['step-1', 'winner'],
+    },
+    {
+      id: 'T-003',
+      side: 'long',
+      entryTime: b(78).time,
+      entryPrice: b(78).close,
+      exitTime: b(89).time,
+      exitPrice: b(89).close,
+      qty: 0.5,
+      fee: 24.4,
+      slippage: 14.0,
+      pnl: Number(((b(89).close - b(78).close) * 0.5 - 38.4).toFixed(2)),
+      pnlPct: Number((((b(89).close - b(78).close) / b(78).close) * 100).toFixed(2)),
+      mae: -540,
+      mfe: 45,
+      stopLoss: Number((b(78).close * 0.992).toFixed(2)),
+      takeProfit: Number((b(78).close * 1.018).toFixed(2)),
+      entryReason:
+        'Bought pullback bounce near EMA(20) because Step-1 rule only checks EMA(20) > EMA(50).',
+      exitReason:
+        'Hard stop-loss hit (-0.8%) as downtrend impulse accelerated.',
+      researchBasis: 'Step-1 Dip Buy (KNOWN WEAKNESS: ignores negative slope & distribution)',
+      evidence: [
+        { label: 'EMA(20) > EMA(50)', value: `${ema20[78].value} > ${ema50[78].value}`, passed: true },
+        { label: 'RSI(14) > 45', value: `${rsi14[78].value}`, passed: true },
+        { label: 'Regime / Exhaustion Filter', value: 'Missing in Step 1', passed: false },
+      ],
+      tags: ['step-1', 'failure-case', 'needs-regime-filter'],
+    },
+    {
+      id: 'T-004',
+      side: 'short',
+      entryTime: b(94).time,
+      entryPrice: b(94).close,
+      exitTime: b(111).time,
+      exitPrice: b(111).close,
+      qty: 0.45,
+      fee: 21.5,
+      slippage: 9.8,
+      pnl: Number(((b(94).close - b(111).close) * 0.45 - 31.3).toFixed(2)),
+      pnlPct: Number((((b(94).close - b(111).close) / b(94).close) * 100).toFixed(2)),
+      mae: -110,
+      mfe: 640,
+      stopLoss: Number((b(94).close * 1.008).toFixed(2)),
+      takeProfit: Number((b(94).close * 0.982).toFixed(2)),
+      entryReason:
+        'EMA(20) crossed below EMA(50) with RSI(14) dropping under 44.',
+      exitReason:
+        'Exited on bullish reversal candle piercing EMA(20) to the upside.',
+      researchBasis: 'Trend Breakdown Continuation',
+      evidence: [
+        { label: 'EMA(20) < EMA(50)', value: `${ema20[94].value} < ${ema50[94].value}`, passed: true },
+        { label: 'RSI(14) Bear Zone', value: `${rsi14[94].value} (< 48)`, passed: true },
+      ],
+      tags: ['step-1', 'short'],
+    },
+    {
+      id: 'T-005',
+      side: 'short',
+      entryTime: b(117).time,
+      entryPrice: b(117).close,
+      exitTime: b(125).time,
+      exitPrice: b(125).close,
+      qty: 0.45,
+      fee: 20.9,
+      slippage: 12.6,
+      pnl: Number(((b(117).close - b(125).close) * 0.45 - 33.5).toFixed(2)),
+      pnlPct: Number((((b(117).close - b(125).close) / b(117).close) * 100).toFixed(2)),
+      mae: -460,
+      mfe: 30,
+      stopLoss: Number((b(117).close * 1.008).toFixed(2)),
+      takeProfit: Number((b(117).close * 0.985).toFixed(2)),
+      entryReason:
+        'Lagged EMA(20) < EMA(50) stayed bearish while price had already formed a V-bottom.',
+      exitReason:
+        'Stop-loss hit as price reclaimed EMA(50) on heavy volume.',
+      researchBasis: 'Lagging Moving-Average Short (no structure break confirmation)',
+      evidence: [
+        { label: 'EMA(20) < EMA(50)', value: `${ema20[117].value} < ${ema50[117].value}`, passed: true },
+        { label: 'Price < EMA(20)', value: `Close ${b(117).close} > EMA20 ${ema20[117].value}`, passed: false },
+      ],
+      tags: ['step-1', 'failure-case', 'lagging-signal'],
+    },
+    {
+      id: 'T-006',
+      side: 'long',
+      entryTime: b(132).time,
+      entryPrice: b(132).close,
+      exitTime: b(161).time,
+      exitPrice: b(161).close,
+      qty: 0.5,
+      fee: 24.8,
+      slippage: 10.2,
+      pnl: Number(((b(161).close - b(132).close) * 0.5 - 35.0).toFixed(2)),
+      pnlPct: Number((((b(161).close - b(132).close) / b(132).close) * 100).toFixed(2)),
+      mae: -120,
+      mfe: 880,
+      stopLoss: Number((b(132).close * 0.992).toFixed(2)),
+      takeProfit: Number((b(132).close * 1.022).toFixed(2)),
+      entryReason:
+        'EMA(20) > EMA(50) golden cross confirmed on bar close with rising RSI(14).',
+      exitReason:
+        'End-of-session momentum exit as RSI divergence appeared near upper band.',
+      researchBasis: 'Step-1 Momentum Trend Cross',
+      evidence: [
+        { label: 'EMA(20) > EMA(50)', value: `${ema20[132].value} > ${ema50[132].value}`, passed: true },
+        { label: 'RSI(14) > 52', value: `${rsi14[132].value}`, passed: true },
+        { label: 'Bar Confirmed', value: 'barstate.isconfirmed = true', passed: true },
+      ],
+      tags: ['step-1', 'winner'],
+    },
+  ];
+
+  const skippedSignals: SkippedSignal[] = [
+    {
+      id: 'SKIP-001',
+      time: b(56).time,
+      side: 'long',
+      reason: 'Max concurrent open positions (1) reached while T-002 was still active.',
+      ruleBlockedBy: 'RiskGuard.maxOpenPositions',
+    },
+    {
+      id: 'SKIP-002',
+      time: b(146).time,
+      side: 'long',
+      reason: 'Already holding T-006; pyramiding disabled in Step 1.',
+      ruleBlockedBy: 'PositionSizer.noPyramiding',
+    },
+  ];
+
+  const pnlByExit = new Map<number, number>();
+  for (const t of trades) {
+    pnlByExit.set(t.exitTime, (pnlByExit.get(t.exitTime) ?? 0) + t.pnl);
+  }
+
+  let equity = initialCapital;
+  let peak = initialCapital;
+  const equityCurve: EquityPoint[] = bars.map((bar) => {
+    equity += pnlByExit.get(bar.time) ?? 0;
+    if (equity > peak) peak = equity;
+    const drawdownPct = peak > 0 ? ((equity - peak) / peak) * 100 : 0;
+    return {
+      time: bar.time,
+      equity: Number(equity.toFixed(2)),
+      drawdownPct: Number(drawdownPct.toFixed(2)),
+    };
+  });
+
+  const run: EngineRun = {
+    runId: 'step1-demo-btcusdt-15m',
+    engineVersion: 'Step 1 / 7',
+    strategyName: 'Momentum EMA Cross + RSI (Demo)',
+    symbol: 'BTCUSDT',
+    timeframe: '15m',
+    initialCapital,
+    bars,
+    indicators: [
+      { id: 'ema20', name: 'EMA 20', color: '#38bdf8', pane: 'price', points: ema20 },
+      { id: 'ema50', name: 'EMA 50', color: '#f59e0b', pane: 'price', points: ema50 },
+      { id: 'rsi14', name: 'RSI 14', color: '#a855f7', pane: 'sub', points: rsi14 },
+    ],
+    trades,
+    skippedSignals,
+    equityCurve,
+  };
+
+  const starterComments: ChartComment[] = [
+    {
+      id: 'cmt-seed-1',
+      runId: run.runId,
+      time: b(78).time,
+      price: b(78).close,
+      tradeId: 'T-003',
+      category: 'bug',
+      text: 'Why did the engine enter LONG right as momentum rolled over? Step 2 needs a slope/regime filter before taking dip buys.',
+      engineReply:
+        'Logged evidence shows EMA(20) > EMA(50) was still true from the prior rally, even though price momentum had inverted. Add an EMA(20) slope > 0 gate.',
+      createdAt: '2026-12-14T08:00:00Z',
+      resolved: false,
+    },
+    {
+      id: 'cmt-seed-2',
+      runId: run.runId,
+      time: b(117).time,
+      price: b(117).close,
+      tradeId: 'T-005',
+      category: 'question',
+      text: 'Why did it short here when price had already closed above EMA(20)?',
+      createdAt: '2026-12-14T08:15:00Z',
+      resolved: false,
+    },
+  ];
+
+  return { run, starterComments };
+}
