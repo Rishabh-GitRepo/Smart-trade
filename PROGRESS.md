@@ -6,8 +6,11 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 4 Complete** → Ready for **Phase 5 (Risk and Trading Discipline Engine)** upon approval.
-- **Completed in Phase 4:**
+- **Active Phase:** **Phase 5 — Risk and Trading Discipline Engine (In Progress)**
+- **Completed in Phase 5:**
+  - [x] **Feature 5.1 — Risk Profile Schema, Pre-Trade Questionnaire & Backend Risk Gate:** Flyway `V4__risk_discipline.sql` (`risk_profiles`, `pre_trade_questionnaires`, `orders.questionnaire_id`), `com.tih.core.risk` (`RiskDtos`, `RiskRepository`, `RiskAuditLogger` with `REQUIRES_NEW` transaction for rejected attempts, `RiskDisciplineService`, `RiskDisciplineController`), Redis Emergency Kill Switch (`tih:killswitch:{accountId}`) & Consecutive-Loss Cooldown (`tih:cooldown:{accountId}` TTL), UTC session enforcement, daily trade/loss/drawdown/exposure caps, mandatory pre-trade questionnaire + R:R + SL risk validation inside `PaperExecutionService.placeOrder` (while permitting `reduceOnly` closes).
+    - Verified: `backend-api` `mvn.cmd test` **7/7 tests passed** (including `RiskDisciplineIntegrationTest` and updated `PaperTradingIntegrationTest`).
+- **Completed in Phase 4 (`af1755e`):**
   - [x] **Feature 4.1 (`c4e20a6`) — Virtual Accounts, Orders, Positions, SL/TP & Perpetual Funding Engine:** Flyway `V3__paper_trading.sql` (`trading_accounts`, `positions` with partial unique open-position index, `orders` with `UNIQUE` `idempotency_key`, `fills`, `account_snapshots`), `com.tih.core.paper` (`PaperDtos`, `PaperRepository` with `SELECT ... FOR UPDATE`, `PaperExecutionService`, `PaperTradingController`), live Redis tick evaluation in `RedisMarketSubscriber`, `MARKET`/`LIMIT`/`STOP` order matching, Long/Short netting/flipping, SL/TP auto-triggers, taker/maker fee + slippage modeling, perpetual funding settlement, and CORS `Idempotency-Key` header allowance.
     - Verified: `backend-api` `mvn.cmd test` **6/6 tests passed** (including `PaperTradingIntegrationTest`).
   - [x] **Feature 4.2 — Paper Trading Client, Risk Sizing, Order Ticket & Portfolio Panel:** Added Paper REST clients in `apiClient.ts`, quantitative risk sizing & fee estimation in `utils/paperSizing.ts` + `paperSizing.test.ts`, double-submit guarded `usePaperTrading.ts` hook with client `Idempotency-Key`, `PaperOrderTicket` (BUY/SELL, MARKET/LIMIT/STOP, quick `0.5%`/`1%`/`2%` risk sizer, SL/TP, R:R preview, mark sync), `PaperPortfolioPanel` (Open Positions with live unrealized P&L + close, Orders + cancel, Fills, Closed Trades), and Entry/SL/TP chart price lines on `TradingChartCanvas`.

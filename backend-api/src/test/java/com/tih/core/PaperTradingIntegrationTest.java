@@ -68,7 +68,25 @@ class PaperTradingIntegrationTest {
             String accountId = objectMapper.readTree(accountsRes.getResponse().getContentAsString())
                     .get(0).get("id").asText();
 
-            // 2. MARKET BUY 0.10 BTCUSDT with SL=48000, TP=55000 and Idempotency-Key
+            // 2. Submit mandatory Pre-Trade Questionnaire before MARKET BUY 0.10 BTCUSDT
+            var q1Res = mockMvc.perform(post("/api/risk/questionnaires")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "accountId", accountId,
+                                    "symbol", "BTCUSDT",
+                                    "side", "BUY",
+                                    "setupThesis", "Reclaimed London low with bullish FVG confirmation",
+                                    "invalidationReason", "Break below 48000 swing low",
+                                    "plannedEntry", new BigDecimal("50000"),
+                                    "plannedSl", new BigDecimal("48000"),
+                                    "plannedTp", new BigDecimal("55000"),
+                                    "emotionalState", "CALM"))))
+                    .andExpect(status().isCreated())
+                    .andReturn();
+            String q1Id = objectMapper.readTree(q1Res.getResponse().getContentAsString()).get("id").asText();
+
+            // MARKET BUY 0.10 BTCUSDT with SL=48000, TP=55000, questionnaireId and Idempotency-Key
             String idempKey = "ord-" + UUID.randomUUID();
             String orderBody = objectMapper.writeValueAsString(Map.of(
                     "accountId", accountId,
@@ -77,7 +95,8 @@ class PaperTradingIntegrationTest {
                     "side", "BUY",
                     "qty", new BigDecimal("0.10"),
                     "stopLoss", new BigDecimal("48000"),
-                    "takeProfit", new BigDecimal("55000")));
+                    "takeProfit", new BigDecimal("55000"),
+                    "questionnaireId", q1Id));
 
             var firstPlace = mockMvc.perform(post("/api/paper/orders")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
@@ -118,7 +137,24 @@ class PaperTradingIntegrationTest {
                                     "qty", new BigDecimal("0.20")))))
                     .andExpect(status().isConflict());
 
-            // 4. Resting LIMIT BUY at 49000 -> PENDING, then cancel via DELETE
+            // 4. Submit Pre-Trade Questionnaire & resting LIMIT BUY at 49000 -> PENDING, then cancel via DELETE
+            var q2Res = mockMvc.perform(post("/api/risk/questionnaires")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "accountId", accountId,
+                                    "symbol", "BTCUSDT",
+                                    "side", "BUY",
+                                    "setupThesis", "Pullback add at 49000 demand zone above support",
+                                    "invalidationReason", "Close below 47500",
+                                    "plannedEntry", new BigDecimal("49000"),
+                                    "plannedSl", new BigDecimal("47500"),
+                                    "plannedTp", new BigDecimal("54000"),
+                                    "emotionalState", "FOCUSED"))))
+                    .andExpect(status().isCreated())
+                    .andReturn();
+            String q2Id = objectMapper.readTree(q2Res.getResponse().getContentAsString()).get("id").asText();
+
             var limitRes = mockMvc.perform(post("/api/paper/orders")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -128,7 +164,10 @@ class PaperTradingIntegrationTest {
                                     "orderType", "LIMIT",
                                     "side", "BUY",
                                     "qty", new BigDecimal("0.05"),
-                                    "limitPrice", new BigDecimal("49000")))))
+                                    "limitPrice", new BigDecimal("49000"),
+                                    "stopLoss", new BigDecimal("47500"),
+                                    "takeProfit", new BigDecimal("54000"),
+                                    "questionnaireId", q2Id))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.order.status").value("PENDING"))
                     .andReturn();

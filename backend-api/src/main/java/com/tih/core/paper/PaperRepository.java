@@ -129,13 +129,14 @@ public class PaperRepository {
 
     public OrderDto insertOrder(OrderDto order) {
         jdbc.update(
-                "INSERT INTO orders (id, account_id, idempotency_key, symbol, order_type, side, qty_requested, qty_filled, "
+                "INSERT INTO orders (id, account_id, questionnaire_id, idempotency_key, symbol, order_type, side, qty_requested, qty_filled, "
                         + "price_requested, trigger_price, stop_loss, take_profit, reduce_only, status, reject_reason) "
-                        + "VALUES (:id, :accountId, :idempotencyKey, :symbol, :orderType, :side, :qtyRequested, :qtyFilled, "
+                        + "VALUES (:id, :accountId, :questionnaireId, :idempotencyKey, :symbol, :orderType, :side, :qtyRequested, :qtyFilled, "
                         + ":priceRequested, :triggerPrice, :stopLoss, :takeProfit, :reduceOnly, :status, :rejectReason)",
                 new MapSqlParameterSource()
                         .addValue("id", order.id())
                         .addValue("accountId", order.accountId())
+                        .addValue("questionnaireId", order.questionnaireId())
                         .addValue("idempotencyKey", order.idempotencyKey())
                         .addValue("symbol", order.symbol())
                         .addValue("orderType", order.orderType())
@@ -343,6 +344,7 @@ public class PaperRepository {
         return new OrderDto(
                 rs.getObject("id", UUID.class),
                 rs.getObject("account_id", UUID.class),
+                rs.getObject("questionnaire_id", UUID.class),
                 rs.getString("idempotency_key"),
                 rs.getString("symbol"),
                 rs.getString("order_type"),

@@ -13,6 +13,7 @@ import com.tih.core.paper.PaperDtos.OrderDto;
 import com.tih.core.paper.PaperDtos.PlaceOrderRequest;
 import com.tih.core.paper.PaperDtos.PlaceOrderResult;
 import com.tih.core.paper.PaperDtos.PositionDto;
+import com.tih.core.risk.RiskDisciplineService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -42,14 +43,17 @@ public class PaperExecutionService {
     private final PaperRepository repository;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
+    private final RiskDisciplineService riskService;
 
     public PaperExecutionService(
             PaperRepository repository,
             StringRedisTemplate redisTemplate,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            RiskDisciplineService riskService) {
         this.repository = repository;
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
+        this.riskService = riskService;
     }
 
     @Transactional
@@ -185,13 +189,21 @@ public class PaperExecutionService {
                 : orderType.equals("STOP") && triggerPrice != null ? triggerPrice : refPrice;
         validateMarginAvailability(account, symbol, side, qty, estCheckPrice, openPos.orElse(null));
 
+        riskService.validateExposureOrder(
+                account,
+                req,
+                refPrice,
+                openPos.orElse(null),
+                repository.findOpenPositionsForAccount(account.id()));
+
         Instant now = Instant.now();
         OrderDto order = new OrderDto(
-                UUID.randomUUID(), account.id(), scopedKey, symbol, orderType, side,
+                UUID.randomUUID(), account.id(), req.questionnaireId(), scopedKey, symbol, orderType, side,
                 qty, BigDecimal.ZERO.setScale(PRICE_SCALE, RoundingMode.HALF_UP),
                 limitPrice, triggerPrice, stopLoss, takeProfit, reduceOnly,
                 "PENDING", null, now, now);
         repository.insertOrder(order);
+        riskService.linkQuestionnaireToOrder(req.questionnaireId(), order.id());
 
         List<FillDto> fills = new ArrayList<>();
         boolean immediateFill = switch (orderType) {
@@ -241,7 +253,7 @@ public class PaperExecutionService {
         String closeSide = pos.side().equals("LONG") ? "SELL" : "BUY";
         PlaceOrderRequest req = new PlaceOrderRequest(
                 pos.accountId(), pos.symbol(), "MARKET", closeSide, pos.qty(),
-                null, null, null, null, true, "close-" + positionId + "-" + Instant.now().toEpochMilli());
+                null, null, null, null, true, "close-" + positionId + "-" + Instant.now().toEpochMilli(), null);
         return placeOrder(userId, req, null);
     }
 
@@ -364,7 +376,7 @@ public class PaperExecutionService {
                 boolean makerExit = hitTp; // TP limit exits without taker slippage
 
                 OrderDto autoCloseOrder = new OrderDto(
-                        UUID.randomUUID(), accountId,
+                        UUID.randomUUID(), accountId, null,
                         "auto-" + exitType.toLowerCase() + ":" + pos.id() + ":" + now.toEpochMilli(),
                         symbol, "MARKET", closeSide, pos.qty(),
                         BigDecimal.ZERO.setScale(PRICE_SCALE, RoundingMode.HALF_UP),
@@ -400,6 +412,7 @@ public class PaperExecutionService {
         Optional<PositionDto> openOpt = repository.findOpenPositionForUpdate(accountId, order.symbol());
         BigDecimal realizedPnl = ZERO;
         UUID affectedPositionId;
+        boolean positionClosed = false;
 
         if (openOpt.isEmpty()) {
             String posSide = "BUY".equals(order.side()) ? "LONG" : "SHORT";
@@ -450,6 +463,7 @@ public class PaperExecutionService {
                             scaleMoney(pos.feesTotal().add(fee)), pos.fundingTotal(),
                             pos.openedAt(), now);
                     repository.updatePosition(closed);
+                    positionClosed = true;
 
                     if (cmp > 0) {
                         BigDecimal flipQty = scalePrice(qty.subtract(pos.qty()));
@@ -473,6 +487,10 @@ public class PaperExecutionService {
                 UUID.randomUUID(), accountId, order.id(), affectedPositionId,
                 order.symbol(), order.side(), qty, fillPrice, fee, ZERO, slippageUsd, realizedPnl, now);
         repository.insertFill(fill);
+        if (positionClosed) {
+            riskService.evaluateCooldownAfterPositionClose(
+                    repository.findAccountByIdForUpdate(accountId).orElse(account));
+        }
         return fill;
     }
 

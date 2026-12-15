@@ -33,7 +33,8 @@ public final class PaperDtos {
             BigDecimal stopLoss,
             BigDecimal takeProfit,
             Boolean reduceOnly,
-            String idempotencyKey) {}
+            String idempotencyKey,
+            UUID questionnaireId) {}
 
     public record MarkPriceRequest(
             @NotBlank String symbol,
@@ -84,6 +85,7 @@ public final class PaperDtos {
     public record OrderDto(
             UUID id,
             UUID accountId,
+            UUID questionnaireId,
             String idempotencyKey,
             String symbol,
             String orderType,
