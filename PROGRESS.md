@@ -6,8 +6,11 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 5 Complete** → Ready for **Phase 6 (Trading Journal and Portfolio Analytics)** upon approval.
-- **Completed in Phase 5:**
+- **Active Phase:** **Phase 6 — Trading Journal and Portfolio Analytics (In Progress)**
+- **Completed in Phase 6:**
+  - [x] **Feature 6.1 — Auto-Journaling Schema, Revision Audit, Chart Notes & Reconciled Analytics API:** Flyway `V5__journal_analytics.sql` (`journal_entries`, `journal_revisions`, `chart_comments`), `com.tih.core.journal` (`JournalDtos`, `JournalRepository` joining relationally via `fills -> orders -> pre_trade_questionnaires` by `position_id`, `JournalAnalyticsService`, `JournalController`), auto-drafting journal entries whenever paper positions close in `PaperExecutionService`, PNG/JPEG/WebP screenshot data URI validation (blocking unsafe HTML/SVG payloads), and 1:1 reconciled portfolio KPIs (`winRatePct`, `profitFactor`, `expectancyUsd`, `sharpeRatio`, `sortinoRatio`, `maxDrawdownPct`, `equityCurve`, `sessionBreakdown`, `calendarDays`, `avgDisciplineScore`).
+    - Verified: `backend-api` `mvn.cmd test` **8/8 tests passed** (including `JournalAnalyticsIntegrationTest`).
+- **Completed in Phase 5 (`5795508`):**
   - [x] **Feature 5.1 (`5fe797e`) — Risk Profile Schema, Pre-Trade Questionnaire & Backend Risk Gate:** Flyway `V4__risk_discipline.sql` (`risk_profiles`, `pre_trade_questionnaires`, `orders.questionnaire_id`), `com.tih.core.risk` (`RiskDtos`, `RiskRepository`, `RiskAuditLogger` with `REQUIRES_NEW` transaction for rejected attempts, `RiskDisciplineService`, `RiskDisciplineController`), Redis Emergency Kill Switch (`tih:killswitch:{accountId}`) & Consecutive-Loss Cooldown (`tih:cooldown:{accountId}` TTL), UTC session enforcement, daily trade/loss/drawdown/exposure caps, mandatory pre-trade questionnaire + R:R + SL risk validation inside `PaperExecutionService.placeOrder` (while permitting `reduceOnly` closes).
     - Verified: `backend-api` `mvn.cmd test` **7/7 tests passed** (including `RiskDisciplineIntegrationTest` and updated `PaperTradingIntegrationTest`).
   - [x] **Feature 5.2 — Pre-Trade Questionnaire Modal, Risk Rules Config & Kill Switch UI:** Extended `apiClient.ts` & `usePaperTrading.ts` with Risk & Discipline endpoints, added `PreTradeQuestionnaireModal` (directional SL/TP R:R check, setup thesis, invalidation condition, emotional state block), `RiskSettingsModal` (live daily trades/loss/drawdown/streak telemetry + editable rules & UTC session selector + cooldown reset), and wired Kill Switch toggle, Risk Rules badge, and mandatory Checklist gate into `PaperOrderTicket`.

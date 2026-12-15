@@ -13,6 +13,7 @@ import com.tih.core.paper.PaperDtos.OrderDto;
 import com.tih.core.paper.PaperDtos.PlaceOrderRequest;
 import com.tih.core.paper.PaperDtos.PlaceOrderResult;
 import com.tih.core.paper.PaperDtos.PositionDto;
+import com.tih.core.journal.JournalAnalyticsService;
 import com.tih.core.risk.RiskDisciplineService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,16 +45,19 @@ public class PaperExecutionService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final RiskDisciplineService riskService;
+    private final JournalAnalyticsService journalService;
 
     public PaperExecutionService(
             PaperRepository repository,
             StringRedisTemplate redisTemplate,
             ObjectMapper objectMapper,
-            RiskDisciplineService riskService) {
+            RiskDisciplineService riskService,
+            JournalAnalyticsService journalService) {
         this.repository = repository;
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.riskService = riskService;
+        this.journalService = journalService;
     }
 
     @Transactional
@@ -413,6 +417,7 @@ public class PaperExecutionService {
         BigDecimal realizedPnl = ZERO;
         UUID affectedPositionId;
         boolean positionClosed = false;
+        PositionDto closedSnapshot = null;
 
         if (openOpt.isEmpty()) {
             String posSide = "BUY".equals(order.side()) ? "LONG" : "SHORT";
@@ -464,6 +469,7 @@ public class PaperExecutionService {
                             pos.openedAt(), now);
                     repository.updatePosition(closed);
                     positionClosed = true;
+                    closedSnapshot = closed;
 
                     if (cmp > 0) {
                         BigDecimal flipQty = scalePrice(qty.subtract(pos.qty()));
@@ -490,6 +496,7 @@ public class PaperExecutionService {
         if (positionClosed) {
             riskService.evaluateCooldownAfterPositionClose(
                     repository.findAccountByIdForUpdate(accountId).orElse(account));
+            journalService.autoCreateEntryForClosedPosition(closedSnapshot);
         }
         return fill;
     }
