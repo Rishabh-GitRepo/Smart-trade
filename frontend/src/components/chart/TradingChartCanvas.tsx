@@ -30,6 +30,7 @@ import type {
   SkippedSignal,
   TradeRecord,
 } from '../../types/engine';
+import type { PaperPosition } from '../../services/apiClient';
 import {
   DEFAULT_FIB_LEVELS,
   createDrawingId,
@@ -49,6 +50,7 @@ interface TradingChartCanvasProps {
   showVolume?: boolean;
   drawings?: ChartDrawing[];
   activeTool?: DrawingToolType;
+  activePaperPosition?: PaperPosition | null;
   trades: TradeRecord[];
   skippedSignals: SkippedSignal[];
   comments: ChartComment[];
@@ -78,6 +80,7 @@ export function TradingChartCanvas({
   showVolume = true,
   drawings = [],
   activeTool = 'cursor',
+  activePaperPosition = null,
   trades,
   skippedSignals,
   comments,
@@ -591,7 +594,7 @@ export function TradingChartCanvas({
     markersPlugin.setMarkers(markers);
   }, [bars, indicators, fvgZones, sessions, showVolume, trades, skippedSignals, comments, showSkipped]);
 
-  // 3. Draw Buy -> Sell connector line and SL/TP price lines for the selected trade.
+  // 3. Draw Buy -> Sell connector line and SL/TP price lines for selected replay trade or live paper position.
   useEffect(() => {
     const candleSeries = candleSeriesRef.current;
     const connectorSeries = connectorSeriesRef.current;
@@ -601,6 +604,36 @@ export function TradingChartCanvas({
       candleSeries.removePriceLine(line);
     }
     priceLinesRef.current = [];
+
+    const addPriceLine = (price: number, color: string, title: string, style: LineStyle) => {
+      priceLinesRef.current.push(
+        candleSeries.createPriceLine({
+          price,
+          color,
+          lineWidth: 1,
+          lineStyle: style,
+          axisLabelVisible: true,
+          title,
+        }),
+      );
+    };
+
+    if (activePaperPosition) {
+      connectorSeries.setData([]);
+      addPriceLine(
+        activePaperPosition.avgEntryPrice,
+        activePaperPosition.side === 'LONG' ? '#22c55e' : '#f97316',
+        `${activePaperPosition.side} ${activePaperPosition.qty}`,
+        LineStyle.Dotted,
+      );
+      if (activePaperPosition.sl !== null) {
+        addPriceLine(activePaperPosition.sl, '#ef4444', 'Paper SL', LineStyle.Dashed);
+      }
+      if (activePaperPosition.tp !== null) {
+        addPriceLine(activePaperPosition.tp, '#22c55e', 'Paper TP', LineStyle.Dashed);
+      }
+      return;
+    }
 
     const maxTime = bars.length > 0 ? bars[bars.length - 1].time : 0;
     const selected = trades.find((t) => t.id === selectedTradeId);
@@ -624,43 +657,14 @@ export function TradingChartCanvas({
       connectorSeries.setData([]);
     }
 
-    priceLinesRef.current.push(
-      candleSeries.createPriceLine({
-        price: selected.entryPrice,
-        color: '#38bdf8',
-        lineWidth: 1,
-        lineStyle: LineStyle.Dotted,
-        axisLabelVisible: true,
-        title: `${selected.id} Entry`,
-      }),
-    );
-
+    addPriceLine(selected.entryPrice, '#38bdf8', `${selected.id} Entry`, LineStyle.Dotted);
     if (selected.stopLoss !== undefined) {
-      priceLinesRef.current.push(
-        candleSeries.createPriceLine({
-          price: selected.stopLoss,
-          color: '#ef4444',
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
-          axisLabelVisible: true,
-          title: 'SL',
-        }),
-      );
+      addPriceLine(selected.stopLoss, '#ef4444', 'SL', LineStyle.Dashed);
     }
-
     if (selected.takeProfit !== undefined) {
-      priceLinesRef.current.push(
-        candleSeries.createPriceLine({
-          price: selected.takeProfit,
-          color: '#22c55e',
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
-          axisLabelVisible: true,
-          title: 'TP',
-        }),
-      );
+      addPriceLine(selected.takeProfit, '#22c55e', 'TP', LineStyle.Dashed);
     }
-  }, [selectedTradeId, trades, bars]);
+  }, [selectedTradeId, trades, bars, activePaperPosition]);
 
   const activeBar = hovered ?? bars[bars.length - 1];
 

@@ -4,6 +4,7 @@ import {
   fetchMarketCandles,
   fetchMarketSymbols,
   loginAccount,
+  placePaperOrder,
 } from './apiClient';
 
 describe('apiClient', () => {
@@ -95,5 +96,36 @@ describe('apiClient', () => {
     expect(candles).toHaveLength(1);
     expect(candles[0].close).toBe(50050);
     expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/market/candles?exchange=binance_perp&symbol=BTCUSDT&timeframe=15m&limit=250');
+  });
+
+  it('sends Idempotency-Key and Bearer token when placing a paper order', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          order: { id: 'o1', symbol: 'BTCUSDT', orderType: 'MARKET', side: 'BUY', qtyRequested: 0.1, qtyFilled: 0.1, status: 'FILLED' },
+          idempotentReplay: false,
+          account: { id: 'a1', balance: 9997.5, equity: 9997.5 },
+          fills: [],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    const res = await placePaperOrder(
+      'jwt-token',
+      {
+        accountId: 'a1',
+        symbol: 'BTCUSDT',
+        orderType: 'MARKET',
+        side: 'BUY',
+        qty: 0.1,
+      },
+      'ui-test-key-123',
+    );
+    expect(res.order.status).toBe('FILLED');
+    const [, reqInit] = fetchSpy.mock.calls[0];
+    const headers = (reqInit?.headers ?? {}) as Record<string, string>;
+    expect(headers['Idempotency-Key']).toBe('ui-test-key-123');
+    expect(headers.Authorization).toBe('Bearer jwt-token');
   });
 });

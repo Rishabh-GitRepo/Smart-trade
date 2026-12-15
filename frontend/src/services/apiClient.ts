@@ -52,6 +52,119 @@ export interface FundingRateEntry {
   markPrice: number;
 }
 
+export interface PaperAccount {
+  id: string;
+  userId: string;
+  name: string;
+  accountMode: string;
+  broker: string;
+  currency: string;
+  initialBalance: number;
+  balance: number;
+  equity: number;
+  peakEquity: number;
+  leverage: number;
+  takerFeeBps: number;
+  makerFeeBps: number;
+  slippageBps: number;
+  readOnly: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaperPosition {
+  id: string;
+  accountId: string;
+  symbol: string;
+  side: 'LONG' | 'SHORT';
+  status: 'OPEN' | 'CLOSED';
+  qty: number;
+  avgEntryPrice: number;
+  avgExitPrice: number | null;
+  sl: number | null;
+  tp: number | null;
+  realizedPnl: number;
+  unrealizedPnl: number;
+  feesTotal: number;
+  fundingTotal: number;
+  openedAt: string;
+  closedAt: string | null;
+}
+
+export interface PaperOrder {
+  id: string;
+  accountId: string;
+  idempotencyKey: string;
+  symbol: string;
+  orderType: 'MARKET' | 'LIMIT' | 'STOP';
+  side: 'BUY' | 'SELL';
+  qtyRequested: number;
+  qtyFilled: number;
+  priceRequested: number | null;
+  triggerPrice: number | null;
+  stopLoss: number | null;
+  takeProfit: number | null;
+  reduceOnly: boolean;
+  status: 'PENDING' | 'FILLED' | 'CANCELLED' | 'REJECTED';
+  rejectReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaperFill {
+  id: string;
+  accountId: string;
+  orderId: string;
+  positionId: string | null;
+  symbol: string;
+  side: 'BUY' | 'SELL';
+  qty: number;
+  price: number;
+  fee: number;
+  fundingCost: number;
+  slippage: number;
+  realizedPnl: number;
+  executedAt: string;
+}
+
+export interface PaperEquitySnapshot {
+  tsUtc: string;
+  balance: number;
+  equity: number;
+  drawdownPct: number;
+  marginUsed: number;
+}
+
+export interface PaperAccountSummary {
+  account: PaperAccount;
+  openPositions: PaperPosition[];
+  closedPositions: PaperPosition[];
+  orders: PaperOrder[];
+  recentFills: PaperFill[];
+  equitySnapshots: PaperEquitySnapshot[];
+}
+
+export interface PlacePaperOrderPayload {
+  accountId: string;
+  symbol: string;
+  orderType: 'MARKET' | 'LIMIT' | 'STOP';
+  side: 'BUY' | 'SELL';
+  qty: number;
+  limitPrice?: number;
+  triggerPrice?: number;
+  stopLoss?: number;
+  takeProfit?: number;
+  reduceOnly?: boolean;
+  idempotencyKey?: string;
+}
+
+export interface PlacePaperOrderResult {
+  order: PaperOrder;
+  idempotentReplay: boolean;
+  account: PaperAccount;
+  fills: PaperFill[];
+}
+
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -166,5 +279,65 @@ export function fetchFundingRates(
   });
   return requestJson<FundingRateEntry[]>(`/api/market/funding-rates?${qs.toString()}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchPaperAccounts(accessToken: string): Promise<PaperAccount[]> {
+  return requestJson<PaperAccount[]>('/api/paper/accounts', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchPaperAccountSummary(
+  accessToken: string,
+  accountId: string,
+): Promise<PaperAccountSummary> {
+  return requestJson<PaperAccountSummary>(`/api/paper/accounts/${accountId}/summary`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function placePaperOrder(
+  accessToken: string,
+  payload: PlacePaperOrderPayload,
+  idempotencyKey: string,
+): Promise<PlacePaperOrderResult> {
+  return requestJson<PlacePaperOrderResult>('/api/paper/orders', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Idempotency-Key': idempotencyKey,
+    },
+    body: JSON.stringify({ ...payload, idempotencyKey }),
+  });
+}
+
+export function cancelPaperOrder(accessToken: string, orderId: string): Promise<PaperOrder> {
+  return requestJson<PaperOrder>(`/api/paper/orders/${orderId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function closePaperPosition(
+  accessToken: string,
+  positionId: string,
+): Promise<PlacePaperOrderResult> {
+  return requestJson<PlacePaperOrderResult>(`/api/paper/positions/${positionId}/close`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function evaluatePaperMarkPrice(
+  accessToken: string,
+  accountId: string,
+  symbol: string,
+  markPrice: number,
+): Promise<PaperAccountSummary> {
+  return requestJson<PaperAccountSummary>(`/api/paper/accounts/${accountId}/evaluate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ symbol, markPrice }),
   });
 }

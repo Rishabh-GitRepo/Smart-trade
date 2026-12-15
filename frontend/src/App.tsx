@@ -8,8 +8,11 @@ import { TradeReasonDrawer } from './components/inspector/TradeReasonDrawer';
 import { StrategyTesterPanel } from './components/layout/StrategyTesterPanel';
 import { TopToolbar } from './components/layout/TopToolbar';
 import { WatchlistSidebar } from './components/market/WatchlistSidebar';
+import { PaperOrderTicket } from './components/paper/PaperOrderTicket';
+import { PaperPortfolioPanel } from './components/paper/PaperPortfolioPanel';
 import { useEngineData } from './hooks/useEngineData';
 import { useLiveMarketFeed } from './hooks/useLiveMarketFeed';
+import { usePaperTrading } from './hooks/usePaperTrading';
 import { useReplayController } from './hooks/useReplayController';
 import {
   fetchBackendHealth,
@@ -69,6 +72,7 @@ export function App() {
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const liveFeed = useLiveMarketFeed(authSession);
+  const paper = usePaperTrading(authSession, liveFeed.feedMode === 'live');
 
   const activeDrawingScope = useMemo(
     () =>
@@ -292,6 +296,13 @@ export function App() {
             showVolume={indicatorConfig.volume}
             drawings={drawings}
             activeTool={activeDrawingTool}
+            activePaperPosition={
+              liveFeed.feedMode === 'live'
+                ? paper.summary?.openPositions.find(
+                    (p) => p.symbol === liveFeed.selectedSymbol,
+                  ) ?? null
+                : null
+            }
             trades={liveFeed.feedMode === 'live' ? [] : visibleTrades}
             skippedSignals={liveFeed.feedMode === 'live' ? [] : visibleSkipped}
             comments={liveFeed.feedMode === 'live' ? [] : comments}
@@ -311,7 +322,7 @@ export function App() {
           />
         </div>
 
-        {liveFeed.feedMode === 'replay' && (
+        {liveFeed.feedMode === 'replay' ? (
           <TradeReasonDrawer
             run={run}
             trade={selectedTrade}
@@ -327,11 +338,27 @@ export function App() {
             }
             onToggleResolveComment={toggleCommentResolved}
           />
+        ) : (
+          <PaperOrderTicket
+            symbol={liveFeed.selectedSymbol}
+            currentPrice={
+              liveFeed.tickers[liveFeed.selectedSymbol]?.price ??
+              activeBars[activeBars.length - 1]?.close
+            }
+            authenticated={Boolean(authSession)}
+            summary={paper.summary}
+            submitting={paper.submitting}
+            error={paper.error}
+            lastNotice={paper.lastNotice}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onSubmitOrder={paper.submitOrder}
+            onSyncMarkPrice={(sym, price) => void paper.evaluateMarkPrice(sym, price)}
+          />
         )}
       </div>
 
-      {/* Bottom Strategy Tester / Trade Reasons / Notes */}
-      {liveFeed.feedMode === 'replay' && (
+      {/* Bottom Strategy Tester (Replay) or Paper Portfolio (Live) */}
+      {liveFeed.feedMode === 'replay' ? (
         <StrategyTesterPanel
           metrics={metrics}
           initialCapital={run.initialCapital}
@@ -349,6 +376,13 @@ export function App() {
           onJumpToTime={(time) => jumpToTime(time)}
           onToggleResolveComment={toggleCommentResolved}
           onDeleteComment={deleteComment}
+        />
+      ) : (
+        <PaperPortfolioPanel
+          summary={paper.summary}
+          livePrices={liveFeed.tickers}
+          onCancelOrder={(orderId) => void paper.cancelOrder(orderId)}
+          onClosePosition={(posId) => void paper.closePosition(posId)}
         />
       )}
 
