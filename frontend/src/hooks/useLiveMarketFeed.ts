@@ -25,8 +25,11 @@ export interface WatchlistTicker {
   updatedAt?: string;
 }
 
-export function useLiveMarketFeed(authSession: AuthSession | null) {
-  const [feedMode, setFeedMode] = useState<FeedMode>('replay');
+export function useLiveMarketFeed(
+  authSession: AuthSession | null,
+  initialFeedMode: FeedMode = 'replay',
+) {
+  const [feedMode, setFeedMode] = useState<FeedMode>(initialFeedMode);
   const [symbols, setSymbols] = useState<MarketSymbol[]>(DEFAULT_WATCHLIST_SYMBOLS);
   const [selectedSymbol, setSelectedSymbol] = useState<string>('BTCUSDT');
   const [selectedTimeframe, setSelectedTimeframe] = useState<SupportedTimeframe>('15m');

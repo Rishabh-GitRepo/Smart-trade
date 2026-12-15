@@ -7,6 +7,7 @@ import { formatPrice } from '../../utils/formatters';
 interface WatchlistSidebarProps {
   open: boolean;
   feedMode: FeedMode;
+  hideModeSwitch?: boolean;
   symbols: MarketSymbol[];
   selectedSymbol: string;
   wsStatus: WsConnectionStatus;
@@ -21,6 +22,7 @@ interface WatchlistSidebarProps {
 export function WatchlistSidebar({
   open,
   feedMode,
+  hideModeSwitch = false,
   symbols,
   selectedSymbol,
   wsStatus,
@@ -55,7 +57,7 @@ export function WatchlistSidebar({
   const WsIcon = wsBadge.Icon;
 
   return (
-    <aside className="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#1e2536] bg-[#0b0e14] flex flex-col max-h-72 lg:max-h-none">
+    <aside className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-[#2a2e39] bg-[#131722] flex flex-col max-h-56 md:max-h-none">
       {/* Header */}
       <div className="px-3 py-2 border-b border-[#1e2536] flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
@@ -86,7 +88,8 @@ export function WatchlistSidebar({
       </div>
 
       {/* Mode Switch */}
-      <div className="p-2 border-b border-[#1e2536] grid grid-cols-2 gap-1 bg-[#0f131b]">
+      {!hideModeSwitch && (
+        <div className="p-2 border-b border-[#1e2536] grid grid-cols-2 gap-1 bg-[#0f131b]">
         <button
           type="button"
           onClick={() => onSelectMode('replay')}
@@ -109,7 +112,8 @@ export function WatchlistSidebar({
         >
           Live Market
         </button>
-      </div>
+        </div>
+      )}
 
       {/* Search */}
       <div className="p-2 border-b border-[#1e2536]">

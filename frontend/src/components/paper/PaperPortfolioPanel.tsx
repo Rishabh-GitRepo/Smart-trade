@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BookOpen, Image, XCircle } from 'lucide-react';
 import type {
   JournalEntry,
@@ -7,8 +7,18 @@ import type {
 } from '../../services/apiClient';
 import { computeUnrealizedPnlClient } from '../../utils/paperSizing';
 import { formatPrice } from '../../utils/formatters';
-import { PortfolioAnalyticsView } from '../journal/PortfolioAnalyticsView';
-import { MarketIntelligenceView } from '../quant/MarketIntelligenceView';
+
+const PortfolioAnalyticsView = lazy(() =>
+  import('../journal/PortfolioAnalyticsView').then((m) => ({
+    default: m.PortfolioAnalyticsView,
+  })),
+);
+
+const MarketIntelligenceView = lazy(() =>
+  import('../quant/MarketIntelligenceView').then((m) => ({
+    default: m.MarketIntelligenceView,
+  })),
+);
 
 interface PaperPortfolioPanelProps {
   summary: PaperAccountSummary | null;
@@ -57,7 +67,7 @@ export function PaperPortfolioPanel({
   }, 0);
 
   return (
-    <section className="h-52 border-t border-[#1e2536] bg-[#0b0e14] flex flex-col">
+    <section className="h-56 bg-[#131722] flex flex-col">
       {/* Header Tabs */}
       <div className="px-3 py-1.5 border-b border-[#1e2536] flex flex-wrap items-center justify-between gap-2 bg-[#0f131b]">
         <div className="flex items-center gap-1.5 text-xs">
@@ -427,14 +437,20 @@ export function PaperPortfolioPanel({
           </table>
         )}
 
-        {tab === 'analytics' && <PortfolioAnalyticsView analytics={analytics} />}
+        {tab === 'analytics' && (
+          <Suspense fallback={<div className="p-4 text-xs text-[#787b86]">Loading analytics...</div>}>
+            <PortfolioAnalyticsView analytics={analytics} />
+          </Suspense>
+        )}
 
         {tab === 'intelligence' && (
-          <MarketIntelligenceView
-            accessToken={accessToken}
-            symbol={selectedSymbol ?? 'BTCUSDT'}
-            timeframe={selectedTimeframe ?? '15m'}
-          />
+          <Suspense fallback={<div className="p-4 text-xs text-[#787b86]">Loading market intelligence...</div>}>
+            <MarketIntelligenceView
+              accessToken={accessToken}
+              symbol={selectedSymbol ?? 'BTCUSDT'}
+              timeframe={selectedTimeframe ?? '15m'}
+            />
+          </Suspense>
         )}
       </div>
     </section>

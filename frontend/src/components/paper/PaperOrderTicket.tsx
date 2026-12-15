@@ -168,7 +168,7 @@ export function PaperOrderTicket({
   };
 
   return (
-    <aside className="w-full lg:w-72 shrink-0 border-t lg:border-t-0 lg:border-l border-[#1e2536] bg-[#0b0e14] flex flex-col overflow-y-auto">
+    <aside className="w-full md:w-68 shrink-0 border-t md:border-t-0 md:border-l border-[#2a2e39] bg-[#131722] flex flex-col max-h-64 md:max-h-none overflow-y-auto">
       {/* Header & Account Equity */}
       <div className="px-3 py-2 border-b border-[#1e2536] flex items-center justify-between gap-2">
         <div>

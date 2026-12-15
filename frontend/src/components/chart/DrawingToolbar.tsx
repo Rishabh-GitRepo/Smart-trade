@@ -37,7 +37,7 @@ export function DrawingToolbar({
   onClearAll,
 }: DrawingToolbarProps) {
   return (
-    <div className="w-10 shrink-0 border-r border-[#1e2536] bg-[#0b0e14] py-2 flex flex-col items-center gap-1.5 select-none">
+    <div className="w-10 shrink-0 border-r border-[#2a2e39] bg-[#131722] py-2 flex flex-col items-center gap-1.5 select-none">
       {TOOLS.map(({ id, label, Icon }) => {
         const active = activeTool === id;
         return (
