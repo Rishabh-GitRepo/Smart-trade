@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AreaSeries,
   BarSeries,
+  BaselineSeries,
   CandlestickSeries,
   ColorType,
   CrosshairMode,
   HistogramSeries,
   LineSeries,
   LineStyle,
+  LineType,
   createChart,
   createSeriesMarkers,
   type IChartApi,
@@ -19,6 +21,8 @@ import {
 } from 'lightweight-charts';
 import { Maximize2, MessageSquarePlus, Minimize2 } from 'lucide-react';
 import {
+  computeBaselinePrice,
+  computeMaxVolume,
   formatSingleBarPoint,
   mapBarsToSeriesData,
   toHeikinAshiBars,
@@ -76,7 +80,9 @@ interface TradingChartCanvasProps {
   onPendingAnchorChange?: (hasPending: boolean) => void;
 }
 
-type MainPriceSeries = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area'>;
+type MainPriceSeries = ISeriesApi<
+  'Candlestick' | 'Bar' | 'Line' | 'Area' | 'Baseline' | 'Histogram'
+>;
 
 function createMainPriceSeries(chart: IChartApi, style: ChartSeriesStyle): MainPriceSeries {
   switch (style) {
@@ -84,6 +90,7 @@ function createMainPriceSeries(chart: IChartApi, style: ChartSeriesStyle): MainP
       return chart.addSeries(BarSeries, {
         upColor: '#089981',
         downColor: '#f23645',
+        openVisible: true,
         thinBars: false,
       });
     case 'hollow_candles':
@@ -95,10 +102,34 @@ function createMainPriceSeries(chart: IChartApi, style: ChartSeriesStyle): MainP
         wickUpColor: '#089981',
         wickDownColor: '#f23645',
       });
+    case 'high_low':
+      return chart.addSeries(CandlestickSeries, {
+        upColor: '#089981',
+        downColor: '#f23645',
+        borderVisible: false,
+        wickVisible: false,
+      });
     case 'line':
       return chart.addSeries(LineSeries, {
         color: '#2962ff',
         lineWidth: 2,
+        lineType: LineType.Simple,
+        pointMarkersVisible: false,
+      });
+    case 'line_markers':
+      return chart.addSeries(LineSeries, {
+        color: '#2962ff',
+        lineWidth: 2,
+        lineType: LineType.Simple,
+        pointMarkersVisible: true,
+        pointMarkersRadius: 3,
+      });
+    case 'step_line':
+      return chart.addSeries(LineSeries, {
+        color: '#2962ff',
+        lineWidth: 2,
+        lineType: LineType.WithSteps,
+        pointMarkersVisible: false,
       });
     case 'area':
       return chart.addSeries(AreaSeries, {
@@ -107,6 +138,31 @@ function createMainPriceSeries(chart: IChartApi, style: ChartSeriesStyle): MainP
         bottomColor: 'rgba(41, 98, 255, 0.02)',
         lineWidth: 2,
       });
+    case 'hlc_area':
+      return chart.addSeries(AreaSeries, {
+        lineColor: '#089981',
+        topColor: 'rgba(8, 153, 129, 0.28)',
+        bottomColor: 'rgba(8, 153, 129, 0.03)',
+        lineWidth: 2,
+      });
+    case 'baseline':
+      return chart.addSeries(BaselineSeries, {
+        baseValue: { type: 'price', price: 0 },
+        topLineColor: '#089981',
+        topFillColor1: 'rgba(8, 153, 129, 0.30)',
+        topFillColor2: 'rgba(8, 153, 129, 0.03)',
+        bottomLineColor: '#f23645',
+        bottomFillColor1: 'rgba(242, 54, 69, 0.03)',
+        bottomFillColor2: 'rgba(242, 54, 69, 0.30)',
+        lineWidth: 2,
+      });
+    case 'columns':
+      return chart.addSeries(HistogramSeries, {
+        color: '#089981',
+        priceLineVisible: true,
+        lastValueVisible: true,
+      });
+    case 'volume_candles':
     case 'heikin_ashi':
     case 'candles':
     default:
@@ -532,10 +588,17 @@ export function TradingChartCanvas({
     const renderBars = chartStyle === 'heikin_ashi' ? toHeikinAshiBars(bars) : bars;
     const maxTime = bars[bars.length - 1].time;
 
+    if (chartStyle === 'baseline') {
+      (candleSeries as ISeriesApi<'Baseline'>).applyOptions({
+        baseValue: { type: 'price', price: computeBaselinePrice(bars) },
+      });
+    }
+
     if (sync.mode === 'incremental') {
       const tail = bars[bars.length - 1];
       const renderTail = renderBars[renderBars.length - 1];
-      candleSeries.update(formatSingleBarPoint(renderTail, chartStyle));
+      const maxVolume = chartStyle === 'volume_candles' ? computeMaxVolume(renderBars) : 0;
+      candleSeries.update(formatSingleBarPoint(renderTail, chartStyle, maxVolume));
       if (showVolume) {
         volumeSeries.update({
           time: tail.time as Time,

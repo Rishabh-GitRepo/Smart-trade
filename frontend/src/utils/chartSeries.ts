@@ -2,77 +2,58 @@ import type { Time } from 'lightweight-charts';
 import type { CandleBar } from '../types/engine';
 
 export type ChartSeriesStyle =
-  | 'candles'
   | 'bars'
+  | 'candles'
   | 'hollow_candles'
+  | 'volume_candles'
   | 'heikin_ashi'
   | 'line'
-  | 'area';
+  | 'line_markers'
+  | 'step_line'
+  | 'area'
+  | 'hlc_area'
+  | 'baseline'
+  | 'columns'
+  | 'high_low';
+
+export type ChartStyleGroup =
+  | 'candles_bars'
+  | 'lines'
+  | 'areas_baseline'
+  | 'columns_range';
 
 export interface ChartStyleOption {
   id: ChartSeriesStyle;
   label: string;
   shortLabel: string;
-  group: 'standard' | 'other';
-  description: string;
+  group: ChartStyleGroup;
 }
 
 export const CHART_SERIES_STYLES: readonly ChartStyleOption[] = [
-  {
-    id: 'candles',
-    label: 'Standard Candle',
-    shortLabel: 'Standard Candle',
-    group: 'standard',
-    description: 'Normal filled OHLC candlesticks (Default)',
-  },
-  {
-    id: 'bars',
-    label: 'Standard Bar',
-    shortLabel: 'Standard Bar',
-    group: 'standard',
-    description: 'Traditional Western OHLC open/close tick bars',
-  },
-  {
-    id: 'hollow_candles',
-    label: 'Hollow Candles',
-    shortLabel: 'Hollow',
-    group: 'other',
-    description: 'Hollow bullish bodies, filled bearish bodies',
-  },
-  {
-    id: 'heikin_ashi',
-    label: 'Heikin Ashi',
-    shortLabel: 'HA',
-    group: 'other',
-    description: 'Smoothed trend-averaged candlesticks (display only)',
-  },
-  {
-    id: 'line',
-    label: 'Line',
-    shortLabel: 'Line',
-    group: 'other',
-    description: 'Continuous closing price line',
-  },
-  {
-    id: 'area',
-    label: 'Area',
-    shortLabel: 'Area',
-    group: 'other',
-    description: 'Closing price line with gradient fill',
-  },
+  { id: 'bars', label: 'Bars', shortLabel: 'Bars', group: 'candles_bars' },
+  { id: 'candles', label: 'Candles', shortLabel: 'Candles', group: 'candles_bars' },
+  { id: 'hollow_candles', label: 'Hollow candles', shortLabel: 'Hollow', group: 'candles_bars' },
+  { id: 'volume_candles', label: 'Volume candles', shortLabel: 'Vol Candles', group: 'candles_bars' },
+  { id: 'heikin_ashi', label: 'Heikin Ashi', shortLabel: 'HA', group: 'candles_bars' },
+
+  { id: 'line', label: 'Line', shortLabel: 'Line', group: 'lines' },
+  { id: 'line_markers', label: 'Line with markers', shortLabel: 'Markers', group: 'lines' },
+  { id: 'step_line', label: 'Step line', shortLabel: 'Step', group: 'lines' },
+
+  { id: 'area', label: 'Area', shortLabel: 'Area', group: 'areas_baseline' },
+  { id: 'hlc_area', label: 'HLC area', shortLabel: 'HLC Area', group: 'areas_baseline' },
+  { id: 'baseline', label: 'Baseline', shortLabel: 'Baseline', group: 'areas_baseline' },
+
+  { id: 'columns', label: 'Columns', shortLabel: 'Columns', group: 'columns_range' },
+  { id: 'high_low', label: 'High-low', shortLabel: 'High-low', group: 'columns_range' },
 ] as const;
 
 const CHART_STYLE_STORAGE_KEY = 'tih_chart_series_style_v1';
 
+const VALID_STYLES = new Set<string>(CHART_SERIES_STYLES.map((s) => s.id));
+
 export function isChartSeriesStyle(value: unknown): value is ChartSeriesStyle {
-  return (
-    value === 'candles' ||
-    value === 'bars' ||
-    value === 'hollow_candles' ||
-    value === 'heikin_ashi' ||
-    value === 'line' ||
-    value === 'area'
-  );
+  return typeof value === 'string' && VALID_STYLES.has(value);
 }
 
 function getStorage(): Storage | undefined {
@@ -131,22 +112,101 @@ export function toHeikinAshiBars(bars: CandleBar[]): CandleBar[] {
   return result;
 }
 
+export function computeBaselinePrice(bars: CandleBar[]): number {
+  if (bars.length === 0) return 0;
+  const sorted = bars.map((b) => b.close).sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}
+
+export function computeMaxVolume(bars: CandleBar[]): number {
+  let max = 0;
+  for (const b of bars) {
+    if ((b.volume ?? 0) > max) {
+      max = b.volume ?? 0;
+    }
+  }
+  return max;
+}
+
 export function isOhlcChartStyle(style: ChartSeriesStyle): boolean {
   return (
-    style === 'candles' ||
     style === 'bars' ||
+    style === 'candles' ||
     style === 'hollow_candles' ||
-    style === 'heikin_ashi'
+    style === 'volume_candles' ||
+    style === 'heikin_ashi' ||
+    style === 'high_low'
   );
 }
 
 export function formatSingleBarPoint(
   bar: CandleBar,
   style: ChartSeriesStyle,
-): { time: Time; open: number; high: number; low: number; close: number } | { time: Time; value: number } {
+  maxVolume = 0,
+):
+  | {
+      time: Time;
+      open: number;
+      high: number;
+      low: number;
+      close: number;
+      color?: string;
+      borderColor?: string;
+      wickColor?: string;
+    }
+  | { time: Time; value: number; color?: string } {
+  const isBull = bar.close >= bar.open;
+
+  if (style === 'volume_candles') {
+    const ratio = maxVolume > 0 ? Math.min(1, Math.max(0.22, (bar.volume ?? 0) / maxVolume)) : 0.7;
+    const alpha = ratio.toFixed(2);
+    const fill = isBull ? `rgba(8, 153, 129, ${alpha})` : `rgba(242, 54, 69, ${alpha})`;
+    const edge = isBull ? '#089981' : '#f23645';
+    return {
+      time: bar.time as Time,
+      open: bar.open,
+      high: bar.high,
+      low: bar.low,
+      close: bar.close,
+      color: fill,
+      borderColor: edge,
+      wickColor: edge,
+    };
+  }
+
+  if (style === 'high_low') {
+    const capsuleColor = isBull ? '#089981' : '#f23645';
+    return {
+      time: bar.time as Time,
+      open: bar.low,
+      high: bar.high,
+      low: bar.low,
+      close: bar.high,
+      color: capsuleColor,
+      borderColor: capsuleColor,
+      wickColor: capsuleColor,
+    };
+  }
+
+  if (style === 'columns') {
+    return {
+      time: bar.time as Time,
+      value: bar.close,
+      color: isBull ? 'rgba(8, 153, 129, 0.85)' : 'rgba(242, 54, 69, 0.85)',
+    };
+  }
+
+  if (style === 'hlc_area') {
+    return {
+      time: bar.time as Time,
+      value: (bar.high + bar.low + bar.close) / 3,
+    };
+  }
+
   if (!isOhlcChartStyle(style)) {
     return { time: bar.time as Time, value: bar.close };
   }
+
   return {
     time: bar.time as Time,
     open: bar.open,
@@ -159,10 +219,8 @@ export function formatSingleBarPoint(
 export function mapBarsToSeriesData(
   bars: CandleBar[],
   style: ChartSeriesStyle,
-): Array<
-  | { time: Time; open: number; high: number; low: number; close: number }
-  | { time: Time; value: number }
-> {
+) {
   const source = style === 'heikin_ashi' ? toHeikinAshiBars(bars) : bars;
-  return source.map((bar) => formatSingleBarPoint(bar, style));
+  const maxVolume = style === 'volume_candles' ? computeMaxVolume(source) : 0;
+  return source.map((bar) => formatSingleBarPoint(bar, style, maxVolume));
 }
