@@ -238,6 +238,82 @@ export interface RiskStatusSnapshot {
   recentQuestionnaires: PreTradeQuestionnaire[];
 }
 
+export interface JournalEntry {
+  id: string;
+  accountId: string;
+  positionId: string;
+  symbol: string;
+  side: 'LONG' | 'SHORT';
+  qty: number;
+  avgEntryPrice: number;
+  avgExitPrice: number | null;
+  realizedPnl: number;
+  feesTotal: number;
+  fundingTotal: number;
+  netPnl: number;
+  strategyTag: string;
+  sessionName: string;
+  entryRationale: string | null;
+  exitRationale: string | null;
+  disciplineScore: number;
+  ruleViolations: string[];
+  notes: string | null;
+  screenshotPath: string | null;
+  screenshotData: string | null;
+  openedAt: string;
+  closedAt: string | null;
+  updatedAt: string;
+}
+
+export interface UpdateJournalEntryPayload {
+  strategyTag?: string;
+  entryRationale?: string;
+  exitRationale?: string;
+  notes?: string;
+  screenshotPath?: string;
+  screenshotData?: string;
+}
+
+export interface SessionBreakdown {
+  sessionName: string;
+  tradesCount: number;
+  winsCount: number;
+  winRatePct: number;
+  netPnl: number;
+  avgPnl: number;
+}
+
+export interface CalendarDay {
+  dateUtc: string;
+  tradesCount: number;
+  winsCount: number;
+  netPnl: number;
+}
+
+export interface PortfolioAnalytics {
+  accountId: string;
+  initialBalance: number;
+  currentBalance: number;
+  currentEquity: number;
+  netClosedPnl: number;
+  openUnrealizedPnl: number;
+  totalFees: number;
+  totalFunding: number;
+  totalClosedTrades: number;
+  wins: number;
+  losses: number;
+  winRatePct: number;
+  profitFactor: number;
+  expectancyUsd: number;
+  sharpeRatio: number;
+  sortinoRatio: number;
+  maxDrawdownPct: number;
+  avgDisciplineScore: number;
+  equityCurve: PaperEquitySnapshot[];
+  sessionBreakdown: SessionBreakdown[];
+  calendarDays: CalendarDay[];
+}
+
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -467,5 +543,35 @@ export function submitPreTradeQuestionnaire(
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify(payload),
+  });
+}
+
+export function fetchJournalEntries(
+  accessToken: string,
+  accountId: string,
+): Promise<JournalEntry[]> {
+  return requestJson<JournalEntry[]>(`/api/journal/accounts/${accountId}/entries`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function updateJournalEntry(
+  accessToken: string,
+  entryId: string,
+  payload: UpdateJournalEntryPayload,
+): Promise<JournalEntry> {
+  return requestJson<JournalEntry>(`/api/journal/entries/${entryId}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchPortfolioAnalytics(
+  accessToken: string,
+  accountId: string,
+): Promise<PortfolioAnalytics> {
+  return requestJson<PortfolioAnalytics>(`/api/journal/accounts/${accountId}/analytics`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 }

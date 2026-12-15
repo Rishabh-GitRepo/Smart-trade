@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchBackendHealth,
+  fetchJournalEntries,
   fetchMarketCandles,
   fetchMarketSymbols,
+  fetchPortfolioAnalytics,
   loginAccount,
   placePaperOrder,
   submitPreTradeQuestionnaire,
   toggleKillSwitch,
+  updateJournalEntry,
 } from './apiClient';
 
 describe('apiClient', () => {
@@ -175,5 +178,62 @@ describe('apiClient', () => {
     const status = await toggleKillSwitch('jwt-token', 'a1', true, 'Volatile news');
     expect(status.killSwitchActive).toBe(true);
     expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/risk/accounts/a1/kill-switch');
+  });
+
+  it('fetches portfolio analytics, journal entries, and patches journal entry notes', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'j1',
+              symbol: 'BTCUSDT',
+              side: 'LONG',
+              strategyTag: 'FVG_SWEEP',
+              netPnl: 145.5,
+              disciplineScore: 100,
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'j1',
+            symbol: 'BTCUSDT',
+            strategyTag: 'EMA_CROSS',
+            notes: 'Reviewed cleanly',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            accountId: 'a1',
+            winRatePct: 60.0,
+            profitFactor: 1.85,
+            avgDisciplineScore: 95.0,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const entries = await fetchJournalEntries('jwt-token', 'a1');
+    expect(entries).toHaveLength(1);
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/api/journal/accounts/a1/entries');
+
+    const updated = await updateJournalEntry('jwt-token', 'j1', {
+      strategyTag: 'EMA_CROSS',
+      notes: 'Reviewed cleanly',
+    });
+    expect(updated.strategyTag).toBe('EMA_CROSS');
+    expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/journal/entries/j1');
+
+    const analytics = await fetchPortfolioAnalytics('jwt-token', 'a1');
+    expect(analytics.winRatePct).toBe(60.0);
+    expect(String(fetchSpy.mock.calls[2][0])).toContain('/api/journal/accounts/a1/analytics');
   });
 });

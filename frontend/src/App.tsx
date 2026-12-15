@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AuthStatusModal } from './components/auth/AuthStatusModal';
+import { JournalEntryModal } from './components/journal/JournalEntryModal';
 import { DrawingToolbar } from './components/chart/DrawingToolbar';
 import { IndicatorConfigModal } from './components/chart/IndicatorConfigModal';
 import { TradingChartCanvas } from './components/chart/TradingChartCanvas';
@@ -20,6 +21,7 @@ import {
   fetchBackendHealth,
   type AuthSession,
   type BackendHealth,
+  type JournalEntry,
 } from './services/apiClient';
 import { exportCommentsAsMarkdown } from './services/commentStorage';
 import {
@@ -74,6 +76,7 @@ export function App() {
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const [riskModalOpen, setRiskModalOpen] = useState(false);
+  const [editingJournalEntry, setEditingJournalEntry] = useState<JournalEntry | null>(null);
   const [questionnaireDraft, setQuestionnaireDraft] = useState<{
     side: 'BUY' | 'SELL';
     entry: number;
@@ -399,9 +402,12 @@ export function App() {
       ) : (
         <PaperPortfolioPanel
           summary={paper.summary}
+          journalEntries={paper.journalEntries}
+          analytics={paper.analytics}
           livePrices={liveFeed.tickers}
           onCancelOrder={(orderId) => void paper.cancelOrder(orderId)}
           onClosePosition={(posId) => void paper.closePosition(posId)}
+          onEditJournalEntry={(entry) => setEditingJournalEntry(entry)}
         />
       )}
 
@@ -452,6 +458,14 @@ export function App() {
           onSaveProfile={paper.saveRiskProfile}
           onClearCooldown={paper.resetCooldown}
           onClose={() => setRiskModalOpen(false)}
+        />
+      )}
+
+      {editingJournalEntry && (
+        <JournalEntryModal
+          entry={editingJournalEntry}
+          onSave={paper.saveJournalEntry}
+          onClose={() => setEditingJournalEntry(null)}
         />
       )}
     </div>

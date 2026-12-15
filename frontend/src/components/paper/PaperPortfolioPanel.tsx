@@ -1,23 +1,34 @@
 import { useState } from 'react';
-import { XCircle } from 'lucide-react';
-import type { PaperAccountSummary } from '../../services/apiClient';
+import { BookOpen, Image, XCircle } from 'lucide-react';
+import type {
+  JournalEntry,
+  PaperAccountSummary,
+  PortfolioAnalytics,
+} from '../../services/apiClient';
 import { computeUnrealizedPnlClient } from '../../utils/paperSizing';
 import { formatPrice } from '../../utils/formatters';
+import { PortfolioAnalyticsView } from '../journal/PortfolioAnalyticsView';
 
 interface PaperPortfolioPanelProps {
   summary: PaperAccountSummary | null;
+  journalEntries: JournalEntry[];
+  analytics: PortfolioAnalytics | null;
   livePrices: Record<string, { price?: number }>;
   onCancelOrder: (orderId: string) => void;
   onClosePosition: (positionId: string) => void;
+  onEditJournalEntry: (entry: JournalEntry) => void;
 }
 
-type PortfolioTab = 'positions' | 'orders' | 'fills' | 'closed';
+type PortfolioTab = 'positions' | 'orders' | 'fills' | 'closed' | 'journal' | 'analytics';
 
 export function PaperPortfolioPanel({
   summary,
+  journalEntries,
+  analytics,
   livePrices,
   onCancelOrder,
   onClosePosition,
+  onEditJournalEntry,
 }: PaperPortfolioPanelProps) {
   const [tab, setTab] = useState<PortfolioTab>('positions');
 
@@ -42,6 +53,8 @@ export function PaperPortfolioPanel({
               ['orders', `Orders (${orders.length})`],
               ['fills', `Fills (${fills.length})`],
               ['closed', `Closed Trades (${closedPositions.length})`],
+              ['journal', `Journal (${journalEntries.length})`],
+              ['analytics', 'Analytics'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -327,6 +340,79 @@ export function PaperPortfolioPanel({
             </tbody>
           </table>
         )}
+
+        {tab === 'journal' && (
+          <table className="w-full text-left border-collapse">
+            <thead className="sticky top-0 bg-[#0d111a] text-[10px] uppercase text-slate-400 border-b border-[#1e2536]">
+              <tr>
+                <th className="px-3 py-1.5">Symbol</th>
+                <th className="px-3 py-1.5">Tag</th>
+                <th className="px-3 py-1.5">Session</th>
+                <th className="px-3 py-1.5">Net P&L</th>
+                <th className="px-3 py-1.5">Discipline</th>
+                <th className="px-3 py-1.5">Notes / Rationale</th>
+                <th className="px-3 py-1.5">Shot</th>
+                <th className="px-3 py-1.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#151b28] font-mono text-[11px]">
+              {journalEntries.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-3 py-6 text-center text-slate-500 font-sans">
+                    Closed paper trades are automatically drafted into your trading journal.
+                  </td>
+                </tr>
+              ) : (
+                journalEntries.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-[#121722]">
+                    <td className="px-3 py-1.5 text-slate-100">
+                      {entry.symbol} ·{' '}
+                      <span
+                        className={
+                          entry.side === 'LONG' ? 'text-emerald-400' : 'text-rose-400'
+                        }
+                      >
+                        {entry.side}
+                      </span>
+                    </td>
+                    <td className="px-3 py-1.5 text-sky-300">{entry.strategyTag}</td>
+                    <td className="px-3 py-1.5 text-slate-400">{entry.sessionName}</td>
+                    <td
+                      className={`px-3 py-1.5 ${
+                        entry.netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {entry.netPnl >= 0 ? '+' : ''}${entry.netPnl.toFixed(2)}
+                    </td>
+                    <td className="px-3 py-1.5">{entry.disciplineScore}/100</td>
+                    <td className="px-3 py-1.5 font-sans text-slate-300 max-w-xs truncate">
+                      {entry.notes || entry.entryRationale || '—'}
+                    </td>
+                    <td className="px-3 py-1.5">
+                      {entry.screenshotData ? (
+                        <Image className="w-3.5 h-3.5 text-emerald-400" />
+                      ) : (
+                        <span className="text-slate-600">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-1.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onEditJournalEntry(entry)}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-sans text-[11px]"
+                      >
+                        <BookOpen className="w-3 h-3" />
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        )}
+
+        {tab === 'analytics' && <PortfolioAnalyticsView analytics={analytics} />}
       </div>
     </section>
   );

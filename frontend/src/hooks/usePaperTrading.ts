@@ -4,19 +4,25 @@ import {
   clearRiskCooldown,
   closePaperPosition,
   evaluatePaperMarkPrice,
+  fetchJournalEntries,
   fetchPaperAccounts,
   fetchPaperAccountSummary,
+  fetchPortfolioAnalytics,
   fetchRiskStatus,
   placePaperOrder,
   submitPreTradeQuestionnaire,
   toggleKillSwitch,
+  updateJournalEntry,
   updateRiskProfile,
   type AuthSession,
+  type JournalEntry,
   type PaperAccountSummary,
   type PlacePaperOrderPayload,
+  type PortfolioAnalytics,
   type PreTradeQuestionnaire,
   type RiskStatusSnapshot,
   type SubmitQuestionnairePayload,
+  type UpdateJournalEntryPayload,
   type UpdateRiskProfilePayload,
 } from '../services/apiClient';
 
@@ -30,6 +36,8 @@ function createClientIdempotencyKey(): string {
 export function usePaperTrading(authSession: AuthSession | null, enabled: boolean) {
   const [summary, setSummary] = useState<PaperAccountSummary | null>(null);
   const [riskStatus, setRiskStatus] = useState<RiskStatusSnapshot | null>(null);
+  const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
+  const [analytics, setAnalytics] = useState<PortfolioAnalytics | null>(null);
   const [activeQuestionnaire, setActiveQuestionnaire] =
     useState<PreTradeQuestionnaire | null>(null);
   const [loading, setLoading] = useState(false);
@@ -53,12 +61,16 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
         accountIdRef.current = targetAccountId;
       }
       if (!targetAccountId) return;
-      const [nextSummary, nextRisk] = await Promise.all([
+      const [nextSummary, nextRisk, nextJournal, nextAnalytics] = await Promise.all([
         fetchPaperAccountSummary(token, targetAccountId),
         fetchRiskStatus(token, targetAccountId),
+        fetchJournalEntries(token, targetAccountId),
+        fetchPortfolioAnalytics(token, targetAccountId),
       ]);
       setSummary(nextSummary);
       setRiskStatus(nextRisk);
+      setJournalEntries(nextJournal);
+      setAnalytics(nextAnalytics);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load paper account');
@@ -72,6 +84,8 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
       accountIdRef.current = null;
       setSummary(null);
       setRiskStatus(null);
+      setJournalEntries([]);
+      setAnalytics(null);
       setActiveQuestionnaire(null);
       setError(null);
       setLastNotice(null);
@@ -250,9 +264,24 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
     }
   }, [authSession?.accessToken, summary?.account.id]);
 
+  const saveJournalEntry = useCallback(
+    async (entryId: string, payload: UpdateJournalEntryPayload): Promise<boolean> => {
+      const token = authSession?.accessToken;
+      if (!token) return false;
+      const updated = await updateJournalEntry(token, entryId, payload);
+      setJournalEntries((prev) => prev.map((e) => (e.id === entryId ? updated : e)));
+      setLastNotice('Journal entry updated');
+      await refreshSummary();
+      return true;
+    },
+    [authSession?.accessToken, refreshSummary],
+  );
+
   return {
     summary,
     riskStatus,
+    journalEntries,
+    analytics,
     activeQuestionnaire,
     loading,
     submitting,
@@ -267,5 +296,6 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
     saveRiskProfile,
     setKillSwitchState,
     resetCooldown,
+    saveJournalEntry,
   };
 }
