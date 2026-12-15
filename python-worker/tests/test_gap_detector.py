@@ -28,9 +28,10 @@ def test_scan_and_backfill_repairs_postgres_gap() -> None:
     t1 = datetime(2025, 3, 1, 0, 15, tzinfo=timezone.utc)
     t2 = datetime(2025, 3, 1, 0, 30, tzinfo=timezone.utc)
 
+    test_symbol = "GAPSIMUSDT"
     seed = [
-        CandleRow("binance_perp", "SOLUSDT", "15m", t0, Decimal("140"), Decimal("141"), Decimal("139"), Decimal("140.5"), Decimal("10"), Decimal("1405"), True),
-        CandleRow("binance_perp", "SOLUSDT", "15m", t2, Decimal("141"), Decimal("142"), Decimal("140"), Decimal("141.5"), Decimal("12"), Decimal("1698"), True),
+        CandleRow("binance_perp", test_symbol, "15m", t0, Decimal("140"), Decimal("141"), Decimal("139"), Decimal("140.5"), Decimal("10"), Decimal("1405"), True),
+        CandleRow("binance_perp", test_symbol, "15m", t2, Decimal("141"), Decimal("142"), Decimal("140"), Decimal("141.5"), Decimal("12"), Decimal("1698"), True),
     ]
 
     def handler(_request: httpx.Request) -> httpx.Response:
@@ -51,7 +52,7 @@ def test_scan_and_backfill_repairs_postgres_gap() -> None:
                 return await scan_and_backfill_gaps(
                     settings.postgres_dsn,
                     rest,
-                    symbol="SOLUSDT",
+                    symbol=test_symbol,
                     timeframe="15m",
                     scan_limit=100,
                 )
@@ -63,23 +64,23 @@ def test_scan_and_backfill_repairs_postgres_gap() -> None:
 
         with psycopg.connect(settings.postgres_dsn) as conn:
             cnt = conn.execute(
-                "SELECT COUNT(*) FROM market_candles WHERE exchange='binance_perp' AND symbol='SOLUSDT' AND timeframe='15m' AND ts_utc IN (%s, %s, %s)",
-                (t0, t1, t2),
+                "SELECT COUNT(*) FROM market_candles WHERE exchange='binance_perp' AND symbol=%s AND timeframe='15m' AND ts_utc IN (%s, %s, %s)",
+                (test_symbol, t0, t1, t2),
             ).fetchone()[0]
             assert cnt == 3
             status = conn.execute(
-                "SELECT status FROM data_gap_logs WHERE exchange='binance_perp' AND symbol='SOLUSDT' AND timeframe='15m' AND gap_start_utc=%s",
-                (t1,),
+                "SELECT status FROM data_gap_logs WHERE exchange='binance_perp' AND symbol=%s AND timeframe='15m' AND gap_start_utc=%s",
+                (test_symbol, t1),
             ).fetchone()[0]
             assert status == "backfilled"
     finally:
         with psycopg.connect(settings.postgres_dsn) as conn:
             conn.execute(
-                "DELETE FROM market_candles WHERE exchange='binance_perp' AND symbol='SOLUSDT' AND timeframe='15m' AND ts_utc IN (%s, %s, %s)",
-                (t0, t1, t2),
+                "DELETE FROM market_candles WHERE exchange='binance_perp' AND symbol=%s AND timeframe='15m' AND ts_utc IN (%s, %s, %s)",
+                (test_symbol, t0, t1, t2),
             )
             conn.execute(
-                "DELETE FROM data_gap_logs WHERE exchange='binance_perp' AND symbol='SOLUSDT' AND timeframe='15m' AND gap_start_utc=%s",
-                (t1,),
+                "DELETE FROM data_gap_logs WHERE exchange='binance_perp' AND symbol=%s AND timeframe='15m' AND gap_start_utc=%s",
+                (test_symbol, t1),
             )
             conn.commit()

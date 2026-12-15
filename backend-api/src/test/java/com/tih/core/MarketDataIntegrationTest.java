@@ -1,5 +1,6 @@
 package com.tih.core;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -102,7 +103,7 @@ class MarketDataIntegrationTest {
                             .param("symbol", "BTCUSDT")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$[0].fundingRate").value(0.0001));
+                    .andExpect(jsonPath("$[?(@.fundingTimeUtc == '2026-01-01T00:00:00Z')].fundingRate", contains(0.0001)));
 
             // Invalid timeframe returns 400
             mockMvc.perform(get("/api/market/candles")
