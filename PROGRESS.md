@@ -6,8 +6,11 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 6 Complete** → Ready for **Phase 7 (Quantitative Research Engine — Python)** upon approval.
-- **Completed in Phase 6:**
+- **Active Phase:** **Phase 7 — Quantitative Research Engine (In Progress)**
+- **Completed in Phase 7:**
+  - [x] **Feature 7.1 — Event-Driven Backtester, Strategy Registry, Anti-Lookahead & Cost Engine:** Flyway `V6__quant_research.sql` (`strategies` seeded with `EMA_CROSS` and `RSI_MEAN_REVERSION`, `backtest_experiments`), `python-worker/app/quant/` (`models.py`, `data_validator.py` with causal funding lookup & strict monotonic OHLCV checks, `strategy.py` exposing only `tuple(bars[:t+1])` with next-bar open execution, `backtester.py` with SHA-256 `config_hash`, taker fee/slippage/8h funding drag, Sharpe/Sortino/Max DD/PF).
+    - Verified: `python-worker` `pytest` **11/11 passed** (including `test_zero_lookahead_future_mutation_leaves_past_trades_identical` & `test_reconciles_fees_slippage_funding_and_is_reproducible`).
+- **Completed in Phase 6 (`6f27812`):**
   - [x] **Feature 6.1 (`e93b32d`) — Auto-Journaling Schema, Revision Audit, Chart Notes & Reconciled Analytics API:** Flyway `V5__journal_analytics.sql` (`journal_entries`, `journal_revisions`, `chart_comments`), `com.tih.core.journal` (`JournalDtos`, `JournalRepository` joining relationally via `fills -> orders -> pre_trade_questionnaires` by `position_id`, `JournalAnalyticsService`, `JournalController`), auto-drafting journal entries whenever paper positions close in `PaperExecutionService`, PNG/JPEG/WebP screenshot data URI validation (blocking unsafe HTML/SVG payloads), and 1:1 reconciled portfolio KPIs (`winRatePct`, `profitFactor`, `expectancyUsd`, `sharpeRatio`, `sortinoRatio`, `maxDrawdownPct`, `equityCurve`, `sessionBreakdown`, `calendarDays`, `avgDisciplineScore`).
     - Verified: `backend-api` `mvn.cmd test` **8/8 tests passed** (including `JournalAnalyticsIntegrationTest`).
   - [x] **Feature 6.2 — Trading Journal Editor, Screenshot Upload & Reconciled Analytics Dashboard UI:** Extended `apiClient.ts` & `usePaperTrading.ts`, added `JournalEntryModal` (strategy tag presets/editor, rationale, notes, PNG/JPEG/WebP upload <= 350 KB & preview), added `PortfolioAnalyticsView` (Win Rate, Profit Factor, Expectancy, Sharpe/Sortino, Max DD, Discipline Score, SVG Equity Curve, UTC Session Breakdown, UTC Daily Calendar P&L grid), and wired `Journal` + `Analytics` tabs into `PaperPortfolioPanel` & `App.tsx`.
