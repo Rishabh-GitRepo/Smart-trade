@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AreaSeries,
+  BarSeries,
   CandlestickSeries,
   ColorType,
   CrosshairMode,
@@ -15,7 +17,13 @@ import {
   type SeriesMarker,
   type Time,
 } from 'lightweight-charts';
-import { MessageSquarePlus } from 'lucide-react';
+import { Maximize2, MessageSquarePlus, Minimize2 } from 'lucide-react';
+import {
+  formatSingleBarPoint,
+  mapBarsToSeriesData,
+  toHeikinAshiBars,
+  type ChartSeriesStyle,
+} from '../../utils/chartSeries';
 import {
   decideSeriesSyncMode,
   getCandleSyncMeta,
@@ -48,6 +56,11 @@ interface TradingChartCanvasProps {
   fvgZones?: FvgZone[];
   sessions?: SessionSpan[];
   showVolume?: boolean;
+  chartStyle?: ChartSeriesStyle;
+  symbolLabel?: string;
+  timeframeLabel?: string;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   drawings?: ChartDrawing[];
   activeTool?: DrawingToolType;
   activePaperPosition?: PaperPosition | null;
@@ -61,6 +74,51 @@ interface TradingChartCanvasProps {
   onRequestComment: (target: { time: number; price?: number; tradeId?: string }) => void;
   onAddDrawing?: (drawing: ChartDrawing) => void;
   onPendingAnchorChange?: (hasPending: boolean) => void;
+}
+
+type MainPriceSeries = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area'>;
+
+function createMainPriceSeries(chart: IChartApi, style: ChartSeriesStyle): MainPriceSeries {
+  switch (style) {
+    case 'bars':
+      return chart.addSeries(BarSeries, {
+        upColor: '#089981',
+        downColor: '#f23645',
+        thinBars: false,
+      });
+    case 'hollow_candles':
+      return chart.addSeries(CandlestickSeries, {
+        upColor: 'transparent',
+        downColor: '#f23645',
+        borderUpColor: '#089981',
+        borderDownColor: '#f23645',
+        wickUpColor: '#089981',
+        wickDownColor: '#f23645',
+      });
+    case 'line':
+      return chart.addSeries(LineSeries, {
+        color: '#2962ff',
+        lineWidth: 2,
+      });
+    case 'area':
+      return chart.addSeries(AreaSeries, {
+        lineColor: '#2962ff',
+        topColor: 'rgba(41, 98, 255, 0.34)',
+        bottomColor: 'rgba(41, 98, 255, 0.02)',
+        lineWidth: 2,
+      });
+    case 'heikin_ashi':
+    case 'candles':
+    default:
+      return chart.addSeries(CandlestickSeries, {
+        upColor: '#089981',
+        downColor: '#f23645',
+        borderUpColor: '#089981',
+        borderDownColor: '#f23645',
+        wickUpColor: '#089981',
+        wickDownColor: '#f23645',
+      });
+  }
 }
 
 interface HoveredSnapshot {
@@ -78,6 +136,11 @@ export function TradingChartCanvas({
   fvgZones = [],
   sessions = [],
   showVolume = true,
+  chartStyle = 'candles',
+  symbolLabel,
+  timeframeLabel,
+  isFullscreen = false,
+  onToggleFullscreen,
   drawings = [],
   activeTool = 'cursor',
   activePaperPosition = null,
@@ -94,7 +157,7 @@ export function TradingChartCanvas({
 }: TradingChartCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const candleSeriesRef = useRef<MainPriceSeries | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
   const indicatorSeriesRef = useRef<Map<string, ISeriesApi<'Line' | 'Histogram'>>>(new Map());
   const connectorSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
@@ -131,13 +194,14 @@ export function TradingChartCanvas({
     onPendingAnchorChange,
   };
 
-  // Only rebuild the chart canvas if the structural schema (enabled indicators/panes/colors) changes.
+  // Rebuild the chart canvas when structural indicator schema or price-series bar style changes.
   const schemaKey = useMemo(
     () =>
+      `${chartStyle}::` +
       indicators
         .map((ind) => `${ind.id}:${ind.pane}:${ind.paneId ?? 'default'}:${ind.kind ?? 'line'}:${ind.color}`)
         .join('|'),
-    [indicators],
+    [indicators, chartStyle],
   );
 
   // 1. Initialize chart instance & series structure.
@@ -147,24 +211,24 @@ export function TradingChartCanvas({
 
     const chart = createChart(el, {
       layout: {
-        background: { type: ColorType.Solid, color: '#0f131b' },
-        textColor: '#9ca3af',
+        background: { type: ColorType.Solid, color: '#131722' },
+        textColor: '#9598a1',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: '#1b2130' },
-        horzLines: { color: '#1b2130' },
+        vertLines: { color: '#1b202e' },
+        horzLines: { color: '#1b202e' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: '#475569', width: 1, style: LineStyle.Dashed },
-        horzLine: { color: '#475569', width: 1, style: LineStyle.Dashed },
+        vertLine: { color: '#4c525e', width: 1, style: LineStyle.Dashed },
+        horzLine: { color: '#4c525e', width: 1, style: LineStyle.Dashed },
       },
       rightPriceScale: {
-        borderColor: '#1f2937',
+        borderColor: '#2a2e39',
       },
       timeScale: {
-        borderColor: '#1f2937',
+        borderColor: '#2a2e39',
         timeVisible: true,
         secondsVisible: false,
       },
@@ -172,14 +236,7 @@ export function TradingChartCanvas({
       height: el.clientHeight,
     });
 
-    const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#22c55e',
-      downColor: '#ef4444',
-      borderUpColor: '#22c55e',
-      borderDownColor: '#ef4444',
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
-    });
+    const candleSeries = createMainPriceSeries(chart, chartStyle);
 
     const kzPrimitive = new KillzoneBandsPrimitive();
     const fvgPrimitive = new FvgBoxesPrimitive();
@@ -472,41 +529,29 @@ export function TradingChartCanvas({
       return;
     }
 
+    const renderBars = chartStyle === 'heikin_ashi' ? toHeikinAshiBars(bars) : bars;
     const maxTime = bars[bars.length - 1].time;
 
     if (sync.mode === 'incremental') {
       const tail = bars[bars.length - 1];
-      candleSeries.update({
-        time: tail.time as Time,
-        open: tail.open,
-        high: tail.high,
-        low: tail.low,
-        close: tail.close,
-      });
+      const renderTail = renderBars[renderBars.length - 1];
+      candleSeries.update(formatSingleBarPoint(renderTail, chartStyle));
       if (showVolume) {
         volumeSeries.update({
           time: tail.time as Time,
           value: tail.volume ?? 0,
-          color: tail.close >= tail.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
+          color: tail.close >= tail.open ? 'rgba(8, 153, 129, 0.30)' : 'rgba(242, 54, 69, 0.30)',
         });
       }
     } else {
-      candleSeries.setData(
-        bars.map((b) => ({
-          time: b.time as Time,
-          open: b.open,
-          high: b.high,
-          low: b.low,
-          close: b.close,
-        })),
-      );
+      candleSeries.setData(mapBarsToSeriesData(bars, chartStyle));
 
       volumeSeries.setData(
         showVolume
           ? bars.map((b) => ({
               time: b.time as Time,
               value: b.volume ?? 0,
-              color: b.close >= b.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
+              color: b.close >= b.open ? 'rgba(8, 153, 129, 0.30)' : 'rgba(242, 54, 69, 0.30)',
             }))
           : [],
       );
@@ -592,7 +637,7 @@ export function TradingChartCanvas({
 
     markers.sort((a, b) => Number(a.time) - Number(b.time));
     markersPlugin.setMarkers(markers);
-  }, [bars, indicators, fvgZones, sessions, showVolume, trades, skippedSignals, comments, showSkipped]);
+  }, [bars, indicators, fvgZones, sessions, showVolume, chartStyle, trades, skippedSignals, comments, showSkipped]);
 
   // 3. Draw Buy -> Sell connector line and SL/TP price lines for selected replay trade or live paper position.
   useEffect(() => {
@@ -667,52 +712,83 @@ export function TradingChartCanvas({
   }, [selectedTradeId, trades, bars, activePaperPosition]);
 
   const activeBar = hovered ?? bars[bars.length - 1];
+  const isBull = activeBar ? activeBar.close >= activeBar.open : true;
 
   return (
-    <div className="relative flex-1 min-h-[320px] bg-[#0f131b] select-none">
+    <div className="relative flex-1 min-h-[280px] bg-[#131722] select-none">
       {activeBar && (
-        <div className="pointer-events-none absolute top-2 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded bg-[#0b0e14]/85 px-2.5 py-1 text-xs border border-[#1e2536]">
-          <span className="text-slate-400 font-mono">
+        <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md bg-[#131722]/85 backdrop-blur-sm px-2.5 py-1 text-[11px] border border-[#2a2e39]/80">
+          {(symbolLabel || timeframeLabel) && (
+            <span className="font-semibold text-white tracking-tight">
+              {symbolLabel ?? 'CHART'}
+              {timeframeLabel ? ` · ${timeframeLabel}` : ''}
+            </span>
+          )}
+          {chartStyle === 'heikin_ashi' && (
+            <span className="rounded bg-[#2962ff]/20 px-1 py-0.5 text-[10px] font-medium text-[#7aa2ff]">
+              HA
+            </span>
+          )}
+          <span className="text-[#787b86] font-mono hidden sm:inline">
             {formatUtcTimestamp(activeBar.time)}
           </span>
-          <span>
-            O <strong className="text-slate-200 font-mono">{formatPrice(activeBar.open)}</strong>
+          <span className="text-[#787b86] tabular-nums">
+            O{' '}
+            <strong className={`font-mono ${isBull ? 'text-[#089981]' : 'text-[#f23645]'}`}>
+              {formatPrice(activeBar.open)}
+            </strong>
           </span>
-          <span>
-            H <strong className="text-emerald-400 font-mono">{formatPrice(activeBar.high)}</strong>
+          <span className="text-[#787b86] tabular-nums">
+            H{' '}
+            <strong className={`font-mono ${isBull ? 'text-[#089981]' : 'text-[#f23645]'}`}>
+              {formatPrice(activeBar.high)}
+            </strong>
           </span>
-          <span>
-            L <strong className="text-rose-400 font-mono">{formatPrice(activeBar.low)}</strong>
+          <span className="text-[#787b86] tabular-nums">
+            L{' '}
+            <strong className={`font-mono ${isBull ? 'text-[#089981]' : 'text-[#f23645]'}`}>
+              {formatPrice(activeBar.low)}
+            </strong>
           </span>
-          <span>
-            C <strong className="text-slate-100 font-mono">{formatPrice(activeBar.close)}</strong>
+          <span className="text-[#787b86] tabular-nums">
+            C{' '}
+            <strong className={`font-mono ${isBull ? 'text-[#089981]' : 'text-[#f23645]'}`}>
+              {formatPrice(activeBar.close)}
+            </strong>
           </span>
           {activeBar.volume !== undefined && (
-            <span className="text-slate-400">
-              V <strong className="text-slate-200 font-mono">{activeBar.volume}</strong>
+            <span className="text-[#787b86] tabular-nums hidden md:inline">
+              V <strong className="text-[#d1d4dc] font-mono">{activeBar.volume}</strong>
             </span>
           )}
         </div>
       )}
 
-      <div className="absolute top-2 right-16 z-10 flex items-center gap-2">
-        {commentMode ? (
+      <div className="absolute top-2.5 right-16 z-10 flex items-center gap-2">
+        {commentMode && (
           <span className="flex items-center gap-1.5 rounded bg-amber-500/20 border border-amber-400/50 px-2.5 py-1 text-xs font-medium text-amber-300">
             <MessageSquarePlus className="w-3.5 h-3.5" />
-            Click any candle to pin a comment / question
+            Click any candle to pin a comment
           </span>
-        ) : activeTool !== 'cursor' ? (
-          <span className="flex items-center gap-1.5 rounded bg-sky-500/20 border border-sky-400/50 px-2.5 py-1 text-xs font-medium text-sky-200">
+        )}
+        {!commentMode && activeTool !== 'cursor' && (
+          <span className="flex items-center gap-1.5 rounded bg-[#2962ff]/20 border border-[#2962ff]/50 px-2.5 py-1 text-xs font-medium text-blue-200">
             {activeTool === 'hline'
-              ? 'Click chart to place Horizontal Level (Esc to cancel)'
+              ? 'Click chart for Horizontal Level (Esc to cancel)'
               : hasPendingAnchor
-                ? 'Click 2nd point to complete drawing (Esc to cancel)'
-                : `Click 1st anchor for ${activeTool === 'fib' ? 'Fib Retracement' : 'Trend Line'}`}
+                ? 'Click 2nd point to finish drawing (Esc to cancel)'
+                : `Click 1st point for ${activeTool === 'fib' ? 'Fib Retracement' : 'Trend Line'}`}
           </span>
-        ) : (
-          <span className="hidden md:inline-block rounded bg-[#0b0e14]/80 border border-[#1e2536] px-2 py-1 text-[11px] text-slate-400">
-            Click trade arrow for reason · Shift+Click any candle to comment
-          </span>
+        )}
+        {onToggleFullscreen && (
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            title={isFullscreen ? 'Exit Full-Screen Chart' : 'Full-Screen Chart'}
+            className="p-1.5 rounded-md bg-[#1e222d]/90 hover:bg-[#2a2e39] border border-[#2a2e39] text-[#d1d4dc] hover:text-white transition shadow"
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+          </button>
         )}
       </div>
 
