@@ -13,6 +13,7 @@ export interface CandleBar {
 export interface IndicatorPoint {
   time: number;
   value: number;
+  color?: string;
 }
 
 export interface IndicatorSeries {
@@ -21,7 +22,43 @@ export interface IndicatorSeries {
   color: string;
   /** 'price' overlays on main candles; 'sub' renders in an oscillator sub-pane. */
   pane: 'price' | 'sub';
+  /** Optional grouping key so RSI, MACD, and ATR each render in separate sub-panes. */
+  paneId?: string;
+  /** Defaults to 'line'; 'histogram' renders bars (e.g., MACD histogram). */
+  kind?: 'line' | 'histogram';
   points: IndicatorPoint[];
+}
+
+export interface FvgZone {
+  id: string;
+  direction: 'bullish' | 'bearish';
+  startTime: number;
+  endTime: number;
+  top: number;
+  bottom: number;
+  mitigated: boolean;
+}
+
+export type KillzoneName = 'Asia' | 'London' | 'NY_AM' | 'NY_PM';
+
+export interface SessionSpan {
+  id: string;
+  name: KillzoneName;
+  startTime: number;
+  endTime: number;
+  color: string;
+}
+
+export interface IndicatorConfig {
+  volume: boolean;
+  emaFast: { enabled: boolean; period: number; color: string };
+  emaSlow: { enabled: boolean; period: number; color: string };
+  sma: { enabled: boolean; period: number; color: string };
+  rsi: { enabled: boolean; period: number; color: string };
+  macd: { enabled: boolean; fast: number; slow: number; signal: number };
+  atr: { enabled: boolean; period: number; color: string };
+  fvg: { enabled: boolean; showMitigated: boolean };
+  killzones: { enabled: boolean };
 }
 
 export interface DecisionEvidence {

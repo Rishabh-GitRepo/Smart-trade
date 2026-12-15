@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AuthStatusModal } from './components/auth/AuthStatusModal';
+import { IndicatorConfigModal } from './components/chart/IndicatorConfigModal';
 import { TradingChartCanvas } from './components/chart/TradingChartCanvas';
 import { CommentComposerModal } from './components/inspector/CommentComposerModal';
 import { TradeReasonDrawer } from './components/inspector/TradeReasonDrawer';
@@ -13,6 +14,11 @@ import {
   type BackendHealth,
 } from './services/apiClient';
 import { exportCommentsAsMarkdown } from './services/commentStorage';
+import {
+  buildIndicatorBundle,
+  loadIndicatorConfig,
+  saveIndicatorConfig,
+} from './utils/indicators';
 import { computeMetricsUpTo } from './utils/metrics';
 
 export function App() {
@@ -49,6 +55,12 @@ export function App() {
   const [backendHealth, setBackendHealth] = useState<BackendHealth>({ status: 'OFFLINE' });
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [indicatorConfig, setIndicatorConfig] = useState(() => loadIndicatorConfig());
+  const [indicatorsOpen, setIndicatorsOpen] = useState(false);
+
+  useEffect(() => {
+    saveIndicatorConfig(indicatorConfig);
+  }, [indicatorConfig]);
 
   useEffect(() => {
     let active = true;
@@ -67,6 +79,18 @@ export function App() {
   const visibleBars = useMemo(
     () => run.bars.slice(0, replay.cursorIndex + 1),
     [run.bars, replay.cursorIndex],
+  );
+
+  const computedOverlays = useMemo(
+    () => buildIndicatorBundle(visibleBars, indicatorConfig),
+    [visibleBars, indicatorConfig],
+  );
+
+  const chartIndicators = useMemo(
+    () => (run.indicators.length > 0 && run.runId !== 'step1-demo-btcusdt-15m'
+      ? [...run.indicators, ...computedOverlays.series]
+      : computedOverlays.series),
+    [run.indicators, run.runId, computedOverlays.series],
   );
 
   const maxVisibleTime =
@@ -137,6 +161,7 @@ export function App() {
         onExportNotes={handleExportNotes}
         onResetDemo={resetToDemoRun}
         onOpenAuth={() => setAuthModalOpen(true)}
+        onOpenIndicators={() => setIndicatorsOpen(true)}
       />
 
       {loadError && (
@@ -149,7 +174,10 @@ export function App() {
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <TradingChartCanvas
           bars={visibleBars}
-          indicators={run.indicators}
+          indicators={chartIndicators}
+          fvgZones={computedOverlays.fvgZones}
+          sessions={computedOverlays.sessions}
+          showVolume={indicatorConfig.volume}
           trades={visibleTrades}
           skippedSignals={visibleSkipped}
           comments={comments}
@@ -215,6 +243,14 @@ export function App() {
           onClose={() => setAuthModalOpen(false)}
           onAuthenticated={(next) => setAuthSession(next)}
           onSignedOut={() => setAuthSession(null)}
+        />
+      )}
+
+      {indicatorsOpen && (
+        <IndicatorConfigModal
+          config={indicatorConfig}
+          onChange={setIndicatorConfig}
+          onClose={() => setIndicatorsOpen(false)}
         />
       )}
     </div>

@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   SkipBack,
   SkipForward,
+  SlidersHorizontal,
   StepBack,
   StepForward,
   Upload,
@@ -40,6 +41,7 @@ interface TopToolbarProps {
   onExportNotes: () => void;
   onResetDemo: () => void;
   onOpenAuth: () => void;
+  onOpenIndicators: () => void;
 }
 
 const SPEEDS = [1, 2, 4, 10, 20];
@@ -65,6 +67,7 @@ export function TopToolbar({
   onExportNotes,
   onResetDemo,
   onOpenAuth,
+  onOpenIndicators,
 }: TopToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const currentBar = run.bars[replay.cursorIndex];
@@ -166,8 +169,17 @@ export function TopToolbar({
           </div>
         </div>
 
-        {/* Right: Comment Pinning, File Load, Export */}
+        {/* Right: Indicators, Comment Pinning, File Load, Export */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <button
+            type="button"
+            onClick={onOpenIndicators}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#161c28] hover:bg-[#1e2636] border border-[#263044] text-slate-200 transition"
+            title="Configure EMA, SMA, RSI, MACD, ATR, FVG, and Killzone overlays"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />
+            Indicators
+          </button>
           <button
             type="button"
             onClick={onToggleCommentMode}

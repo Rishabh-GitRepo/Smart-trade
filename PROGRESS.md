@@ -6,7 +6,10 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 2 Complete** → Ready for **Phase 3 (Trading Terminal and Charting)** upon approval.
+- **Active Phase:** **Phase 3 — Trading Terminal and Charting (In Progress)**
+- **Completed in Phase 3:**
+  - [x] **Feature 3.1 — Technical Indicators & ICT Overlays Engine:** Causal indicator calculations (`utils/indicators.ts`: SMA, EMA, RSI, MACD, ATR, Fair Value Gaps with causal mitigation tracking, UTC Asia/London/NY Killzone session detector, persisted `IndicatorConfig`), `lightweight-charts` v5 custom series primitives (`ictPrimitives.ts`: `FvgBoxesPrimitive`, `KillzoneBandsPrimitive`) with clean detach/remove lifecycle, multi-pane indicator series (`schemaKey` prevents chart teardown on candle updates), Volume histogram toggle, and `IndicatorConfigModal`.
+    - Verified: `pnpm.cmd run build` (`tsc -b && vite build`) passed; `pnpm.cmd test` (`vitest run`) **4 test files / 10 tests passed** (including 3 unit tests in `indicators.test.ts`).
 - **Completed in Phase 2:**
   - [x] **Feature 2.1 (`1b0b356`) — Market Data Schema & Symbol/Timeframe Registry:** Flyway `V2__market_data.sql` (`symbols`, `market_candles`, `funding_rates`, `data_gap_logs`; seeded `BTCUSDT`, `ETHUSDT`, `SOLUSDT` Binance perpetuals) and Spring Boot `/api/market/symbols`, `/candles`, `/funding-rates`.
   - [x] **Feature 2.2 (`db0fa91`) — Binance Perpetuals REST Ingestion & Rate Limiter:** `BinanceWeightRateLimiter` (`X-MBX-USED-WEIGHT-1M` + `429` backoff), `BinanceFuturesRestClient` (`/fapi/v1/klines`, `/fapi/v1/fundingRate`), idempotent PostgreSQL upserts, and `/internal/market/ingest/history` + `/funding`.

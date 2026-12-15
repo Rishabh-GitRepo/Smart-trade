@@ -19,15 +19,21 @@ import { MessageSquarePlus } from 'lucide-react';
 import type {
   CandleBar,
   ChartComment,
+  FvgZone,
   IndicatorSeries,
+  SessionSpan,
   SkippedSignal,
   TradeRecord,
 } from '../../types/engine';
 import { formatPrice, formatUtcTimestamp } from '../../utils/formatters';
+import { FvgBoxesPrimitive, KillzoneBandsPrimitive } from './ictPrimitives';
 
 interface TradingChartCanvasProps {
   bars: CandleBar[];
   indicators: IndicatorSeries[];
+  fvgZones?: FvgZone[];
+  sessions?: SessionSpan[];
+  showVolume?: boolean;
   trades: TradeRecord[];
   skippedSignals: SkippedSignal[];
   comments: ChartComment[];
@@ -50,6 +56,9 @@ interface HoveredSnapshot {
 export function TradingChartCanvas({
   bars,
   indicators,
+  fvgZones = [],
+  sessions = [],
+  showVolume = true,
   trades,
   skippedSignals,
   comments,
@@ -63,17 +72,19 @@ export function TradingChartCanvas({
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
-  const indicatorSeriesRef = useRef<Map<string, ISeriesApi<'Line'>>>(new Map());
+  const indicatorSeriesRef = useRef<Map<string, ISeriesApi<'Line' | 'Histogram'>>>(new Map());
   const connectorSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
   const markersPluginRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  const fvgPrimitiveRef = useRef<FvgBoxesPrimitive | null>(null);
+  const kzPrimitiveRef = useRef<KillzoneBandsPrimitive | null>(null);
   const priceLinesRef = useRef<IPriceLine[]>([]);
 
   const [hovered, setHovered] = useState<HoveredSnapshot | null>(null);
 
-  // Keep latest callbacks/data accessible to the chart click listener without recreating the chart.
   const latestRef = useRef({
     bars,
     trades,
+    indicators,
     commentMode,
     onSelectTrade,
     onRequestComment,
@@ -81,17 +92,22 @@ export function TradingChartCanvas({
   latestRef.current = {
     bars,
     trades,
+    indicators,
     commentMode,
     onSelectTrade,
     onRequestComment,
   };
 
-  const hasSubPane = useMemo(
-    () => indicators.some((ind) => ind.pane === 'sub'),
+  // Only rebuild the chart canvas if the structural schema (enabled indicators/panes/colors) changes.
+  const schemaKey = useMemo(
+    () =>
+      indicators
+        .map((ind) => `${ind.id}:${ind.pane}:${ind.paneId ?? 'default'}:${ind.kind ?? 'line'}:${ind.color}`)
+        .join('|'),
     [indicators],
   );
 
-  // 1. Initialize chart instance once (rebuilds only if indicator schema changes).
+  // 1. Initialize chart instance & series structure.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
@@ -132,6 +148,11 @@ export function TradingChartCanvas({
       wickDownColor: '#ef4444',
     });
 
+    const kzPrimitive = new KillzoneBandsPrimitive();
+    const fvgPrimitive = new FvgBoxesPrimitive();
+    candleSeries.attachPrimitive(kzPrimitive);
+    candleSeries.attachPrimitive(fvgPrimitive);
+
     const volumeSeries = chart.addSeries(HistogramSeries, {
       priceFormat: { type: 'volume' },
       priceScaleId: '',
@@ -140,26 +161,51 @@ export function TradingChartCanvas({
       scaleMargins: { top: 0.82, bottom: 0 },
     });
 
-    if (hasSubPane) {
-      const subPane = chart.addPane();
-      subPane.setStretchFactor(0.28);
+    // Assign distinct pane indices for sub-pane indicator groups (e.g. rsi, macd, atr).
+    const subPaneIndexById = new Map<string, number>();
+    let nextPaneIdx = 1;
+    for (const ind of latestRef.current.indicators) {
+      if (ind.pane === 'sub') {
+        const key = ind.paneId ?? 'sub-default';
+        if (!subPaneIndexById.has(key)) {
+          const pane = chart.addPane();
+          pane.setStretchFactor(0.22);
+          subPaneIndexById.set(key, nextPaneIdx);
+          nextPaneIdx += 1;
+        }
+      }
     }
 
-    const indMap = new Map<string, ISeriesApi<'Line'>>();
-    for (const ind of indicators) {
-      const paneIndex = ind.pane === 'sub' ? 1 : 0;
-      const line = chart.addSeries(
-        LineSeries,
-        {
-          color: ind.color,
-          lineWidth: 2,
-          title: ind.name,
-          priceLineVisible: false,
-          lastValueVisible: true,
-        },
-        paneIndex,
-      );
-      indMap.set(ind.id, line);
+    const indMap = new Map<string, ISeriesApi<'Line' | 'Histogram'>>();
+    for (const ind of latestRef.current.indicators) {
+      const paneIndex =
+        ind.pane === 'sub' ? (subPaneIndexById.get(ind.paneId ?? 'sub-default') ?? 1) : 0;
+
+      if (ind.kind === 'histogram') {
+        const hist = chart.addSeries(
+          HistogramSeries,
+          {
+            color: ind.color,
+            priceLineVisible: false,
+            lastValueVisible: false,
+          },
+          paneIndex,
+        );
+        indMap.set(ind.id, hist);
+      } else {
+        const line = chart.addSeries(
+          LineSeries,
+          {
+            color: ind.color,
+            lineWidth: 2,
+            title: ind.name,
+            priceLineVisible: false,
+            lastValueVisible: true,
+          },
+          paneIndex,
+        );
+        indMap.set(ind.id, line);
+      }
     }
 
     const connectorSeries = chart.addSeries(LineSeries, {
@@ -179,6 +225,8 @@ export function TradingChartCanvas({
     indicatorSeriesRef.current = indMap;
     connectorSeriesRef.current = connectorSeries;
     markersPluginRef.current = markersPlugin;
+    fvgPrimitiveRef.current = fvgPrimitive;
+    kzPrimitiveRef.current = kzPrimitive;
 
     const handleCrosshairMove = (param: { time?: Time }) => {
       if (!param.time) {
@@ -195,15 +243,19 @@ export function TradingChartCanvas({
     const handleClick = (param: { time?: Time; sourceEvent?: { shiftKey?: boolean } }) => {
       if (!param.time) return;
       const ts = Number(param.time);
-      const { bars: curBars, trades: curTrades, commentMode: isCommentMode, onSelectTrade: selectTrade, onRequestComment: askComment } =
-        latestRef.current;
+      const {
+        bars: curBars,
+        trades: curTrades,
+        commentMode: isCommentMode,
+        onSelectTrade: selectTrade,
+        onRequestComment: askComment,
+      } = latestRef.current;
 
       const bar = curBars.find((b) => b.time === ts);
       const matchingTrade = curTrades.find(
         (t) => t.entryTime === ts || t.exitTime === ts,
       );
 
-      // Shift+Click or explicit Comment Mode pins a question/note to this candle.
       if (isCommentMode || param.sourceEvent?.shiftKey) {
         askComment({
           time: ts,
@@ -218,7 +270,6 @@ export function TradingChartCanvas({
         return;
       }
 
-      // Clicking a non-trade candle when not in comment mode still lets user inspect or pin if inside a trade span.
       const enclosingTrade = curTrades.find(
         (t) => ts >= t.entryTime && ts <= t.exitTime,
       );
@@ -244,6 +295,8 @@ export function TradingChartCanvas({
       observer.disconnect();
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
       chart.unsubscribeClick(handleClick);
+      candleSeries.detachPrimitive(fvgPrimitive);
+      candleSeries.detachPrimitive(kzPrimitive);
       chart.remove();
       chartRef.current = null;
       candleSeriesRef.current = null;
@@ -251,11 +304,13 @@ export function TradingChartCanvas({
       indicatorSeriesRef.current.clear();
       connectorSeriesRef.current = null;
       markersPluginRef.current = null;
+      fvgPrimitiveRef.current = null;
+      kzPrimitiveRef.current = null;
       priceLinesRef.current = [];
     };
-  }, [hasSubPane, indicators]);
+  }, [schemaKey]);
 
-  // 2. Push replay-sliced OHLCV, indicators, trade markers, and comment pins.
+  // 2. Push replay-sliced OHLCV, indicators, ICT overlays, trade markers, and comment pins.
   useEffect(() => {
     const candleSeries = candleSeriesRef.current;
     const volumeSeries = volumeSeriesRef.current;
@@ -275,11 +330,13 @@ export function TradingChartCanvas({
     );
 
     volumeSeries.setData(
-      bars.map((b) => ({
-        time: b.time as Time,
-        value: b.volume ?? 0,
-        color: b.close >= b.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
-      })),
+      showVolume
+        ? bars.map((b) => ({
+            time: b.time as Time,
+            value: b.volume ?? 0,
+            color: b.close >= b.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
+          }))
+        : [],
     );
 
     for (const ind of indicators) {
@@ -288,9 +345,16 @@ export function TradingChartCanvas({
       series.setData(
         ind.points
           .filter((p) => p.time <= maxTime)
-          .map((p) => ({ time: p.time as Time, value: p.value })),
+          .map((p) => ({
+            time: p.time as Time,
+            value: p.value,
+            ...(p.color ? { color: p.color } : {}),
+          })),
       );
     }
+
+    fvgPrimitiveRef.current?.setZones(fvgZones);
+    kzPrimitiveRef.current?.setSpans(sessions);
 
     const markers: SeriesMarker<Time>[] = [];
 
@@ -325,7 +389,7 @@ export function TradingChartCanvas({
             position: 'aboveBar',
             color: '#64748b',
             shape: 'square',
-            text: `SKIP`,
+            text: 'SKIP',
           });
         }
       }
@@ -345,7 +409,7 @@ export function TradingChartCanvas({
 
     markers.sort((a, b) => Number(a.time) - Number(b.time));
     markersPlugin.setMarkers(markers);
-  }, [bars, indicators, trades, skippedSignals, comments, showSkipped]);
+  }, [bars, indicators, fvgZones, sessions, showVolume, trades, skippedSignals, comments, showSkipped]);
 
   // 3. Draw Buy -> Sell connector line and SL/TP price lines for the selected trade.
   useEffect(() => {
@@ -371,15 +435,11 @@ export function TradingChartCanvas({
       color: win ? '#22c55e' : '#ef4444',
     });
 
-    if (selected.exitTime <= maxTime) {
-      if (selected.entryTime === selected.exitTime) {
-        connectorSeries.setData([]);
-      } else {
-        connectorSeries.setData([
-          { time: selected.entryTime as Time, value: selected.entryPrice },
-          { time: selected.exitTime as Time, value: selected.exitPrice },
-        ]);
-      }
+    if (selected.exitTime <= maxTime && selected.entryTime !== selected.exitTime) {
+      connectorSeries.setData([
+        { time: selected.entryTime as Time, value: selected.entryPrice },
+        { time: selected.exitTime as Time, value: selected.exitPrice },
+      ]);
     } else {
       connectorSeries.setData([]);
     }
@@ -426,7 +486,6 @@ export function TradingChartCanvas({
 
   return (
     <div className="relative flex-1 min-h-[320px] bg-[#0f131b] select-none">
-      {/* Top-left TradingView-style OHLCV + Indicator HUD */}
       {activeBar && (
         <div className="pointer-events-none absolute top-2 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded bg-[#0b0e14]/85 px-2.5 py-1 text-xs border border-[#1e2536]">
           <span className="text-slate-400 font-mono">
@@ -452,7 +511,6 @@ export function TradingChartCanvas({
         </div>
       )}
 
-      {/* Quick hint / Comment mode indicator */}
       <div className="absolute top-2 right-16 z-10 flex items-center gap-2">
         {commentMode ? (
           <span className="flex items-center gap-1.5 rounded bg-amber-500/20 border border-amber-400/50 px-2.5 py-1 text-xs font-medium text-amber-300">
