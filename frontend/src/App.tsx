@@ -408,6 +408,9 @@ export function App() {
           journalEntries={paper.journalEntries}
           analytics={paper.analytics}
           livePrices={liveFeed.tickers}
+          accessToken={authSession?.accessToken}
+          selectedSymbol={liveFeed.selectedSymbol}
+          selectedTimeframe={liveFeed.selectedTimeframe}
           onCancelOrder={(orderId) => void paper.cancelOrder(orderId)}
           onClosePosition={(posId) => void paper.closePosition(posId)}
           onEditJournalEntry={(entry) => setEditingJournalEntry(entry)}

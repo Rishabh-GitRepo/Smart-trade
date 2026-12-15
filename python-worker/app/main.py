@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.config import settings
 from app.market.binance_rest import ALLOWED_INTERVALS, BinanceFuturesRestClient, SUPPORTED_SYMBOLS
 from dataclasses import asdict
+from app.intelligence.evaluator import evaluate_market_intelligence, save_intelligence_to_postgres
 from app.quant.backtester import run_event_driven_backtest
 from app.quant.data_validator import HistoricalDataError, load_bars_from_postgres
 from app.quant.models import Bar, CostConfig
@@ -345,3 +346,43 @@ def execute_backtest(req: BacktestRequest) -> dict[str, object]:
         "trades": [asdict(t) for t in result.trades[-50:]],
         "equityCurve": [asdict(p) for p in result.equity_curve],
     }
+
+
+class IntelligenceRequest(BaseModel):
+    symbol: str = Field(default="BTCUSDT")
+    timeframe: str = Field(default="15m")
+    limit: int = Field(default=300, ge=30, le=1500)
+    bars: list[InlineBarInput] | None = None
+
+
+@app.post("/internal/intelligence/analyze", dependencies=[Depends(require_internal_token)])
+def analyze_intelligence(req: IntelligenceRequest) -> dict[str, object]:
+    symbol = req.symbol.strip().upper()
+    if req.timeframe not in ALLOWED_INTERVALS:
+        raise HTTPException(status_code=400, detail=f"Unsupported timeframe: {req.timeframe}")
+
+    if req.bars:
+        bars = [
+            Bar(
+                ts_utc=datetime.fromtimestamp(b.time, tz=timezone.utc),
+                open=b.open,
+                high=b.high,
+                low=b.low,
+                close=b.close,
+                volume=b.volume,
+                funding_rate=b.fundingRate,
+            )
+            for b in req.bars
+        ]
+    else:
+        bars = load_bars_from_postgres(settings.postgres_dsn, symbol=symbol, timeframe=req.timeframe, limit=req.limit)
+
+    if len(bars) < 30:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Insufficient historical bars for {symbol} {req.timeframe}: got {len(bars)}, need >= 30",
+        )
+
+    report = evaluate_market_intelligence(bars, symbol=symbol, timeframe=req.timeframe)
+    record_id = save_intelligence_to_postgres(settings.postgres_dsn, report)
+    return {"id": record_id, **report}

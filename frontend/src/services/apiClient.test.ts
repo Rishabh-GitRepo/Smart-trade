@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  analyzeMarketIntelligence,
   fetchBackendHealth,
+  fetchIntelligenceHistory,
   fetchJournalEntries,
   fetchMarketCandles,
   fetchMarketSymbols,
@@ -281,5 +283,47 @@ describe('apiClient', () => {
 
     const exps = await fetchQuantExperiments('jwt-token');
     expect(exps).toHaveLength(1);
+  });
+
+  it('calls market intelligence analyze and history endpoints with JWT auth', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'r1',
+            symbol: 'BTCUSDT',
+            timeframe: '15m',
+            regimeLabel: 'TREND_UP',
+            volatilityRegime: 'NORMAL',
+            trendClassification: 'BULLISH',
+            structureLabel: 'HH_HL',
+            recommendedStrategy: 'EMA_CROSS',
+            calibratedWinProb: 0.612,
+            confidenceLow: 0.45,
+            confidenceHigh: 0.75,
+            brierScore: 0.21,
+            insufficientEvidence: false,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ id: 'r1', symbol: 'BTCUSDT', regimeLabel: 'TREND_UP' }]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const report = await analyzeMarketIntelligence('jwt-token', {
+      symbol: 'BTCUSDT',
+      timeframe: '15m',
+    });
+    expect(report.regimeLabel).toBe('TREND_UP');
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/api/intelligence/analyze');
+
+    const history = await fetchIntelligenceHistory('jwt-token', 'BTCUSDT', '15m');
+    expect(history).toHaveLength(1);
+    expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/intelligence/history');
   });
 });

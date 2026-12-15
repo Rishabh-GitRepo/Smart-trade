@@ -403,6 +403,46 @@ export interface SavedExperimentSummary {
   createdAt: string;
 }
 
+export interface IntelligenceCandidateEval {
+  strategyCode: string;
+  strategyName: string;
+  oosTrades: number;
+  oosWinRatePct: number;
+  oosProfitFactor: number;
+  oosReturnPct: number;
+  calibratedWinProb: number;
+  confidenceLow: number;
+  confidenceHigh: number;
+  brierScore: number;
+  insufficientEvidence: boolean;
+  evidenceNote: string;
+}
+
+export interface MarketIntelligenceReport {
+  id: string;
+  symbol: string;
+  timeframe: string;
+  tsUtc: string;
+  regimeLabel: string;
+  volatilityState: string;
+  trendState: string;
+  structureBias: string;
+  atrPct?: number;
+  realizedVolPct?: number;
+  slopeTStat?: number;
+  rsi14?: number;
+  recommendedStrategy: string;
+  selectionReason?: string;
+  calibratedWinProb: number;
+  confidenceLow: number;
+  confidenceHigh: number;
+  brierScore: number;
+  oosSampleCount: number;
+  insufficientEvidence: boolean;
+  evidenceSummary: string;
+  candidates?: IntelligenceCandidateEval[];
+}
+
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -696,4 +736,32 @@ export function runQuantBacktest(
     headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify(payload),
   });
+}
+
+export function analyzeMarketIntelligence(
+  accessToken: string,
+  payload: { symbol: string; timeframe: string; limit?: number },
+): Promise<MarketIntelligenceReport> {
+  return requestJson<MarketIntelligenceReport>('/api/intelligence/analyze', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchIntelligenceHistory(
+  accessToken: string,
+  symbol?: string,
+  timeframe?: string,
+): Promise<MarketIntelligenceReport[]> {
+  const qs = new URLSearchParams();
+  if (symbol) qs.set('symbol', symbol);
+  if (timeframe) qs.set('timeframe', timeframe);
+  const query = qs.toString();
+  return requestJson<MarketIntelligenceReport[]>(
+    `/api/intelligence/history${query ? `?${query}` : ''}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
 }

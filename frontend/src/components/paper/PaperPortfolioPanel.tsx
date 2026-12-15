@@ -8,24 +8,38 @@ import type {
 import { computeUnrealizedPnlClient } from '../../utils/paperSizing';
 import { formatPrice } from '../../utils/formatters';
 import { PortfolioAnalyticsView } from '../journal/PortfolioAnalyticsView';
+import { MarketIntelligenceView } from '../quant/MarketIntelligenceView';
 
 interface PaperPortfolioPanelProps {
   summary: PaperAccountSummary | null;
   journalEntries: JournalEntry[];
   analytics: PortfolioAnalytics | null;
   livePrices: Record<string, { price?: number }>;
+  accessToken?: string;
+  selectedSymbol?: string;
+  selectedTimeframe?: string;
   onCancelOrder: (orderId: string) => void;
   onClosePosition: (positionId: string) => void;
   onEditJournalEntry: (entry: JournalEntry) => void;
 }
 
-type PortfolioTab = 'positions' | 'orders' | 'fills' | 'closed' | 'journal' | 'analytics';
+type PortfolioTab =
+  | 'positions'
+  | 'orders'
+  | 'fills'
+  | 'closed'
+  | 'journal'
+  | 'analytics'
+  | 'intelligence';
 
 export function PaperPortfolioPanel({
   summary,
   journalEntries,
   analytics,
   livePrices,
+  accessToken,
+  selectedSymbol,
+  selectedTimeframe,
   onCancelOrder,
   onClosePosition,
   onEditJournalEntry,
@@ -55,6 +69,7 @@ export function PaperPortfolioPanel({
               ['closed', `Closed Trades (${closedPositions.length})`],
               ['journal', `Journal (${journalEntries.length})`],
               ['analytics', 'Analytics'],
+              ['intelligence', 'Intelligence'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -413,6 +428,14 @@ export function PaperPortfolioPanel({
         )}
 
         {tab === 'analytics' && <PortfolioAnalyticsView analytics={analytics} />}
+
+        {tab === 'intelligence' && (
+          <MarketIntelligenceView
+            accessToken={accessToken}
+            symbol={selectedSymbol ?? 'BTCUSDT'}
+            timeframe={selectedTimeframe ?? '15m'}
+          />
+        )}
       </div>
     </section>
   );
