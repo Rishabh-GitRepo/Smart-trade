@@ -24,7 +24,7 @@ import { useEngineData } from '../hooks/useEngineData';
 import { useReplayController } from '../hooks/useReplayController';
 import type { AuthSession, BackendHealth } from '../services/apiClient';
 import { exportCommentsAsMarkdown } from '../services/commentStorage';
-import type { ChartSeriesStyle } from '../utils/chartSeries';
+import type { ChartSeriesStyle, ChartTheme } from '../utils/chartSeries';
 import {
   drawingScopeKey,
   loadDrawings,
@@ -49,6 +49,8 @@ interface StrategyEngineWorkspaceProps {
   indicatorConfig: IndicatorConfig;
   chartStyle: ChartSeriesStyle;
   onChangeChartStyle: (style: ChartSeriesStyle) => void;
+  chartTheme: ChartTheme;
+  onToggleChartTheme: () => void;
   onOpenIndicators: () => void;
   onOpenAuth: () => void;
   isFullscreen: boolean;
@@ -63,6 +65,8 @@ export function StrategyEngineWorkspace({
   indicatorConfig,
   chartStyle,
   onChangeChartStyle,
+  chartTheme,
+  onToggleChartTheme,
   onOpenIndicators,
   onOpenAuth,
   isFullscreen,
@@ -204,6 +208,8 @@ export function StrategyEngineWorkspace({
         timeframe={run.timeframe}
         chartStyle={chartStyle}
         onChangeChartStyle={onChangeChartStyle}
+        chartTheme={chartTheme}
+        onToggleChartTheme={onToggleChartTheme}
         onOpenIndicators={onOpenIndicators}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
@@ -342,6 +348,7 @@ export function StrategyEngineWorkspace({
               sessions={computedOverlays.sessions}
               showVolume={indicatorConfig.volume}
               chartStyle={chartStyle}
+              chartTheme={chartTheme}
               symbolLabel={run.symbol}
               timeframeLabel={`${run.timeframe} · ${run.strategyName}`}
               isFullscreen={isFullscreen}

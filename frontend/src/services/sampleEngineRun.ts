@@ -59,23 +59,50 @@ export function createSampleEngineRun(): {
   const totalBars = 180;
   const initialCapital = 100_000;
 
-  // Deterministic pseudo-market path with trends, chop regimes, and breakouts.
+  // Deterministic seeded pseudo-market path with realistic bodies, pullbacks, wicks, and impulses.
   const bars: CandleBar[] = [];
-  let price = 62_400;
+  let price = 61_850;
+  let seed = 42197;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
   for (let i = 0; i < totalBars; i += 1) {
-    const wave =
-      Math.sin(i * 0.14) * 190 +
-      Math.cos(i * 0.37) * 95 +
-      (i >= 35 && i <= 75 ? 48 : 0) +
-      (i >= 80 && i <= 112 ? -42 : 0) +
-      (i >= 120 && i <= 165 ? 36 : 0);
-    const drift = wave * 0.22;
+    let bias = 0;
+    let vol = 185;
+    if (i < 20) {
+      bias = 12;
+      vol = 120;
+    } else if (i <= 76) {
+      bias = 58;
+      vol = 210;
+    } else if (i <= 113) {
+      bias = -95;
+      vol = 260;
+    } else if (i <= 165) {
+      bias = 72;
+      vol = 220;
+    } else {
+      bias = -140;
+      vol = 310;
+    }
+
+    // Skewed mixed-sign returns so trends contain realistic pullbacks, dojis, and displacement bars.
+    const u1 = nextRand();
+    const u2 = nextRand();
+    const normalApprox = (u1 + u2 - 1) * 1.45;
+    const impulse = nextRand() > 0.88 ? (bias >= 0 ? 1.8 : -1.9) * vol : 0;
+    const drift = bias + normalApprox * vol + impulse;
+
     const open = price;
-    const close = Math.max(58_000, open + drift);
-    const wickScale = 65 + (i % 7) * 18;
-    const high = Math.max(open, close) + wickScale;
-    const low = Math.min(open, close) - wickScale * 0.85;
-    const volume = Math.round(900 + Math.abs(drift) * 18 + (i % 5) * 210);
+    const close = Math.max(54_000, open + drift);
+    const body = Math.abs(close - open);
+    const upperWick = 18 + Math.pow(nextRand(), 1.6) * (vol * 0.9 + body * 0.35);
+    const lowerWick = 18 + Math.pow(nextRand(), 1.6) * (vol * 0.9 + body * 0.35);
+    const high = Math.max(open, close) + upperWick;
+    const low = Math.min(open, close) - lowerWick;
+    const volume = Math.round(750 + body * 9.5 + nextRand() * 980);
 
     bars.push({
       time: startTime + i * stepSec,

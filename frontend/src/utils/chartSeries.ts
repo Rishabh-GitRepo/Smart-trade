@@ -49,6 +49,26 @@ export const CHART_SERIES_STYLES: readonly ChartStyleOption[] = [
 ] as const;
 
 const CHART_STYLE_STORAGE_KEY = 'tih_chart_series_style_v1';
+const CHART_THEME_STORAGE_KEY = 'tih_chart_theme_v1';
+
+export type ChartTheme = 'dark' | 'light';
+
+export function loadChartTheme(): ChartTheme {
+  try {
+    const raw = getStorage()?.getItem(CHART_THEME_STORAGE_KEY);
+    return raw === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+export function saveChartTheme(theme: ChartTheme): void {
+  try {
+    getStorage()?.setItem(CHART_THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 const VALID_STYLES = new Set<string>(CHART_SERIES_STYLES.map((s) => s.id));
 

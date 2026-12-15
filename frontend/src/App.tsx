@@ -9,8 +9,11 @@ import {
 } from './services/apiClient';
 import {
   loadChartStyle,
+  loadChartTheme,
   saveChartStyle,
+  saveChartTheme,
   type ChartSeriesStyle,
+  type ChartTheme,
 } from './utils/chartSeries';
 import { loadIndicatorConfig, saveIndicatorConfig } from './utils/indicators';
 
@@ -35,6 +38,7 @@ export function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [indicatorConfig, setIndicatorConfig] = useState(() => loadIndicatorConfig());
   const [chartStyle, setChartStyle] = useState<ChartSeriesStyle>(() => loadChartStyle());
+  const [chartTheme, setChartTheme] = useState<ChartTheme>(() => loadChartTheme());
 
   useEffect(() => {
     saveIndicatorConfig(indicatorConfig);
@@ -43,6 +47,10 @@ export function App() {
   useEffect(() => {
     saveChartStyle(chartStyle);
   }, [chartStyle]);
+
+  useEffect(() => {
+    saveChartTheme(chartTheme);
+  }, [chartTheme]);
 
   useEffect(() => {
     let active = true;
@@ -77,6 +85,8 @@ export function App() {
     indicatorConfig,
     chartStyle,
     onChangeChartStyle: setChartStyle,
+    chartTheme,
+    onToggleChartTheme: () => setChartTheme((t) => (t === 'dark' ? 'light' : 'dark')),
     onOpenIndicators: () => setIndicatorsOpen(true),
     onOpenAuth: () => setAuthModalOpen(true),
     isFullscreen,

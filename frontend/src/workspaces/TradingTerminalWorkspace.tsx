@@ -16,7 +16,8 @@ import { RiskSettingsModal } from '../components/risk/RiskSettingsModal';
 import { useLiveMarketFeed } from '../hooks/useLiveMarketFeed';
 import { usePaperTrading } from '../hooks/usePaperTrading';
 import type { AuthSession, BackendHealth, JournalEntry } from '../services/apiClient';
-import type { ChartSeriesStyle } from '../utils/chartSeries';
+import { createSampleEngineRun } from '../services/sampleEngineRun';
+import type { ChartSeriesStyle, ChartTheme } from '../utils/chartSeries';
 import {
   drawingScopeKey,
   loadDrawings,
@@ -36,6 +37,8 @@ interface TradingTerminalWorkspaceProps {
   indicatorConfig: IndicatorConfig;
   chartStyle: ChartSeriesStyle;
   onChangeChartStyle: (style: ChartSeriesStyle) => void;
+  chartTheme: ChartTheme;
+  onToggleChartTheme: () => void;
   onOpenIndicators: () => void;
   onOpenAuth: () => void;
   isFullscreen: boolean;
@@ -50,6 +53,8 @@ export function TradingTerminalWorkspace({
   indicatorConfig,
   chartStyle,
   onChangeChartStyle,
+  chartTheme,
+  onToggleChartTheme,
   onOpenIndicators,
   onOpenAuth,
   isFullscreen,
@@ -57,6 +62,9 @@ export function TradingTerminalWorkspace({
 }: TradingTerminalWorkspaceProps) {
   const liveFeed = useLiveMarketFeed(authSession, 'live');
   const paper = usePaperTrading(authSession, true);
+  const [offlinePreviewBars] = useState(() => createSampleEngineRun().run.bars);
+  const isPreviewMode = !authSession && liveFeed.liveBars.length === 0;
+  const chartBars = isPreviewMode ? offlinePreviewBars : liveFeed.liveBars;
 
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const [orderTicketOpen, setOrderTicketOpen] = useState(true);
@@ -106,8 +114,8 @@ export function TradingTerminalWorkspace({
   }, []);
 
   const computedOverlays = useMemo(
-    () => buildIndicatorBundle(liveFeed.liveBars, indicatorConfig),
-    [liveFeed.liveBars, indicatorConfig],
+    () => buildIndicatorBundle(chartBars, indicatorConfig),
+    [chartBars, indicatorConfig],
   );
 
   const activePaperPosition = useMemo(
@@ -130,6 +138,8 @@ export function TradingTerminalWorkspace({
         onSelectTimeframe={(tf) => liveFeed.selectLiveInstrument(liveFeed.selectedSymbol, tf)}
         chartStyle={chartStyle}
         onChangeChartStyle={onChangeChartStyle}
+        chartTheme={chartTheme}
+        onToggleChartTheme={onToggleChartTheme}
         onOpenIndicators={onOpenIndicators}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
@@ -231,14 +241,19 @@ export function TradingTerminalWorkspace({
           />
 
           <TradingChartCanvas
-            bars={liveFeed.liveBars}
+            bars={chartBars}
             indicators={computedOverlays.series}
             fvgZones={computedOverlays.fvgZones}
             sessions={computedOverlays.sessions}
             showVolume={indicatorConfig.volume}
             chartStyle={chartStyle}
+            chartTheme={chartTheme}
             symbolLabel={liveFeed.selectedSymbol}
-            timeframeLabel={liveFeed.selectedTimeframe}
+            timeframeLabel={
+              isPreviewMode
+                ? `${liveFeed.selectedTimeframe} · Offline Preview`
+                : liveFeed.selectedTimeframe
+            }
             isFullscreen={isFullscreen}
             onToggleFullscreen={onToggleFullscreen}
             drawings={drawings}

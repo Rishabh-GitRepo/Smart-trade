@@ -27,6 +27,7 @@ import {
   mapBarsToSeriesData,
   toHeikinAshiBars,
   type ChartSeriesStyle,
+  type ChartTheme,
 } from '../../utils/chartSeries';
 import {
   decideSeriesSyncMode,
@@ -61,6 +62,7 @@ interface TradingChartCanvasProps {
   sessions?: SessionSpan[];
   showVolume?: boolean;
   chartStyle?: ChartSeriesStyle;
+  chartTheme?: ChartTheme;
   symbolLabel?: string;
   timeframeLabel?: string;
   isFullscreen?: boolean;
@@ -169,8 +171,7 @@ function createMainPriceSeries(chart: IChartApi, style: ChartSeriesStyle): MainP
       return chart.addSeries(CandlestickSeries, {
         upColor: '#089981',
         downColor: '#f23645',
-        borderUpColor: '#089981',
-        borderDownColor: '#f23645',
+        borderVisible: false,
         wickUpColor: '#089981',
         wickDownColor: '#f23645',
       });
@@ -193,6 +194,7 @@ export function TradingChartCanvas({
   sessions = [],
   showVolume = true,
   chartStyle = 'candles',
+  chartTheme = 'dark',
   symbolLabel,
   timeframeLabel,
   isFullscreen = false,
@@ -250,14 +252,14 @@ export function TradingChartCanvas({
     onPendingAnchorChange,
   };
 
-  // Rebuild the chart canvas when structural indicator schema or price-series bar style changes.
+  // Rebuild the chart canvas when structural indicator schema, bar style, or chart theme changes.
   const schemaKey = useMemo(
     () =>
-      `${chartStyle}::` +
+      `${chartStyle}::${chartTheme}::` +
       indicators
         .map((ind) => `${ind.id}:${ind.pane}:${ind.paneId ?? 'default'}:${ind.kind ?? 'line'}:${ind.color}`)
         .join('|'),
-    [indicators, chartStyle],
+    [indicators, chartStyle, chartTheme],
   );
 
   // 1. Initialize chart instance & series structure.
@@ -265,28 +267,46 @@ export function TradingChartCanvas({
     const el = containerRef.current;
     if (!el) return undefined;
 
+    const isLight = chartTheme === 'light';
     const chart = createChart(el, {
       layout: {
-        background: { type: ColorType.Solid, color: '#131722' },
-        textColor: '#9598a1',
+        background: { type: ColorType.Solid, color: isLight ? '#ffffff' : '#131722' },
+        textColor: isLight ? '#131722' : '#9598a1',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: '#1b202e' },
-        horzLines: { color: '#1b202e' },
+        vertLines: {
+          color: isLight ? '#eef1f6' : '#1b202e',
+          style: isLight ? LineStyle.Dotted : LineStyle.Solid,
+        },
+        horzLines: {
+          color: isLight ? '#eef1f6' : '#1b202e',
+          style: isLight ? LineStyle.Dotted : LineStyle.Solid,
+        },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: '#4c525e', width: 1, style: LineStyle.Dashed },
-        horzLine: { color: '#4c525e', width: 1, style: LineStyle.Dashed },
+        vertLine: {
+          color: isLight ? '#9598a1' : '#4c525e',
+          width: 1,
+          style: LineStyle.Dashed,
+        },
+        horzLine: {
+          color: isLight ? '#9598a1' : '#4c525e',
+          width: 1,
+          style: LineStyle.Dashed,
+        },
       },
       rightPriceScale: {
-        borderColor: '#2a2e39',
+        borderColor: isLight ? '#e0e3eb' : '#2a2e39',
       },
       timeScale: {
-        borderColor: '#2a2e39',
+        borderColor: isLight ? '#e0e3eb' : '#2a2e39',
         timeVisible: true,
         secondsVisible: false,
+        barSpacing: 9,
+        minBarSpacing: 3,
+        rightOffset: 6,
       },
       width: el.clientWidth,
       height: el.clientHeight,
@@ -776,13 +796,24 @@ export function TradingChartCanvas({
 
   const activeBar = hovered ?? bars[bars.length - 1];
   const isBull = activeBar ? activeBar.close >= activeBar.open : true;
+  const isLight = chartTheme === 'light';
 
   return (
-    <div className="relative flex-1 min-h-[280px] bg-[#131722] select-none">
+    <div
+      className={`relative flex-1 min-h-[280px] select-none ${
+        isLight ? 'bg-white' : 'bg-[#131722]'
+      }`}
+    >
       {activeBar && (
-        <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md bg-[#131722]/85 backdrop-blur-sm px-2.5 py-1 text-[11px] border border-[#2a2e39]/80">
+        <div
+          className={`pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md backdrop-blur-sm px-2.5 py-1 text-[11px] border ${
+            isLight
+              ? 'bg-white/90 border-[#e0e3eb] text-[#131722]'
+              : 'bg-[#131722]/85 border-[#2a2e39]/80 text-[#d1d4dc]'
+          }`}
+        >
           {(symbolLabel || timeframeLabel) && (
-            <span className="font-semibold text-white tracking-tight">
+            <span className={`font-semibold tracking-tight ${isLight ? 'text-[#131722]' : 'text-white'}`}>
               {symbolLabel ?? 'CHART'}
               {timeframeLabel ? ` · ${timeframeLabel}` : ''}
             </span>
@@ -821,7 +852,10 @@ export function TradingChartCanvas({
           </span>
           {activeBar.volume !== undefined && (
             <span className="text-[#787b86] tabular-nums hidden md:inline">
-              V <strong className="text-[#d1d4dc] font-mono">{activeBar.volume}</strong>
+              V{' '}
+              <strong className={`font-mono ${isLight ? 'text-[#131722]' : 'text-[#d1d4dc]'}`}>
+                {activeBar.volume}
+              </strong>
             </span>
           )}
         </div>

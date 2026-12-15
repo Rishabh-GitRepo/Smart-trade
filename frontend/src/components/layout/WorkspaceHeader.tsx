@@ -4,11 +4,13 @@ import {
   Cpu,
   Maximize2,
   Minimize2,
+  Moon,
   ShieldCheck,
   SlidersHorizontal,
+  Sun,
 } from 'lucide-react';
 import type { AuthSession, BackendHealth } from '../../services/apiClient';
-import type { ChartSeriesStyle } from '../../utils/chartSeries';
+import type { ChartSeriesStyle, ChartTheme } from '../../utils/chartSeries';
 import { SUPPORTED_TIMEFRAMES, type SupportedTimeframe } from '../../utils/marketStream';
 import { ChartStyleSelector } from '../chart/ChartStyleSelector';
 
@@ -22,6 +24,8 @@ interface WorkspaceHeaderProps {
   onSelectTimeframe?: (tf: SupportedTimeframe) => void;
   chartStyle: ChartSeriesStyle;
   onChangeChartStyle: (style: ChartSeriesStyle) => void;
+  chartTheme: ChartTheme;
+  onToggleChartTheme: () => void;
   onOpenIndicators: () => void;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
@@ -40,6 +44,8 @@ export function WorkspaceHeader({
   onSelectTimeframe,
   chartStyle,
   onChangeChartStyle,
+  chartTheme,
+  onToggleChartTheme,
   onOpenIndicators,
   isFullscreen,
   onToggleFullscreen,
@@ -138,9 +144,18 @@ export function WorkspaceHeader({
         </button>
       </div>
 
-      {/* Right: Workspace-Specific Tools + Fullscreen + Health/Auth */}
+      {/* Right: Workspace-Specific Tools + Fullscreen + Theme + Health/Auth */}
       <div className="flex items-center gap-1.5 shrink-0">
         {rightSlot}
+
+        <button
+          type="button"
+          onClick={onToggleChartTheme}
+          title={`Switch chart canvas to ${chartTheme === 'dark' ? 'Light' : 'Dark'} mode`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[#9598a1] hover:text-white transition"
+        >
+          {chartTheme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+        </button>
 
         <button
           type="button"
