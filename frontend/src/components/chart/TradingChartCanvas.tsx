@@ -30,7 +30,15 @@ import type {
   SkippedSignal,
   TradeRecord,
 } from '../../types/engine';
+import {
+  DEFAULT_FIB_LEVELS,
+  createDrawingId,
+  type ChartDrawing,
+  type DrawingAnchor,
+  type DrawingToolType,
+} from '../../utils/drawings';
 import { formatPrice, formatUtcTimestamp } from '../../utils/formatters';
+import { DrawingsPrimitive } from './drawingPrimitive';
 import { FvgBoxesPrimitive, KillzoneBandsPrimitive } from './ictPrimitives';
 
 interface TradingChartCanvasProps {
@@ -39,6 +47,8 @@ interface TradingChartCanvasProps {
   fvgZones?: FvgZone[];
   sessions?: SessionSpan[];
   showVolume?: boolean;
+  drawings?: ChartDrawing[];
+  activeTool?: DrawingToolType;
   trades: TradeRecord[];
   skippedSignals: SkippedSignal[];
   comments: ChartComment[];
@@ -47,6 +57,8 @@ interface TradingChartCanvasProps {
   showSkipped: boolean;
   onSelectTrade: (tradeId: string) => void;
   onRequestComment: (target: { time: number; price?: number; tradeId?: string }) => void;
+  onAddDrawing?: (drawing: ChartDrawing) => void;
+  onPendingAnchorChange?: (hasPending: boolean) => void;
 }
 
 interface HoveredSnapshot {
@@ -64,6 +76,8 @@ export function TradingChartCanvas({
   fvgZones = [],
   sessions = [],
   showVolume = true,
+  drawings = [],
+  activeTool = 'cursor',
   trades,
   skippedSignals,
   comments,
@@ -72,6 +86,8 @@ export function TradingChartCanvas({
   showSkipped,
   onSelectTrade,
   onRequestComment,
+  onAddDrawing,
+  onPendingAnchorChange,
 }: TradingChartCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -82,25 +98,34 @@ export function TradingChartCanvas({
   const markersPluginRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const fvgPrimitiveRef = useRef<FvgBoxesPrimitive | null>(null);
   const kzPrimitiveRef = useRef<KillzoneBandsPrimitive | null>(null);
+  const drawingsPrimitiveRef = useRef<DrawingsPrimitive | null>(null);
+  const pendingAnchorRef = useRef<DrawingAnchor | null>(null);
   const priceLinesRef = useRef<IPriceLine[]>([]);
 
   const [hovered, setHovered] = useState<HoveredSnapshot | null>(null);
+  const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
 
   const latestRef = useRef({
     bars,
     trades,
     indicators,
     commentMode,
+    activeTool,
     onSelectTrade,
     onRequestComment,
+    onAddDrawing,
+    onPendingAnchorChange,
   });
   latestRef.current = {
     bars,
     trades,
     indicators,
     commentMode,
+    activeTool,
     onSelectTrade,
     onRequestComment,
+    onAddDrawing,
+    onPendingAnchorChange,
   };
 
   // Only rebuild the chart canvas if the structural schema (enabled indicators/panes/colors) changes.
@@ -155,8 +180,10 @@ export function TradingChartCanvas({
 
     const kzPrimitive = new KillzoneBandsPrimitive();
     const fvgPrimitive = new FvgBoxesPrimitive();
+    const drawingsPrimitive = new DrawingsPrimitive();
     candleSeries.attachPrimitive(kzPrimitive);
     candleSeries.attachPrimitive(fvgPrimitive);
+    candleSeries.attachPrimitive(drawingsPrimitive);
 
     const volumeSeries = chart.addSeries(HistogramSeries, {
       priceFormat: { type: 'volume' },
@@ -232,8 +259,19 @@ export function TradingChartCanvas({
     markersPluginRef.current = markersPlugin;
     fvgPrimitiveRef.current = fvgPrimitive;
     kzPrimitiveRef.current = kzPrimitive;
+    drawingsPrimitiveRef.current = drawingsPrimitive;
 
-    const handleCrosshairMove = (param: { time?: Time }) => {
+    const resolvePrice = (pointY?: number, fallbackBar?: CandleBar) => {
+      if (pointY !== undefined) {
+        const converted = candleSeries.coordinateToPrice(pointY);
+        if (converted !== null && Number.isFinite(converted)) {
+          return Number(converted);
+        }
+      }
+      return fallbackBar?.close ?? null;
+    };
+
+    const handleCrosshairMove = (param: { time?: Time; point?: { x: number; y: number } }) => {
       if (!param.time) {
         setHovered(null);
         return;
@@ -243,17 +281,37 @@ export function TradingChartCanvas({
       if (found) {
         setHovered(found);
       }
+
+      const pending = pendingAnchorRef.current;
+      const tool = latestRef.current.activeTool;
+      if (pending && (tool === 'trendline' || tool === 'fib')) {
+        const cursorPrice = resolvePrice(param.point?.y, found);
+        if (cursorPrice !== null) {
+          drawingsPrimitive.setDraft({
+            type: tool,
+            start: pending,
+            cursor: { time: ts, price: cursorPrice },
+          });
+        }
+      }
     };
 
-    const handleClick = (param: { time?: Time; sourceEvent?: { shiftKey?: boolean } }) => {
+    const handleClick = (param: {
+      time?: Time;
+      point?: { x: number; y: number };
+      sourceEvent?: { shiftKey?: boolean };
+    }) => {
       if (!param.time) return;
       const ts = Number(param.time);
       const {
         bars: curBars,
         trades: curTrades,
         commentMode: isCommentMode,
+        activeTool: curTool,
         onSelectTrade: selectTrade,
         onRequestComment: askComment,
+        onAddDrawing: addDrawing,
+        onPendingAnchorChange: notifyPending,
       } = latestRef.current;
 
       const bar = curBars.find((b) => b.time === ts);
@@ -267,6 +325,59 @@ export function TradingChartCanvas({
           price: bar?.close,
           tradeId: matchingTrade?.id,
         });
+        return;
+      }
+
+      if (curTool !== 'cursor' && addDrawing) {
+        const clickedPrice = resolvePrice(param.point?.y, bar);
+        if (clickedPrice === null) return;
+
+        if (curTool === 'hline') {
+          addDrawing({
+            id: createDrawingId('hline'),
+            type: 'hline',
+            price: clickedPrice,
+            color: '#38bdf8',
+          });
+          return;
+        }
+
+        const pending = pendingAnchorRef.current;
+        if (!pending) {
+          const anchor = { time: ts, price: clickedPrice };
+          pendingAnchorRef.current = anchor;
+          setHasPendingAnchor(true);
+          notifyPending?.(true);
+          drawingsPrimitive.setDraft({
+            type: curTool,
+            start: anchor,
+            cursor: anchor,
+          });
+          return;
+        }
+
+        if (curTool === 'trendline') {
+          addDrawing({
+            id: createDrawingId('trend'),
+            type: 'trendline',
+            start: pending,
+            end: { time: ts, price: clickedPrice },
+            color: '#f59e0b',
+          });
+        } else {
+          addDrawing({
+            id: createDrawingId('fib'),
+            type: 'fib',
+            start: pending,
+            end: { time: ts, price: clickedPrice },
+            color: '#94a3b8',
+            levels: DEFAULT_FIB_LEVELS,
+          });
+        }
+        pendingAnchorRef.current = null;
+        setHasPendingAnchor(false);
+        notifyPending?.(false);
+        drawingsPrimitive.setDraft(null);
         return;
       }
 
@@ -302,6 +413,7 @@ export function TradingChartCanvas({
       chart.unsubscribeClick(handleClick);
       candleSeries.detachPrimitive(fvgPrimitive);
       candleSeries.detachPrimitive(kzPrimitive);
+      candleSeries.detachPrimitive(drawingsPrimitive);
       setCandleSyncMeta(candleSeries, undefined);
       chart.remove();
       chartRef.current = null;
@@ -312,9 +424,24 @@ export function TradingChartCanvas({
       markersPluginRef.current = null;
       fvgPrimitiveRef.current = null;
       kzPrimitiveRef.current = null;
+      drawingsPrimitiveRef.current = null;
       priceLinesRef.current = [];
     };
   }, [schemaKey]);
+
+  // Keep drawing primitive synced with saved drawings and clear stale drafts on tool change.
+  useEffect(() => {
+    drawingsPrimitiveRef.current?.setDrawings(drawings);
+  }, [drawings, schemaKey]);
+
+  useEffect(() => {
+    if (activeTool === 'cursor' || activeTool === 'hline') {
+      pendingAnchorRef.current = null;
+      setHasPendingAnchor(false);
+      onPendingAnchorChange?.(false);
+      drawingsPrimitiveRef.current?.setDraft(null);
+    }
+  }, [activeTool, onPendingAnchorChange]);
 
   // 2. Push replay-sliced OHLCV, indicators, ICT overlays, trade markers, and comment pins.
   useEffect(() => {
@@ -570,6 +697,14 @@ export function TradingChartCanvas({
             <MessageSquarePlus className="w-3.5 h-3.5" />
             Click any candle to pin a comment / question
           </span>
+        ) : activeTool !== 'cursor' ? (
+          <span className="flex items-center gap-1.5 rounded bg-sky-500/20 border border-sky-400/50 px-2.5 py-1 text-xs font-medium text-sky-200">
+            {activeTool === 'hline'
+              ? 'Click chart to place Horizontal Level (Esc to cancel)'
+              : hasPendingAnchor
+                ? 'Click 2nd point to complete drawing (Esc to cancel)'
+                : `Click 1st anchor for ${activeTool === 'fib' ? 'Fib Retracement' : 'Trend Line'}`}
+          </span>
         ) : (
           <span className="hidden md:inline-block rounded bg-[#0b0e14]/80 border border-[#1e2536] px-2 py-1 text-[11px] text-slate-400">
             Click trade arrow for reason · Shift+Click any candle to comment
@@ -579,7 +714,7 @@ export function TradingChartCanvas({
 
       <div
         ref={containerRef}
-        className={`w-full h-full ${commentMode ? 'cursor-crosshair' : ''}`}
+        className={`w-full h-full ${commentMode || activeTool !== 'cursor' ? 'cursor-crosshair' : ''}`}
       />
     </div>
   );

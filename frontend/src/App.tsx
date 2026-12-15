@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AuthStatusModal } from './components/auth/AuthStatusModal';
+import { DrawingToolbar } from './components/chart/DrawingToolbar';
 import { IndicatorConfigModal } from './components/chart/IndicatorConfigModal';
 import { TradingChartCanvas } from './components/chart/TradingChartCanvas';
 import { CommentComposerModal } from './components/inspector/CommentComposerModal';
@@ -16,6 +17,13 @@ import {
   type BackendHealth,
 } from './services/apiClient';
 import { exportCommentsAsMarkdown } from './services/commentStorage';
+import {
+  drawingScopeKey,
+  loadDrawings,
+  saveDrawings,
+  type ChartDrawing,
+  type DrawingToolType,
+} from './utils/drawings';
 import {
   buildIndicatorBundle,
   loadIndicatorConfig,
@@ -61,6 +69,44 @@ export function App() {
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const liveFeed = useLiveMarketFeed(authSession);
+
+  const activeDrawingScope = useMemo(
+    () =>
+      drawingScopeKey({
+        feedMode: liveFeed.feedMode,
+        runId: run.runId,
+        symbol: liveFeed.selectedSymbol,
+        timeframe: liveFeed.selectedTimeframe,
+      }),
+    [liveFeed.feedMode, run.runId, liveFeed.selectedSymbol, liveFeed.selectedTimeframe],
+  );
+
+  const [drawings, setDrawings] = useState<ChartDrawing[]>(() =>
+    loadDrawings(activeDrawingScope),
+  );
+  const [activeDrawingTool, setActiveDrawingTool] = useState<DrawingToolType>('cursor');
+  const [hasPendingDrawingAnchor, setHasPendingDrawingAnchor] = useState(false);
+
+  useEffect(() => {
+    setDrawings(loadDrawings(activeDrawingScope));
+    setActiveDrawingTool('cursor');
+    setHasPendingDrawingAnchor(false);
+  }, [activeDrawingScope]);
+
+  useEffect(() => {
+    saveDrawings(activeDrawingScope, drawings);
+  }, [activeDrawingScope, drawings]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDrawingTool('cursor');
+        setCommentMode(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     saveIndicatorConfig(indicatorConfig);
@@ -223,24 +269,47 @@ export function App() {
           onClose={() => setWatchlistOpen(false)}
         />
 
-        <TradingChartCanvas
-          bars={activeBars}
-          indicators={chartIndicators}
-          fvgZones={computedOverlays.fvgZones}
-          sessions={computedOverlays.sessions}
-          showVolume={indicatorConfig.volume}
-          trades={liveFeed.feedMode === 'live' ? [] : visibleTrades}
-          skippedSignals={liveFeed.feedMode === 'live' ? [] : visibleSkipped}
-          comments={liveFeed.feedMode === 'live' ? [] : comments}
-          selectedTradeId={liveFeed.feedMode === 'live' ? null : selectedTradeId}
-          commentMode={commentMode}
-          showSkipped={showSkipped}
-          onSelectTrade={(id) => setSelectedTradeId(id)}
-          onRequestComment={(target) => {
-            setCommentTarget(target);
-            setCommentMode(false);
-          }}
-        />
+        <div className="flex-1 flex flex-row min-h-[320px] min-w-0">
+          <DrawingToolbar
+            activeTool={activeDrawingTool}
+            drawingCount={drawings.length}
+            hasPendingAnchor={hasPendingDrawingAnchor}
+            onSelectTool={(tool) => {
+              setActiveDrawingTool(tool);
+              if (tool !== 'cursor') {
+                setCommentMode(false);
+              }
+            }}
+            onUndoLast={() => setDrawings((prev) => prev.slice(0, -1))}
+            onClearAll={() => setDrawings([])}
+          />
+
+          <TradingChartCanvas
+            bars={activeBars}
+            indicators={chartIndicators}
+            fvgZones={computedOverlays.fvgZones}
+            sessions={computedOverlays.sessions}
+            showVolume={indicatorConfig.volume}
+            drawings={drawings}
+            activeTool={activeDrawingTool}
+            trades={liveFeed.feedMode === 'live' ? [] : visibleTrades}
+            skippedSignals={liveFeed.feedMode === 'live' ? [] : visibleSkipped}
+            comments={liveFeed.feedMode === 'live' ? [] : comments}
+            selectedTradeId={liveFeed.feedMode === 'live' ? null : selectedTradeId}
+            commentMode={commentMode}
+            showSkipped={showSkipped}
+            onSelectTrade={(id) => setSelectedTradeId(id)}
+            onRequestComment={(target) => {
+              setCommentTarget(target);
+              setCommentMode(false);
+            }}
+            onAddDrawing={(next) => {
+              setDrawings((prev) => [...prev, next]);
+              setActiveDrawingTool('cursor');
+            }}
+            onPendingAnchorChange={setHasPendingDrawingAnchor}
+          />
+        </div>
 
         {liveFeed.feedMode === 'replay' && (
           <TradeReasonDrawer
