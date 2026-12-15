@@ -6,8 +6,11 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 7 Complete** → Ready for **Phase 8 (Market Intelligence Engine)** upon approval.
-- **Completed in Phase 7:**
+- **Active Phase:** **Phase 8 — Market Intelligence Engine (In Progress)**
+- **Completed in Phase 8:**
+  - [x] **Feature 8.1 — Market Regime, Volatility, Structure Classifiers, Strategy Selection & Calibration:** Flyway `V7__market_intelligence.sql` (`market_regimes`), `python-worker/app/intelligence/` (`regime.py` causal ATR percentile volatility, linear-regression slope `t`-stat + EMA/RSI trend, strict causal swing HH/HL structure pivots; `evaluator.py` regime-to-strategy selector, OOS holdout evaluation, Laplace-shrunk calibrated win probability, 95% Wilson confidence interval, Brier score, and explicit `insufficientEvidence` honesty check).
+    - Verified: `python-worker` `pytest` **16/16 passed** (`test_intelligence.py`); Flyway V7 validated cleanly via `DatabaseAndRedisIntegrationTest`.
+- **Completed in Phase 7 (`1fff5aa`):**
   - [x] **Feature 7.1 (`b4b0a56`) — Event-Driven Backtester, Strategy Registry, Anti-Lookahead & Cost Engine:** Flyway `V6__quant_research.sql` (`strategies` seeded with `EMA_CROSS` and `RSI_MEAN_REVERSION`, `backtest_experiments`), `python-worker/app/quant/` (`models.py`, `data_validator.py` with causal funding lookup & strict monotonic OHLCV checks, `strategy.py` exposing only `tuple(bars[:t+1])` with next-bar open execution, `backtester.py` with SHA-256 `config_hash`, taker fee/slippage/8h funding drag, Sharpe/Sortino/Max DD/PF).
     - Verified: `python-worker` `pytest` **11/11 passed** (including `test_zero_lookahead_future_mutation_leaves_past_trades_identical` & `test_reconciles_fees_slippage_funding_and_is_reproducible`); `DatabaseAndRedisIntegrationTest` validated Flyway V6.
   - [x] **Feature 7.2 — Walk-Forward, Purged K-Fold CV, Monte Carlo, Sensitivity, PBO & Quant Lab UI:** Added `python-worker/app/quant/validation.py` (`run_walk_forward`, `run_purged_cv` with boundary purge & embargo gaps, deterministic `run_monte_carlo` bootstrap, grid `run_sensitivity_and_pbo` CSCV Probability of Backtest Overfitting, and `backtest_experiments` persistence), `/internal/quant/*` FastAPI endpoints, Spring Boot `com.tih.core.quant` (`QuantRepository`, `QuantController` proxy via `RestClient`), and frontend `QuantLabModal` (`TopToolbar` -> **Quant Lab**).
