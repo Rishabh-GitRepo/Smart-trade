@@ -10,6 +10,8 @@ import { TopToolbar } from './components/layout/TopToolbar';
 import { WatchlistSidebar } from './components/market/WatchlistSidebar';
 import { PaperOrderTicket } from './components/paper/PaperOrderTicket';
 import { PaperPortfolioPanel } from './components/paper/PaperPortfolioPanel';
+import { PreTradeQuestionnaireModal } from './components/risk/PreTradeQuestionnaireModal';
+import { RiskSettingsModal } from './components/risk/RiskSettingsModal';
 import { useEngineData } from './hooks/useEngineData';
 import { useLiveMarketFeed } from './hooks/useLiveMarketFeed';
 import { usePaperTrading } from './hooks/usePaperTrading';
@@ -71,6 +73,13 @@ export function App() {
   const [indicatorConfig, setIndicatorConfig] = useState(() => loadIndicatorConfig());
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [watchlistOpen, setWatchlistOpen] = useState(true);
+  const [riskModalOpen, setRiskModalOpen] = useState(false);
+  const [questionnaireDraft, setQuestionnaireDraft] = useState<{
+    side: 'BUY' | 'SELL';
+    entry: number;
+    sl?: number;
+    tp?: number;
+  } | null>(null);
   const liveFeed = useLiveMarketFeed(authSession);
   const paper = usePaperTrading(authSession, liveFeed.feedMode === 'live');
 
@@ -347,10 +356,20 @@ export function App() {
             }
             authenticated={Boolean(authSession)}
             summary={paper.summary}
+            riskStatus={paper.riskStatus}
+            activeQuestionnaire={paper.activeQuestionnaire}
             submitting={paper.submitting}
             error={paper.error}
             lastNotice={paper.lastNotice}
             onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenQuestionnaire={(draft) => setQuestionnaireDraft(draft)}
+            onOpenRiskSettings={() => setRiskModalOpen(true)}
+            onToggleKillSwitch={(active) =>
+              void paper.setKillSwitchState(
+                active,
+                active ? 'Triggered from Order Ticket' : 'Cleared by trader',
+              )
+            }
             onSubmitOrder={paper.submitOrder}
             onSyncMarkPrice={(sym, price) => void paper.evaluateMarkPrice(sym, price)}
           />
@@ -409,6 +428,30 @@ export function App() {
           config={indicatorConfig}
           onChange={setIndicatorConfig}
           onClose={() => setIndicatorsOpen(false)}
+        />
+      )}
+
+      {questionnaireDraft && paper.summary && (
+        <PreTradeQuestionnaireModal
+          accountId={paper.summary.account.id}
+          symbol={liveFeed.selectedSymbol}
+          side={questionnaireDraft.side}
+          initialEntry={questionnaireDraft.entry}
+          initialSl={questionnaireDraft.sl}
+          initialTp={questionnaireDraft.tp}
+          minRr={paper.riskStatus?.profile.minRiskRewardRatio ?? 1.5}
+          currentSession={paper.riskStatus?.currentUtcSession ?? 'UTC'}
+          onSubmit={paper.submitQuestionnaire}
+          onClose={() => setQuestionnaireDraft(null)}
+        />
+      )}
+
+      {riskModalOpen && paper.riskStatus && (
+        <RiskSettingsModal
+          status={paper.riskStatus}
+          onSaveProfile={paper.saveRiskProfile}
+          onClearCooldown={paper.resetCooldown}
+          onClose={() => setRiskModalOpen(false)}
         />
       )}
     </div>

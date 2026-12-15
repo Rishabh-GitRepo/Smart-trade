@@ -5,6 +5,8 @@ import {
   fetchMarketSymbols,
   loginAccount,
   placePaperOrder,
+  submitPreTradeQuestionnaire,
+  toggleKillSwitch,
 } from './apiClient';
 
 describe('apiClient', () => {
@@ -127,5 +129,51 @@ describe('apiClient', () => {
     const headers = (reqInit?.headers ?? {}) as Record<string, string>;
     expect(headers['Idempotency-Key']).toBe('ui-test-key-123');
     expect(headers.Authorization).toBe('Bearer jwt-token');
+  });
+
+  it('submits pre-trade questionnaire and toggles backend kill switch', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'q1',
+            accountId: 'a1',
+            symbol: 'BTCUSDT',
+            side: 'BUY',
+            calculatedRr: 2.5,
+            checklistPassed: true,
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            killSwitchActive: true,
+            cooldownActive: false,
+            tradesTodayCount: 1,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const q = await submitPreTradeQuestionnaire('jwt-token', {
+      accountId: 'a1',
+      symbol: 'BTCUSDT',
+      side: 'BUY',
+      setupThesis: 'Liquidity sweep and FVG confirmation',
+      invalidationReason: 'Break below swing low',
+      plannedEntry: 50000,
+      plannedSl: 49000,
+      plannedTp: 52500,
+      emotionalState: 'CALM',
+    });
+    expect(q.id).toBe('q1');
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/api/risk/questionnaires');
+
+    const status = await toggleKillSwitch('jwt-token', 'a1', true, 'Volatile news');
+    expect(status.killSwitchActive).toBe(true);
+    expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/risk/accounts/a1/kill-switch');
   });
 });

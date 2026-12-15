@@ -1,6 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, RefreshCw, ShieldAlert } from 'lucide-react';
-import type { PaperAccountSummary, PlacePaperOrderPayload } from '../../services/apiClient';
+import {
+  Calculator,
+  ClipboardCheck,
+  OctagonAlert,
+  RefreshCw,
+  Shield,
+  ShieldAlert,
+} from 'lucide-react';
+import type {
+  PaperAccountSummary,
+  PlacePaperOrderPayload,
+  PreTradeQuestionnaire,
+  RiskStatusSnapshot,
+} from '../../services/apiClient';
 import { formatPrice } from '../../utils/formatters';
 import { calculateRiskBasedSizing, estimateOrderCost } from '../../utils/paperSizing';
 
@@ -9,10 +21,20 @@ interface PaperOrderTicketProps {
   currentPrice?: number;
   authenticated: boolean;
   summary: PaperAccountSummary | null;
+  riskStatus: RiskStatusSnapshot | null;
+  activeQuestionnaire: PreTradeQuestionnaire | null;
   submitting: boolean;
   error: string | null;
   lastNotice: string | null;
   onOpenAuth: () => void;
+  onOpenQuestionnaire: (draft: {
+    side: 'BUY' | 'SELL';
+    entry: number;
+    sl?: number;
+    tp?: number;
+  }) => void;
+  onOpenRiskSettings: () => void;
+  onToggleKillSwitch: (active: boolean) => void;
   onSubmitOrder: (payload: Omit<PlacePaperOrderPayload, 'accountId'>) => Promise<boolean>;
   onSyncMarkPrice: (symbol: string, price: number) => void;
 }
@@ -22,10 +44,15 @@ export function PaperOrderTicket({
   currentPrice,
   authenticated,
   summary,
+  riskStatus,
+  activeQuestionnaire,
   submitting,
   error,
   lastNotice,
   onOpenAuth,
+  onOpenQuestionnaire,
+  onOpenRiskSettings,
+  onToggleKillSwitch,
   onSubmitOrder,
   onSyncMarkPrice,
 }: PaperOrderTicketProps) {
@@ -95,6 +122,33 @@ export function PaperOrderTicket({
       setQtyStr(String(est.qty));
     }
   };
+
+  const checklistReady = Boolean(
+    activeQuestionnaire &&
+      activeQuestionnaire.symbol === symbol &&
+      activeQuestionnaire.side === side &&
+      activeQuestionnaire.checklistPassed,
+  );
+
+  useEffect(() => {
+    if (
+      activeQuestionnaire &&
+      activeQuestionnaire.symbol === symbol &&
+      activeQuestionnaire.side === side
+    ) {
+      setStopLossStr((prev) => prev || String(activeQuestionnaire.plannedSl));
+      setTakeProfitStr((prev) => prev || String(activeQuestionnaire.plannedTp));
+    }
+  }, [activeQuestionnaire, symbol, side]);
+
+  const riskPctOnEquity = useMemo(() => {
+    if (!account || !stopLoss || !refPrice || !Number.isFinite(qty) || qty <= 0) return null;
+    const riskUsd = qty * Math.abs(refPrice - stopLoss);
+    return Number(((riskUsd / Math.max(1, account.equity)) * 100).toFixed(2));
+  }, [account, stopLoss, refPrice, qty]);
+
+  const killSwitchActive = Boolean(riskStatus?.killSwitchActive);
+  const cooldownActive = Boolean(riskStatus?.cooldownActive);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -338,13 +392,108 @@ export function PaperOrderTicket({
               <span>Est. Fee</span>
               <span className="text-slate-200">${costEstimate.fee.toFixed(4)}</span>
             </div>
+            {riskPctOnEquity !== null && (
+              <div className="flex justify-between">
+                <span>Est. Risk</span>
+                <span
+                  className={
+                    riskStatus && riskPctOnEquity > riskStatus.profile.maxRiskPerTradePct
+                      ? 'text-rose-400 font-semibold'
+                      : 'text-slate-200'
+                  }
+                >
+                  {riskPctOnEquity}% / {riskStatus?.profile.maxRiskPerTradePct ?? 2}%
+                </span>
+              </div>
+            )}
             {plannedRr !== null && (
               <div className="flex justify-between">
                 <span>Planned R:R</span>
-                <span className="text-sky-300">{plannedRr}R</span>
+                <span
+                  className={
+                    riskStatus && plannedRr < riskStatus.profile.minRiskRewardRatio
+                      ? 'text-rose-400 font-semibold'
+                      : 'text-sky-300'
+                  }
+                >
+                  {plannedRr}R (min {riskStatus?.profile.minRiskRewardRatio ?? 1.5}R)
+                </span>
               </div>
             )}
           </div>
+
+          {/* Risk & Discipline Gate Status */}
+          {riskStatus && (
+            <div className="flex items-center justify-between text-[10px] text-slate-400">
+              <button
+                type="button"
+                onClick={onOpenRiskSettings}
+                className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-200"
+              >
+                <Shield className="w-3 h-3" />
+                Rules ({riskStatus.tradesTodayCount}/{riskStatus.profile.maxTradesPerDay} today ·{' '}
+                {riskStatus.currentUtcSession})
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleKillSwitch(!killSwitchActive)}
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-semibold ${
+                  killSwitchActive
+                    ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+                    : 'bg-[#141a26] border-[#263044] text-slate-400 hover:text-rose-200'
+                }`}
+              >
+                <OctagonAlert className="w-3 h-3" />
+                {killSwitchActive ? 'KILL ON' : 'Kill Switch'}
+              </button>
+            </div>
+          )}
+
+          {killSwitchActive && !reduceOnly && (
+            <div className="rounded border border-rose-500/50 bg-rose-500/20 px-2.5 py-1.5 text-[11px] text-rose-200 font-medium">
+              Emergency Kill Switch is ON. Disable it or enable Reduce-Only to close positions.
+            </div>
+          )}
+
+          {cooldownActive && !reduceOnly && (
+            <div className="rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-[11px] text-amber-200">
+              Consecutive-loss cooldown active ({riskStatus?.cooldownRemainingSeconds}s remaining).
+            </div>
+          )}
+
+          {!reduceOnly && (
+            <div
+              className={`rounded border p-2 text-[11px] flex items-center justify-between gap-2 ${
+                checklistReady
+                  ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-200'
+                  : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {checklistReady && activeQuestionnaire
+                    ? `Checklist OK · ${activeQuestionnaire.calculatedRr}R`
+                    : 'Pre-Trade Checklist Required'}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={!refPrice}
+                onClick={() =>
+                  onOpenQuestionnaire({
+                    side,
+                    entry: refPrice,
+                    sl: stopLoss,
+                    tp: takeProfit,
+                  })
+                }
+                className="px-2 py-0.5 rounded bg-[#141a26] border border-[#2b3750] text-slate-100 hover:border-sky-400 whitespace-nowrap"
+              >
+                {checklistReady ? 'Edit' : 'Fill Checklist'}
+              </button>
+            </div>
+          )}
 
           {error && (
             <div className="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-[11px] text-rose-200">
@@ -359,7 +508,11 @@ export function PaperOrderTicket({
 
           <button
             type="submit"
-            disabled={submitting || !refPrice}
+            disabled={
+              submitting ||
+              !refPrice ||
+              (!reduceOnly && (!checklistReady || killSwitchActive || cooldownActive))
+            }
             className={`w-full py-2 rounded font-semibold transition disabled:opacity-45 ${
               side === 'BUY'
                 ? 'bg-emerald-600 hover:bg-emerald-500 text-white'

@@ -1,14 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   cancelPaperOrder,
+  clearRiskCooldown,
   closePaperPosition,
   evaluatePaperMarkPrice,
   fetchPaperAccounts,
   fetchPaperAccountSummary,
+  fetchRiskStatus,
   placePaperOrder,
+  submitPreTradeQuestionnaire,
+  toggleKillSwitch,
+  updateRiskProfile,
   type AuthSession,
   type PaperAccountSummary,
   type PlacePaperOrderPayload,
+  type PreTradeQuestionnaire,
+  type RiskStatusSnapshot,
+  type SubmitQuestionnairePayload,
+  type UpdateRiskProfilePayload,
 } from '../services/apiClient';
 
 function createClientIdempotencyKey(): string {
@@ -20,6 +29,9 @@ function createClientIdempotencyKey(): string {
 
 export function usePaperTrading(authSession: AuthSession | null, enabled: boolean) {
   const [summary, setSummary] = useState<PaperAccountSummary | null>(null);
+  const [riskStatus, setRiskStatus] = useState<RiskStatusSnapshot | null>(null);
+  const [activeQuestionnaire, setActiveQuestionnaire] =
+    useState<PreTradeQuestionnaire | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,8 +53,12 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
         accountIdRef.current = targetAccountId;
       }
       if (!targetAccountId) return;
-      const next = await fetchPaperAccountSummary(token, targetAccountId);
-      setSummary(next);
+      const [nextSummary, nextRisk] = await Promise.all([
+        fetchPaperAccountSummary(token, targetAccountId),
+        fetchRiskStatus(token, targetAccountId),
+      ]);
+      setSummary(nextSummary);
+      setRiskStatus(nextRisk);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load paper account');
@@ -55,6 +71,8 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
     if (!authSession?.accessToken) {
       accountIdRef.current = null;
       setSummary(null);
+      setRiskStatus(null);
+      setActiveQuestionnaire(null);
       setError(null);
       setLastNotice(null);
       return;
@@ -80,26 +98,41 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
       setLastNotice(null);
 
       const idempKey = createClientIdempotencyKey();
+      const matchingQId =
+        payload.reduceOnly
+          ? undefined
+          : payload.questionnaireId ??
+            (activeQuestionnaire &&
+            activeQuestionnaire.symbol === payload.symbol.toUpperCase() &&
+            activeQuestionnaire.side === payload.side &&
+            activeQuestionnaire.checklistPassed
+              ? activeQuestionnaire.id
+              : undefined);
+
       try {
         const res = await placePaperOrder(
           token,
-          { ...payload, accountId },
+          { ...payload, accountId, questionnaireId: matchingQId },
           idempKey,
         );
         setLastNotice(
           `${res.order.side} ${res.order.qtyRequested} ${res.order.symbol} (${res.order.orderType}) → ${res.order.status}`,
         );
+        if (matchingQId && activeQuestionnaire?.id === matchingQId) {
+          setActiveQuestionnaire(null);
+        }
         await refreshSummary();
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Paper order rejected');
+        await refreshSummary();
         return false;
       } finally {
         inFlightRef.current = false;
         setSubmitting(false);
       }
     },
-    [authSession?.accessToken, summary?.account.id, refreshSummary],
+    [authSession?.accessToken, summary?.account.id, activeQuestionnaire, refreshSummary],
   );
 
   const cancelOrder = useCallback(
@@ -142,6 +175,8 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
       try {
         const updated = await evaluatePaperMarkPrice(token, accountId, symbol, markPrice);
         setSummary(updated);
+        const nextRisk = await fetchRiskStatus(token, accountId);
+        setRiskStatus(nextRisk);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to evaluate mark price');
       }
@@ -149,8 +184,76 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
     [authSession?.accessToken, summary?.account.id],
   );
 
+  const submitQuestionnaire = useCallback(
+    async (payload: SubmitQuestionnairePayload): Promise<PreTradeQuestionnaire | null> => {
+      const token = authSession?.accessToken;
+      if (!token) return null;
+      const saved = await submitPreTradeQuestionnaire(token, payload);
+      setActiveQuestionnaire(saved);
+      setError(null);
+      setLastNotice(`Pre-trade checklist approved (${saved.calculatedRr}R)`);
+      await refreshSummary();
+      return saved;
+    },
+    [authSession?.accessToken, refreshSummary],
+  );
+
+  const saveRiskProfile = useCallback(
+    async (payload: UpdateRiskProfilePayload): Promise<boolean> => {
+      const token = authSession?.accessToken;
+      const accountId = accountIdRef.current ?? summary?.account.id ?? null;
+      if (!token || !accountId) return false;
+      try {
+        const updated = await updateRiskProfile(token, accountId, payload);
+        setRiskStatus(updated);
+        setError(null);
+        setLastNotice('Risk profile updated');
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to update risk profile');
+        return false;
+      }
+    },
+    [authSession?.accessToken, summary?.account.id],
+  );
+
+  const setKillSwitchState = useCallback(
+    async (active: boolean, reason?: string) => {
+      const token = authSession?.accessToken;
+      const accountId = accountIdRef.current ?? summary?.account.id ?? null;
+      if (!token || !accountId) return;
+      try {
+        const updated = await toggleKillSwitch(token, accountId, active, reason);
+        setRiskStatus(updated);
+        setLastNotice(
+          active
+            ? 'Emergency Kill Switch ACTIVATED — new exposure blocked'
+            : 'Emergency Kill Switch cleared',
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to toggle kill switch');
+      }
+    },
+    [authSession?.accessToken, summary?.account.id],
+  );
+
+  const resetCooldown = useCallback(async () => {
+    const token = authSession?.accessToken;
+    const accountId = accountIdRef.current ?? summary?.account.id ?? null;
+    if (!token || !accountId) return;
+    try {
+      const updated = await clearRiskCooldown(token, accountId);
+      setRiskStatus(updated);
+      setLastNotice('Loss cooldown reset');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reset cooldown');
+    }
+  }, [authSession?.accessToken, summary?.account.id]);
+
   return {
     summary,
+    riskStatus,
+    activeQuestionnaire,
     loading,
     submitting,
     error,
@@ -160,5 +263,9 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
     cancelOrder,
     closePosition,
     evaluateMarkPrice,
+    submitQuestionnaire,
+    saveRiskProfile,
+    setKillSwitchState,
+    resetCooldown,
   };
 }

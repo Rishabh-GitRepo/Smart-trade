@@ -156,6 +156,7 @@ export interface PlacePaperOrderPayload {
   takeProfit?: number;
   reduceOnly?: boolean;
   idempotencyKey?: string;
+  questionnaireId?: string;
 }
 
 export interface PlacePaperOrderResult {
@@ -163,6 +164,78 @@ export interface PlacePaperOrderResult {
   idempotentReplay: boolean;
   account: PaperAccount;
   fills: PaperFill[];
+}
+
+export interface RiskProfile {
+  id: string;
+  accountId: string;
+  maxRiskPerTradePct: number;
+  minRiskRewardRatio: number;
+  maxDailyLossPct: number;
+  maxDrawdownPct: number;
+  maxExposurePct: number;
+  consecutiveLossCooldownLimit: number;
+  cooldownMinutes: number;
+  maxTradesPerDay: number;
+  allowedSessions: string[];
+  killSwitchActive: boolean;
+  updatedAt: string;
+}
+
+export interface UpdateRiskProfilePayload {
+  maxRiskPerTradePct: number;
+  minRiskRewardRatio: number;
+  maxDailyLossPct: number;
+  maxDrawdownPct: number;
+  maxExposurePct: number;
+  consecutiveLossCooldownLimit: number;
+  cooldownMinutes: number;
+  maxTradesPerDay: number;
+  allowedSessions: string[];
+}
+
+export interface PreTradeQuestionnaire {
+  id: string;
+  accountId: string;
+  symbol: string;
+  side: 'BUY' | 'SELL';
+  setupThesis: string;
+  invalidationReason: string;
+  plannedEntry: number;
+  plannedSl: number;
+  plannedTp: number;
+  calculatedRr: number;
+  emotionalState: string;
+  sessionName: string;
+  checklistPassed: boolean;
+  consumedByOrderId: string | null;
+  createdAt: string;
+}
+
+export interface SubmitQuestionnairePayload {
+  accountId: string;
+  symbol: string;
+  side: 'BUY' | 'SELL';
+  setupThesis: string;
+  invalidationReason: string;
+  plannedEntry: number;
+  plannedSl: number;
+  plannedTp: number;
+  emotionalState: string;
+}
+
+export interface RiskStatusSnapshot {
+  profile: RiskProfile;
+  tradesTodayCount: number;
+  dailyRealizedPnlUsd: number;
+  dailyLossPct: number;
+  currentDrawdownPct: number;
+  consecutiveLosses: number;
+  cooldownActive: boolean;
+  cooldownRemainingSeconds: number;
+  killSwitchActive: boolean;
+  currentUtcSession: string;
+  recentQuestionnaires: PreTradeQuestionnaire[];
 }
 
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
@@ -339,5 +412,60 @@ export function evaluatePaperMarkPrice(
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ symbol, markPrice }),
+  });
+}
+
+export function fetchRiskStatus(
+  accessToken: string,
+  accountId: string,
+): Promise<RiskStatusSnapshot> {
+  return requestJson<RiskStatusSnapshot>(`/api/risk/accounts/${accountId}/status`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function updateRiskProfile(
+  accessToken: string,
+  accountId: string,
+  payload: UpdateRiskProfilePayload,
+): Promise<RiskStatusSnapshot> {
+  return requestJson<RiskStatusSnapshot>(`/api/risk/accounts/${accountId}/profile`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function toggleKillSwitch(
+  accessToken: string,
+  accountId: string,
+  active: boolean,
+  reason?: string,
+): Promise<RiskStatusSnapshot> {
+  return requestJson<RiskStatusSnapshot>(`/api/risk/accounts/${accountId}/kill-switch`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ active, reason }),
+  });
+}
+
+export function clearRiskCooldown(
+  accessToken: string,
+  accountId: string,
+): Promise<RiskStatusSnapshot> {
+  return requestJson<RiskStatusSnapshot>(`/api/risk/accounts/${accountId}/cooldown`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function submitPreTradeQuestionnaire(
+  accessToken: string,
+  payload: SubmitQuestionnairePayload,
+): Promise<PreTradeQuestionnaire> {
+  return requestJson<PreTradeQuestionnaire>('/api/risk/questionnaires', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
   });
 }
