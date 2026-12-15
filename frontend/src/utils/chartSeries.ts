@@ -13,44 +13,51 @@ export interface ChartStyleOption {
   id: ChartSeriesStyle;
   label: string;
   shortLabel: string;
+  group: 'standard' | 'other';
   description: string;
 }
 
 export const CHART_SERIES_STYLES: readonly ChartStyleOption[] = [
   {
     id: 'candles',
-    label: 'Candles',
-    shortLabel: 'Candles',
-    description: 'Standard filled OHLC candlesticks',
+    label: 'Standard Candle',
+    shortLabel: 'Standard Candle',
+    group: 'standard',
+    description: 'Normal filled OHLC candlesticks (Default)',
   },
   {
     id: 'bars',
-    label: 'OHLC Bars',
-    shortLabel: 'Bars',
-    description: 'Traditional Western OHLC tick bars',
+    label: 'Standard Bar',
+    shortLabel: 'Standard Bar',
+    group: 'standard',
+    description: 'Traditional Western OHLC open/close tick bars',
   },
   {
     id: 'hollow_candles',
     label: 'Hollow Candles',
     shortLabel: 'Hollow',
+    group: 'other',
     description: 'Hollow bullish bodies, filled bearish bodies',
   },
   {
     id: 'heikin_ashi',
     label: 'Heikin Ashi',
     shortLabel: 'HA',
+    group: 'other',
     description: 'Smoothed trend-averaged candlesticks (display only)',
   },
   {
     id: 'line',
     label: 'Line',
     shortLabel: 'Line',
+    group: 'other',
     description: 'Continuous closing price line',
   },
   {
     id: 'area',
     label: 'Area',
     shortLabel: 'Area',
+    group: 'other',
     description: 'Closing price line with gradient fill',
   },
 ] as const;
