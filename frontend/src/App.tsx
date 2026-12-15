@@ -3,6 +3,7 @@ import { AuthStatusModal } from './components/auth/AuthStatusModal';
 import { JournalEntryModal } from './components/journal/JournalEntryModal';
 import { DrawingToolbar } from './components/chart/DrawingToolbar';
 import { IndicatorConfigModal } from './components/chart/IndicatorConfigModal';
+import { QuantLabModal } from './components/quant/QuantLabModal';
 import { TradingChartCanvas } from './components/chart/TradingChartCanvas';
 import { CommentComposerModal } from './components/inspector/CommentComposerModal';
 import { TradeReasonDrawer } from './components/inspector/TradeReasonDrawer';
@@ -76,6 +77,7 @@ export function App() {
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const [riskModalOpen, setRiskModalOpen] = useState(false);
+  const [quantLabOpen, setQuantLabOpen] = useState(false);
   const [editingJournalEntry, setEditingJournalEntry] = useState<JournalEntry | null>(null);
   const [questionnaireDraft, setQuestionnaireDraft] = useState<{
     side: 'BUY' | 'SELL';
@@ -246,6 +248,7 @@ export function App() {
         }}
         onOpenAuth={() => setAuthModalOpen(true)}
         onOpenIndicators={() => setIndicatorsOpen(true)}
+        onOpenQuantLab={() => setQuantLabOpen(true)}
       />
 
       {loadError && (
@@ -466,6 +469,16 @@ export function App() {
           entry={editingJournalEntry}
           onSave={paper.saveJournalEntry}
           onClose={() => setEditingJournalEntry(null)}
+        />
+      )}
+
+      {quantLabOpen && (
+        <QuantLabModal
+          authSession={authSession}
+          defaultSymbol={liveFeed.selectedSymbol}
+          defaultTimeframe={liveFeed.selectedTimeframe}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          onClose={() => setQuantLabOpen(false)}
         />
       )}
     </div>

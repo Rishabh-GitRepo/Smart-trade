@@ -5,8 +5,11 @@ import {
   fetchMarketCandles,
   fetchMarketSymbols,
   fetchPortfolioAnalytics,
+  fetchQuantExperiments,
+  fetchQuantStrategies,
   loginAccount,
   placePaperOrder,
+  runQuantBacktest,
   submitPreTradeQuestionnaire,
   toggleKillSwitch,
   updateJournalEntry,
@@ -235,5 +238,48 @@ describe('apiClient', () => {
     const analytics = await fetchPortfolioAnalytics('jwt-token', 'a1');
     expect(analytics.winRatePct).toBe(60.0);
     expect(String(fetchSpy.mock.calls[2][0])).toContain('/api/journal/accounts/a1/analytics');
+  });
+
+  it('calls quant strategies, experiments, and backtest endpoints with JWT auth', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ id: 's1', code: 'EMA_CROSS', name: 'Causal EMA Cross' }]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            experimentId: 'e1',
+            configHash: 'abc123',
+            pboScore: 0.1667,
+            isOosValidated: true,
+            metrics: { totalReturnPct: 4.5, sharpeRatio: 1.4 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ id: 'e1', configHash: 'abc123' }]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+    const strategies = await fetchQuantStrategies('jwt-token');
+    expect(strategies[0].code).toBe('EMA_CROSS');
+
+    const backtest = await runQuantBacktest('jwt-token', {
+      strategyCode: 'EMA_CROSS',
+      symbol: 'BTCUSDT',
+      timeframe: '15m',
+    });
+    expect(backtest.isOosValidated).toBe(true);
+    expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/quant/backtest');
+
+    const exps = await fetchQuantExperiments('jwt-token');
+    expect(exps).toHaveLength(1);
   });
 });

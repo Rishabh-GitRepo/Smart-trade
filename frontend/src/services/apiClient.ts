@@ -314,6 +314,95 @@ export interface PortfolioAnalytics {
   calendarDays: CalendarDay[];
 }
 
+export interface QuantStrategyMeta {
+  id: string;
+  code: string;
+  name: string;
+  version: string;
+  description: string;
+  parametersSchema: Record<string, { type: string; default: number }>;
+}
+
+export interface BacktestMetricsSummary {
+  totalBars: number;
+  tradesCount: number;
+  wins: number;
+  losses: number;
+  winRatePct: number;
+  profitFactor: number;
+  expectancyUsd: number;
+  sharpeRatio: number;
+  sortinoRatio: number;
+  maxDrawdownPct: number;
+  totalReturnPct: number;
+  grossProfitUsd: number;
+  netProfitUsd: number;
+  totalFeesUsd: number;
+  totalSlippageUsd: number;
+  totalFundingUsd: number;
+  endingEquity: number;
+}
+
+export interface BacktestResponse {
+  experimentId: string;
+  configHash: string;
+  strategyCode: string;
+  strategyName: string;
+  symbol: string;
+  timeframe: string;
+  params: Record<string, number>;
+  metrics: BacktestMetricsSummary;
+  walkForward: {
+    folds: Array<{
+      fold: number;
+      isReturnPct: number;
+      oosReturnPct: number;
+      oosSharpe: number;
+      oosTrades: number;
+    }>;
+    meanOosReturnPct: number;
+    meanOosSharpe: number;
+    isOosValidated: boolean;
+  };
+  purgedCv: {
+    nSplits: number;
+    purgeBars: number;
+    embargoBars: number;
+    meanOosSharpe: number;
+  };
+  monteCarlo: {
+    iterations: number;
+    medianReturnPct: number;
+    p5ReturnPct: number;
+    p95ReturnPct: number;
+    p95MaxDrawdownPct: number;
+    probPositivePct: number;
+  };
+  sensitivity: Array<{
+    params: Record<string, number>;
+    isReturnPct: number;
+    isSharpe: number;
+    oosReturnPct: number;
+    oosSharpe: number;
+  }>;
+  pboScore: number;
+  isOosValidated: boolean;
+  equityCurve: Array<{ time: number; equity: number; drawdown_pct: number }>;
+}
+
+export interface SavedExperimentSummary {
+  id: string;
+  strategyCode: string;
+  strategyName: string;
+  symbol: string;
+  timeframe: string;
+  configHash: string;
+  metrics: BacktestMetricsSummary;
+  pboScore: number;
+  isOosValidated: boolean;
+  createdAt: string;
+}
+
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -573,5 +662,38 @@ export function fetchPortfolioAnalytics(
 ): Promise<PortfolioAnalytics> {
   return requestJson<PortfolioAnalytics>(`/api/journal/accounts/${accountId}/analytics`, {
     headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchQuantStrategies(accessToken: string): Promise<QuantStrategyMeta[]> {
+  return requestJson<QuantStrategyMeta[]>('/api/quant/strategies', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchQuantExperiments(accessToken: string): Promise<SavedExperimentSummary[]> {
+  return requestJson<SavedExperimentSummary[]>('/api/quant/experiments', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function runQuantBacktest(
+  accessToken: string,
+  payload: {
+    strategyCode: string;
+    symbol: string;
+    timeframe: string;
+    limit?: number;
+    initialCapital?: number;
+    takerFeeBps?: number;
+    slippageBps?: number;
+    fundingRatePer8h?: number;
+    params?: Record<string, number>;
+  },
+): Promise<BacktestResponse> {
+  return requestJson<BacktestResponse>('/api/quant/backtest', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
   });
 }

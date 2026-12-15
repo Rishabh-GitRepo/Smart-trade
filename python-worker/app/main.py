@@ -9,6 +9,19 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from app.config import settings
 from app.market.binance_rest import ALLOWED_INTERVALS, BinanceFuturesRestClient, SUPPORTED_SYMBOLS
+from dataclasses import asdict
+from app.quant.backtester import run_event_driven_backtest
+from app.quant.data_validator import HistoricalDataError, load_bars_from_postgres
+from app.quant.models import Bar, CostConfig
+from app.quant.strategy import get_strategy, list_strategies
+from app.quant.validation import (
+    list_experiments_from_postgres,
+    run_monte_carlo,
+    run_purged_cv,
+    run_sensitivity_and_pbo,
+    run_walk_forward,
+    save_experiment_to_postgres,
+)
 from app.market.binance_ws import BinanceWsStreamer
 from app.market.gap_detector import scan_and_backfill_gaps
 from app.market.rate_limiter import BinanceWeightRateLimiter
@@ -192,4 +205,143 @@ def market_stream_status() -> dict[str, object]:
         "running": running,
         "reconnectCount": _streamer.reconnect_count if _streamer else 0,
         "messagesProcessed": _streamer.messages_processed if _streamer else 0,
+    }
+
+
+class InlineBarInput(BaseModel):
+    time: int
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float = 0.0
+    fundingRate: float = 0.0
+
+
+class BacktestRequest(BaseModel):
+    userId: str | None = None
+    strategyCode: str = Field(default="EMA_CROSS")
+    symbol: str = Field(default="BTCUSDT")
+    timeframe: str = Field(default="15m")
+    limit: int = Field(default=500, ge=30, le=2000)
+    initialCapital: float = Field(default=10000.0, gt=0)
+    takerFeeBps: float = Field(default=5.0, ge=0)
+    slippageBps: float = Field(default=2.0, ge=0)
+    fundingRatePer8h: float = Field(default=0.0001)
+    positionFraction: float = Field(default=0.5, gt=0, le=1.0)
+    params: dict[str, object] = Field(default_factory=dict)
+    bars: list[InlineBarInput] | None = None
+
+
+@app.get("/internal/quant/strategies", dependencies=[Depends(require_internal_token)])
+def get_quant_strategies() -> list[dict[str, object]]:
+    return list_strategies()
+
+
+@app.get("/internal/quant/experiments", dependencies=[Depends(require_internal_token)])
+def get_quant_experiments(user_id: str | None = None, limit: int = 30) -> list[dict[str, object]]:
+    return list_experiments_from_postgres(settings.postgres_dsn, user_id=user_id, limit=min(100, max(1, limit)))
+
+
+@app.post("/internal/quant/backtest", dependencies=[Depends(require_internal_token)])
+def execute_backtest(req: BacktestRequest) -> dict[str, object]:
+    symbol = req.symbol.strip().upper()
+    if req.timeframe not in ALLOWED_INTERVALS:
+        raise HTTPException(status_code=400, detail=f"Unsupported timeframe: {req.timeframe}")
+    try:
+        strategy = get_strategy(req.strategyCode)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from err
+
+    if req.bars:
+        bars = [
+            Bar(
+                ts_utc=datetime.fromtimestamp(b.time, tz=timezone.utc),
+                open=b.open,
+                high=b.high,
+                low=b.low,
+                close=b.close,
+                volume=b.volume,
+                funding_rate=b.fundingRate,
+            )
+            for b in req.bars
+        ]
+    else:
+        bars = load_bars_from_postgres(settings.postgres_dsn, symbol=symbol, timeframe=req.timeframe, limit=req.limit)
+
+    costs = CostConfig(
+        initial_capital=req.initialCapital,
+        taker_fee_bps=req.takerFeeBps,
+        slippage_bps=req.slippageBps,
+        funding_rate_per_8h=req.fundingRatePer8h,
+        position_fraction=req.positionFraction,
+    )
+    merged_params = strategy.merge_params(req.params)
+    try:
+        result = run_event_driven_backtest(bars, strategy, merged_params, costs, symbol, req.timeframe)
+    except HistoricalDataError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from err
+
+    walk_forward = run_walk_forward(bars, strategy, merged_params, costs, symbol, req.timeframe)
+    purged_cv = run_purged_cv(bars, strategy, merged_params, costs, symbol, req.timeframe)
+    monte_carlo = run_monte_carlo([t.net_pnl for t in result.trades], initial_capital=req.initialCapital)
+    sensitivity, pbo_score = run_sensitivity_and_pbo(bars, strategy, merged_params, costs, symbol, req.timeframe)
+
+    metrics = {
+        "totalBars": result.total_bars,
+        "tradesCount": result.trades_count,
+        "wins": result.wins,
+        "losses": result.losses,
+        "winRatePct": result.win_rate_pct,
+        "profitFactor": result.profit_factor,
+        "expectancyUsd": result.expectancy_usd,
+        "sharpeRatio": result.sharpe_ratio,
+        "sortinoRatio": result.sortino_ratio,
+        "maxDrawdownPct": result.max_drawdown_pct,
+        "totalReturnPct": result.total_return_pct,
+        "grossProfitUsd": result.gross_profit_usd,
+        "netProfitUsd": result.net_profit_usd,
+        "totalFeesUsd": result.total_fees_usd,
+        "totalSlippageUsd": result.total_slippage_usd,
+        "totalFundingUsd": result.total_funding_usd,
+        "endingEquity": result.ending_equity,
+    }
+
+    is_oos_validated = bool(walk_forward.get("isOosValidated")) and pbo_score <= 0.50
+    experiment_id = save_experiment_to_postgres(
+        settings.postgres_dsn,
+        strategy_code=strategy.code,
+        user_id=req.userId,
+        symbol=symbol,
+        timeframe=req.timeframe,
+        start_utc=bars[0].ts_utc,
+        end_utc=bars[-1].ts_utc,
+        config_hash=result.config_hash,
+        params=merged_params,
+        metrics=metrics,
+        walk_forward=walk_forward,
+        purged_cv=purged_cv,
+        monte_carlo=monte_carlo,
+        sensitivity=sensitivity,
+        pbo_score=pbo_score,
+        is_oos_validated=is_oos_validated,
+    )
+
+    return {
+        "experimentId": experiment_id,
+        "configHash": result.config_hash,
+        "strategyCode": result.strategy_code,
+        "strategyName": strategy.name,
+        "symbol": result.symbol,
+        "timeframe": result.timeframe,
+        "params": merged_params,
+        "metrics": metrics,
+        "walkForward": walk_forward,
+        "purgedCv": purged_cv,
+        "monteCarlo": monte_carlo,
+        "sensitivity": sensitivity,
+        "pboScore": pbo_score,
+        "isOosValidated": is_oos_validated,
+        "trades": [asdict(t) for t in result.trades[-50:]],
+        "equityCurve": [asdict(p) for p in result.equity_curve],
     }

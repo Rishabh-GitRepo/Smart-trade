@@ -4,6 +4,7 @@ import {
   Eye,
   EyeOff,
   FastForward,
+  FlaskConical,
   MessageSquarePlus,
   PanelLeft,
   Pause,
@@ -53,6 +54,7 @@ interface TopToolbarProps {
   onResetDemo: () => void;
   onOpenAuth: () => void;
   onOpenIndicators: () => void;
+  onOpenQuantLab: () => void;
 }
 
 const SPEEDS = [1, 2, 4, 10, 20];
@@ -87,6 +89,7 @@ export function TopToolbar({
   onResetDemo,
   onOpenAuth,
   onOpenIndicators,
+  onOpenQuantLab,
 }: TopToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const currentBar = run.bars[replay.cursorIndex];
@@ -253,6 +256,15 @@ export function TopToolbar({
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />
             Indicators
+          </button>
+          <button
+            type="button"
+            onClick={onOpenQuantLab}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#161c28] hover:bg-[#1e2636] border border-[#263044] text-slate-200 transition"
+            title="Open Event-Driven Backtester, Walk-Forward, Purged CV & PBO Quant Lab"
+          >
+            <FlaskConical className="w-3.5 h-3.5 text-emerald-400" />
+            Quant Lab
           </button>
           <button
             type="button"

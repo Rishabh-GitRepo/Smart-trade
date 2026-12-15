@@ -54,3 +54,6 @@ tih:
     access-token-ttl-minutes: 30
     refresh-token-ttl-days: 7
     cors-allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  worker:
+    base-url: http://${PYTHON_WORKER_HOST:127.0.0.1}:${PYTHON_WORKER_PORT:8090}
+    internal-token: ${INTERNAL_WORKER_TOKEN}
