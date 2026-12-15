@@ -16,6 +16,11 @@ import {
   type Time,
 } from 'lightweight-charts';
 import { MessageSquarePlus } from 'lucide-react';
+import {
+  decideSeriesSyncMode,
+  getCandleSyncMeta,
+  setCandleSyncMeta,
+} from '../../utils/marketStream';
 import type {
   CandleBar,
   ChartComment,
@@ -297,6 +302,7 @@ export function TradingChartCanvas({
       chart.unsubscribeClick(handleClick);
       candleSeries.detachPrimitive(fvgPrimitive);
       candleSeries.detachPrimitive(kzPrimitive);
+      setCandleSyncMeta(candleSeries, undefined);
       chart.remove();
       chartRef.current = null;
       candleSeriesRef.current = null;
@@ -315,42 +321,89 @@ export function TradingChartCanvas({
     const candleSeries = candleSeriesRef.current;
     const volumeSeries = volumeSeriesRef.current;
     const markersPlugin = markersPluginRef.current;
-    if (!candleSeries || !volumeSeries || !markersPlugin || bars.length === 0) return;
+    if (!candleSeries || !volumeSeries || !markersPlugin) return;
+
+    const sync = decideSeriesSyncMode(
+      getCandleSyncMeta(candleSeries),
+      bars,
+      showVolume,
+    );
+
+    if (sync.mode === 'clear') {
+      candleSeries.setData([]);
+      volumeSeries.setData([]);
+      for (const ind of indicators) {
+        indicatorSeriesRef.current.get(ind.id)?.setData([]);
+      }
+      fvgPrimitiveRef.current?.setZones([]);
+      kzPrimitiveRef.current?.setSpans([]);
+      markersPlugin.setMarkers([]);
+      setCandleSyncMeta(candleSeries, undefined);
+      return;
+    }
 
     const maxTime = bars[bars.length - 1].time;
 
-    candleSeries.setData(
-      bars.map((b) => ({
-        time: b.time as Time,
-        open: b.open,
-        high: b.high,
-        low: b.low,
-        close: b.close,
-      })),
-    );
+    if (sync.mode === 'incremental') {
+      const tail = bars[bars.length - 1];
+      candleSeries.update({
+        time: tail.time as Time,
+        open: tail.open,
+        high: tail.high,
+        low: tail.low,
+        close: tail.close,
+      });
+      if (showVolume) {
+        volumeSeries.update({
+          time: tail.time as Time,
+          value: tail.volume ?? 0,
+          color: tail.close >= tail.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
+        });
+      }
+    } else {
+      candleSeries.setData(
+        bars.map((b) => ({
+          time: b.time as Time,
+          open: b.open,
+          high: b.high,
+          low: b.low,
+          close: b.close,
+        })),
+      );
 
-    volumeSeries.setData(
-      showVolume
-        ? bars.map((b) => ({
-            time: b.time as Time,
-            value: b.volume ?? 0,
-            color: b.close >= b.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
-          }))
-        : [],
-    );
+      volumeSeries.setData(
+        showVolume
+          ? bars.map((b) => ({
+              time: b.time as Time,
+              value: b.volume ?? 0,
+              color: b.close >= b.open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.28)',
+            }))
+          : [],
+      );
+    }
+
+    setCandleSyncMeta(candleSeries, sync.nextMeta);
 
     for (const ind of indicators) {
       const series = indicatorSeriesRef.current.get(ind.id);
       if (!series) continue;
-      series.setData(
-        ind.points
-          .filter((p) => p.time <= maxTime)
-          .map((p) => ({
+      const validPoints = ind.points.filter((p) => p.time <= maxTime);
+      const tailPoint = validPoints[validPoints.length - 1];
+      if (sync.mode === 'incremental' && validPoints.length > 1 && tailPoint && tailPoint.time === maxTime) {
+        series.update({
+          time: tailPoint.time as Time,
+          value: tailPoint.value,
+          ...(tailPoint.color ? { color: tailPoint.color } : {}),
+        });
+      } else {
+        series.setData(
+          validPoints.map((p) => ({
             time: p.time as Time,
             value: p.value,
             ...(p.color ? { color: p.color } : {}),
           })),
-      );
+        );
+      }
     }
 
     fvgPrimitiveRef.current?.setZones(fvgZones);

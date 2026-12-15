@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchBackendHealth, loginAccount } from './apiClient';
+import {
+  fetchBackendHealth,
+  fetchMarketCandles,
+  fetchMarketSymbols,
+  loginAccount,
+} from './apiClient';
 
 describe('apiClient', () => {
   afterEach(() => {
@@ -35,5 +40,60 @@ describe('apiClient', () => {
     await expect(
       loginAccount({ email: 'a@b.com', password: 'wrongpassword' }),
     ).rejects.toThrow('Invalid credentials');
+  });
+
+  it('requests authenticated market symbols and candles with expected query parameters', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 1,
+              exchange: 'binance_perp',
+              symbol: 'BTCUSDT',
+              baseAsset: 'BTC',
+              quoteAsset: 'USDT',
+              tickSize: 0.1,
+              stepSize: 0.001,
+              contractSize: 1,
+              pipSize: 0.1,
+              active: true,
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              time: 1700000000,
+              open: 50000,
+              high: 50100,
+              low: 49900,
+              close: 50050,
+              volume: 100,
+              quoteVolume: 5000000,
+              closed: true,
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const symbols = await fetchMarketSymbols('jwt-token');
+    expect(symbols).toHaveLength(1);
+    expect(symbols[0].symbol).toBe('BTCUSDT');
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/api/market/symbols?exchange=binance_perp&activeOnly=true');
+
+    const candles = await fetchMarketCandles('jwt-token', {
+      symbol: 'BTCUSDT',
+      timeframe: '15m',
+      limit: 250,
+    });
+    expect(candles).toHaveLength(1);
+    expect(candles[0].close).toBe(50050);
+    expect(String(fetchSpy.mock.calls[1][0])).toContain('/api/market/candles?exchange=binance_perp&symbol=BTCUSDT&timeframe=15m&limit=250');
   });
 });

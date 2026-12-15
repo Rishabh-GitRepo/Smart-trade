@@ -22,6 +22,36 @@ export interface AuthSession {
   user: AuthUserProfile;
 }
 
+export interface MarketSymbol {
+  id: number;
+  exchange: string;
+  symbol: string;
+  baseAsset: string;
+  quoteAsset: string;
+  tickSize: number;
+  stepSize: number;
+  contractSize: number;
+  pipSize: number;
+  active: boolean;
+}
+
+export interface MarketCandle {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  quoteVolume: number;
+  closed: boolean;
+}
+
+export interface FundingRateEntry {
+  fundingTimeUtc: string;
+  fundingRate: number;
+  markPrice: number;
+}
+
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -90,5 +120,51 @@ export function logoutAccount(accessToken: string, refreshToken: string): Promis
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ refreshToken }),
+  });
+}
+
+export function fetchMarketSymbols(
+  accessToken: string,
+  exchange = 'binance_perp',
+): Promise<MarketSymbol[]> {
+  const qs = new URLSearchParams({ exchange, activeOnly: 'true' });
+  return requestJson<MarketSymbol[]>(`/api/market/symbols?${qs.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchMarketCandles(
+  accessToken: string,
+  params: {
+    exchange?: string;
+    symbol: string;
+    timeframe: string;
+    limit?: number;
+  },
+): Promise<MarketCandle[]> {
+  const qs = new URLSearchParams({
+    exchange: params.exchange ?? 'binance_perp',
+    symbol: params.symbol,
+    timeframe: params.timeframe,
+    limit: String(params.limit ?? 500),
+  });
+  return requestJson<MarketCandle[]>(`/api/market/candles?${qs.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchFundingRates(
+  accessToken: string,
+  symbol: string,
+  exchange = 'binance_perp',
+  limit = 20,
+): Promise<FundingRateEntry[]> {
+  const qs = new URLSearchParams({
+    exchange,
+    symbol,
+    limit: String(limit),
+  });
+  return requestJson<FundingRateEntry[]>(`/api/market/funding-rates?${qs.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 }

@@ -6,7 +6,9 @@ import { CommentComposerModal } from './components/inspector/CommentComposerModa
 import { TradeReasonDrawer } from './components/inspector/TradeReasonDrawer';
 import { StrategyTesterPanel } from './components/layout/StrategyTesterPanel';
 import { TopToolbar } from './components/layout/TopToolbar';
+import { WatchlistSidebar } from './components/market/WatchlistSidebar';
 import { useEngineData } from './hooks/useEngineData';
+import { useLiveMarketFeed } from './hooks/useLiveMarketFeed';
 import { useReplayController } from './hooks/useReplayController';
 import {
   fetchBackendHealth,
@@ -57,6 +59,8 @@ export function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [indicatorConfig, setIndicatorConfig] = useState(() => loadIndicatorConfig());
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
+  const [watchlistOpen, setWatchlistOpen] = useState(true);
+  const liveFeed = useLiveMarketFeed(authSession);
 
   useEffect(() => {
     saveIndicatorConfig(indicatorConfig);
@@ -81,17 +85,21 @@ export function App() {
     [run.bars, replay.cursorIndex],
   );
 
+  const activeBars = liveFeed.feedMode === 'live' ? liveFeed.liveBars : visibleBars;
+
   const computedOverlays = useMemo(
-    () => buildIndicatorBundle(visibleBars, indicatorConfig),
-    [visibleBars, indicatorConfig],
+    () => buildIndicatorBundle(activeBars, indicatorConfig),
+    [activeBars, indicatorConfig],
   );
 
-  const chartIndicators = useMemo(
-    () => (run.indicators.length > 0 && run.runId !== 'step1-demo-btcusdt-15m'
+  const chartIndicators = useMemo(() => {
+    if (liveFeed.feedMode === 'live') {
+      return computedOverlays.series;
+    }
+    return run.indicators.length > 0 && run.runId !== 'step1-demo-btcusdt-15m'
       ? [...run.indicators, ...computedOverlays.series]
-      : computedOverlays.series),
-    [run.indicators, run.runId, computedOverlays.series],
-  );
+      : computedOverlays.series;
+  }, [liveFeed.feedMode, run.indicators, run.runId, computedOverlays.series]);
 
   const maxVisibleTime =
     visibleBars.length > 0 ? visibleBars[visibleBars.length - 1].time : 0;
@@ -148,6 +156,14 @@ export function App() {
         showSkipped={showSkipped}
         backendHealth={backendHealth}
         authSession={authSession}
+        feedMode={liveFeed.feedMode}
+        watchlistOpen={watchlistOpen}
+        liveSymbol={liveFeed.selectedSymbol}
+        liveTimeframe={liveFeed.selectedTimeframe}
+        wsStatus={liveFeed.wsStatus}
+        onToggleWatchlist={() => setWatchlistOpen((v) => !v)}
+        onSelectTimeframe={(tf) => liveFeed.selectLiveInstrument(liveFeed.selectedSymbol, tf)}
+        onSetFeedMode={liveFeed.setFeedMode}
         onTogglePlay={togglePlay}
         onStepForward={stepForward}
         onStepBackward={stepBackward}
@@ -157,9 +173,15 @@ export function App() {
         onSetSpeed={setSpeed}
         onToggleCommentMode={() => setCommentMode((v) => !v)}
         onToggleShowSkipped={() => setShowSkipped((v) => !v)}
-        onUploadFile={loadRunFromFile}
+        onUploadFile={(file) => {
+          liveFeed.setFeedMode('replay');
+          void loadRunFromFile(file);
+        }}
         onExportNotes={handleExportNotes}
-        onResetDemo={resetToDemoRun}
+        onResetDemo={() => {
+          liveFeed.setFeedMode('replay');
+          resetToDemoRun();
+        }}
         onOpenAuth={() => setAuthModalOpen(true)}
         onOpenIndicators={() => setIndicatorsOpen(true)}
       />
@@ -170,18 +192,47 @@ export function App() {
         </div>
       )}
 
-      {/* Middle Workspace: Main Chart + Trade Reason Inspector */}
+      {liveFeed.feedMode === 'live' && liveFeed.marketError && (
+        <div className="bg-amber-500/12 border-b border-amber-500/35 px-4 py-1.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+          <span>{liveFeed.marketError}</span>
+          {!authSession && (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-medium"
+            >
+              Sign In
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Middle Workspace: Watchlist + Main Chart + Trade Reason Inspector */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        <WatchlistSidebar
+          open={watchlistOpen}
+          feedMode={liveFeed.feedMode}
+          symbols={liveFeed.symbols}
+          selectedSymbol={liveFeed.selectedSymbol}
+          wsStatus={liveFeed.wsStatus}
+          tickers={liveFeed.tickers}
+          loadingCandles={liveFeed.loadingCandles}
+          onSelectMode={liveFeed.setFeedMode}
+          onSelectSymbol={(sym) => liveFeed.selectLiveInstrument(sym)}
+          onRefreshCandles={() => void liveFeed.reloadCandles()}
+          onClose={() => setWatchlistOpen(false)}
+        />
+
         <TradingChartCanvas
-          bars={visibleBars}
+          bars={activeBars}
           indicators={chartIndicators}
           fvgZones={computedOverlays.fvgZones}
           sessions={computedOverlays.sessions}
           showVolume={indicatorConfig.volume}
-          trades={visibleTrades}
-          skippedSignals={visibleSkipped}
-          comments={comments}
-          selectedTradeId={selectedTradeId}
+          trades={liveFeed.feedMode === 'live' ? [] : visibleTrades}
+          skippedSignals={liveFeed.feedMode === 'live' ? [] : visibleSkipped}
+          comments={liveFeed.feedMode === 'live' ? [] : comments}
+          selectedTradeId={liveFeed.feedMode === 'live' ? null : selectedTradeId}
           commentMode={commentMode}
           showSkipped={showSkipped}
           onSelectTrade={(id) => setSelectedTradeId(id)}
@@ -191,42 +242,46 @@ export function App() {
           }}
         />
 
-        <TradeReasonDrawer
-          run={run}
-          trade={selectedTrade}
-          comments={comments}
-          onClose={() => setSelectedTradeId(null)}
-          onJumpToTrade={(time) => jumpToTime(time)}
-          onAskAboutTrade={(trade) =>
-            setCommentTarget({
-              time: trade.entryTime,
-              price: trade.entryPrice,
-              tradeId: trade.id,
-            })
-          }
-          onToggleResolveComment={toggleCommentResolved}
-        />
+        {liveFeed.feedMode === 'replay' && (
+          <TradeReasonDrawer
+            run={run}
+            trade={selectedTrade}
+            comments={comments}
+            onClose={() => setSelectedTradeId(null)}
+            onJumpToTrade={(time) => jumpToTime(time)}
+            onAskAboutTrade={(trade) =>
+              setCommentTarget({
+                time: trade.entryTime,
+                price: trade.entryPrice,
+                tradeId: trade.id,
+              })
+            }
+            onToggleResolveComment={toggleCommentResolved}
+          />
+        )}
       </div>
 
       {/* Bottom Strategy Tester / Trade Reasons / Notes */}
-      <StrategyTesterPanel
-        metrics={metrics}
-        initialCapital={run.initialCapital}
-        visibleEquity={visibleEquity}
-        visibleTrades={visibleTrades}
-        visibleSkipped={visibleSkipped}
-        comments={comments}
-        selectedTradeId={selectedTradeId}
-        onSelectTrade={(trade) => {
-          setSelectedTradeId(trade.id);
-          if (trade.exitTime > maxVisibleTime) {
-            jumpToTime(trade.exitTime);
-          }
-        }}
-        onJumpToTime={(time) => jumpToTime(time)}
-        onToggleResolveComment={toggleCommentResolved}
-        onDeleteComment={deleteComment}
-      />
+      {liveFeed.feedMode === 'replay' && (
+        <StrategyTesterPanel
+          metrics={metrics}
+          initialCapital={run.initialCapital}
+          visibleEquity={visibleEquity}
+          visibleTrades={visibleTrades}
+          visibleSkipped={visibleSkipped}
+          comments={comments}
+          selectedTradeId={selectedTradeId}
+          onSelectTrade={(trade) => {
+            setSelectedTradeId(trade.id);
+            if (trade.exitTime > maxVisibleTime) {
+              jumpToTime(trade.exitTime);
+            }
+          }}
+          onJumpToTime={(time) => jumpToTime(time)}
+          onToggleResolveComment={toggleCommentResolved}
+          onDeleteComment={deleteComment}
+        />
+      )}
 
       {commentTarget && (
         <CommentComposerModal

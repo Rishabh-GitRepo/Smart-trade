@@ -5,6 +5,7 @@ import {
   EyeOff,
   FastForward,
   MessageSquarePlus,
+  PanelLeft,
   Pause,
   Play,
   RotateCcw,
@@ -16,9 +17,11 @@ import {
   StepForward,
   Upload,
 } from 'lucide-react';
+import type { FeedMode, WsConnectionStatus } from '../../hooks/useLiveMarketFeed';
 import type { AuthSession, BackendHealth } from '../../services/apiClient';
 import type { EngineRun, ReplayState } from '../../types/engine';
 import { formatUtcTimestamp } from '../../utils/formatters';
+import { SUPPORTED_TIMEFRAMES, type SupportedTimeframe } from '../../utils/marketStream';
 
 interface TopToolbarProps {
   run: EngineRun;
@@ -28,6 +31,14 @@ interface TopToolbarProps {
   showSkipped: boolean;
   backendHealth: BackendHealth;
   authSession: AuthSession | null;
+  feedMode: FeedMode;
+  watchlistOpen: boolean;
+  liveSymbol: string;
+  liveTimeframe: SupportedTimeframe;
+  wsStatus: WsConnectionStatus;
+  onToggleWatchlist: () => void;
+  onSelectTimeframe: (tf: SupportedTimeframe) => void;
+  onSetFeedMode: (mode: FeedMode) => void;
   onTogglePlay: () => void;
   onStepForward: () => void;
   onStepBackward: () => void;
@@ -54,6 +65,14 @@ export function TopToolbar({
   showSkipped,
   backendHealth,
   authSession,
+  feedMode,
+  watchlistOpen,
+  liveSymbol,
+  liveTimeframe,
+  wsStatus,
+  onToggleWatchlist,
+  onSelectTimeframe,
+  onSetFeedMode,
   onTogglePlay,
   onStepForward,
   onStepBackward,
@@ -75,22 +94,77 @@ export function TopToolbar({
   return (
     <header className="border-b border-[#1e2536] bg-[#0b0e14] px-3 py-2 flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Left: Engine & Symbol Info */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Left: Engine / Live Symbol Info & Multi-Timeframe Switcher */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleWatchlist}
+            title="Toggle Watchlist & Symbol Search"
+            className={`p-1.5 rounded border transition ${
+              watchlistOpen
+                ? 'bg-sky-500/20 border-sky-500/40 text-sky-300'
+                : 'bg-[#161c28] border-[#263044] text-slate-300 hover:text-white'
+            }`}
+          >
+            <PanelLeft className="w-3.5 h-3.5" />
+          </button>
+
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold tracking-tight text-slate-100">
-              {run.symbol}
+              {feedMode === 'live' ? liveSymbol : run.symbol}
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-[#161c28] border border-[#263044] text-[11px] font-mono text-slate-300">
-              {run.timeframe}
-            </span>
+            <div className="flex items-center rounded bg-[#111622] border border-[#242e42] p-0.5">
+              {SUPPORTED_TIMEFRAMES.map((tf) => {
+                const isSelected =
+                  feedMode === 'live' ? liveTimeframe === tf : run.timeframe === tf;
+                return (
+                  <button
+                    key={tf}
+                    type="button"
+                    onClick={() => onSelectTimeframe(tf)}
+                    className={`px-1.5 py-0.5 rounded text-[11px] font-mono transition ${
+                      isSelected
+                        ? feedMode === 'live'
+                          ? 'bg-emerald-500/25 text-emerald-200 font-semibold'
+                          : 'bg-sky-500/25 text-sky-200 font-semibold'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {tf}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[11px] font-medium text-sky-300">
-            {run.engineVersion}
-          </span>
-          <span className="text-xs text-slate-400 hidden sm:inline">
-            {run.strategyName}
-          </span>
+
+          {feedMode === 'live' ? (
+            <button
+              type="button"
+              onClick={() => onSetFeedMode('replay')}
+              title="Live Terminal active (click to switch back to Engine Replay)"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-medium text-emerald-300"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  wsStatus === 'CONNECTED'
+                    ? 'bg-emerald-400'
+                    : wsStatus === 'CONNECTING' || wsStatus === 'RECONNECTING'
+                      ? 'bg-amber-400 animate-pulse'
+                      : 'bg-slate-400'
+                }`}
+              />
+              Live · {wsStatus === 'CONNECTED' ? 'Streaming' : wsStatus}
+            </button>
+          ) : (
+            <>
+              <span className="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[11px] font-medium text-sky-300">
+                {run.engineVersion}
+              </span>
+              <span className="text-xs text-slate-400 hidden sm:inline">
+                {run.strategyName}
+              </span>
+            </>
+          )}
         </div>
 
         {/* Center: Bar Replay Controls */}
@@ -271,25 +345,27 @@ export function TopToolbar({
         </div>
       </div>
 
-      {/* Replay Timeline Scrubber */}
-      <div className="flex items-center gap-3 text-[11px] text-slate-400">
-        <span className="font-mono text-slate-300 whitespace-nowrap">
-          Bar {replay.cursorIndex + 1} / {run.bars.length}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={maxIndex}
-          value={replay.cursorIndex}
-          onChange={(e) => onSetCursorIndex(Number(e.target.value))}
-          className="flex-1 accent-sky-500 cursor-pointer h-1.5 bg-[#1e2536] rounded-lg"
-        />
-        {currentBar && (
+      {/* Replay Timeline Scrubber (Engine Replay mode only) */}
+      {feedMode === 'replay' && (
+        <div className="flex items-center gap-3 text-[11px] text-slate-400">
           <span className="font-mono text-slate-300 whitespace-nowrap">
-            {formatUtcTimestamp(currentBar.time)} UTC
+            Bar {replay.cursorIndex + 1} / {run.bars.length}
           </span>
-        )}
-      </div>
+          <input
+            type="range"
+            min={0}
+            max={maxIndex}
+            value={replay.cursorIndex}
+            onChange={(e) => onSetCursorIndex(Number(e.target.value))}
+            className="flex-1 accent-sky-500 cursor-pointer h-1.5 bg-[#1e2536] rounded-lg"
+          />
+          {currentBar && (
+            <span className="font-mono text-slate-300 whitespace-nowrap">
+              {formatUtcTimestamp(currentBar.time)} UTC
+            </span>
+          )}
+        </div>
+      )}
     </header>
   );
 }
