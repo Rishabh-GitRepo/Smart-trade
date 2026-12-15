@@ -6,8 +6,11 @@
 ---
 
 ## Current Status Summary
-- **Active Phase:** **Phase 3 Complete** → Ready for **Phase 4 (Paper Trading Engine)** upon approval.
-- **Completed in Phase 3:**
+- **Active Phase:** **Phase 4 — Paper Trading Engine (In Progress)**
+- **Completed in Phase 4:**
+  - [x] **Feature 4.1 — Virtual Accounts, Orders, Positions, SL/TP & Perpetual Funding Engine:** Flyway `V3__paper_trading.sql` (`trading_accounts`, `positions` with partial unique open-position index, `orders` with `UNIQUE` `idempotency_key`, `fills`, `account_snapshots`), `com.tih.core.paper` (`PaperDtos`, `PaperRepository` with `SELECT ... FOR UPDATE`, `PaperExecutionService`, `PaperTradingController`), live Redis tick evaluation in `RedisMarketSubscriber`, `MARKET`/`LIMIT`/`STOP` order matching, Long/Short netting/flipping, SL/TP auto-triggers, taker/maker fee + slippage modeling, perpetual funding settlement, and CORS `Idempotency-Key` header allowance.
+    - Verified: `backend-api` `mvn.cmd test` **6/6 tests passed** (including `PaperTradingIntegrationTest`).
+- **Completed in Phase 3 (`b615b57`):**
   - [x] **Feature 3.1 (`cb76568`) — Technical Indicators & ICT Overlays Engine:** Causal indicator calculations (`utils/indicators.ts`: SMA, EMA, RSI, MACD, ATR, Fair Value Gaps with causal mitigation tracking, UTC Asia/London/NY Killzone session detector, persisted `IndicatorConfig`), `lightweight-charts` v5 custom series primitives (`ictPrimitives.ts`: `FvgBoxesPrimitive`, `KillzoneBandsPrimitive`) with clean detach/remove lifecycle, multi-pane indicator series (`schemaKey` prevents chart teardown on candle updates), Volume histogram toggle, and `IndicatorConfigModal`.
     - Verified: `pnpm.cmd run build` (`tsc -b && vite build`) passed; `pnpm.cmd test` (`vitest run`) **4 test files / 10 tests passed** (including 3 unit tests in `indicators.test.ts`).
   - [x] **Feature 3.2 (`9ce2606`) — Symbol Search, Watchlists, Multi-Timeframe REST & Live `/ws/market` Streaming:** Vite `/ws` proxy (`ws: true`), authenticated `/api/market/symbols` / `/candles` / `/funding-rates` client methods, `WatchlistSidebar` (`BTCUSDT`, `ETHUSDT`, `SOLUSDT` + symbol search + `Engine Replay`/`Live Market` mode toggle), multi-timeframe bar (`1m`, `5m`, `15m`, `1h`, `4h`, `1d`), exponential-backoff `/ws/market` hook with clean unmount teardown (`useLiveMarketFeed.ts`), duplicate-free candle merging (`utils/marketStream.ts`), and `WeakMap`-tracked incremental `series.update()` chart synchronization in `TradingChartCanvas`.
