@@ -1,15 +1,4 @@
 {
-  "alerts": [
-    {
-      "id": "smoke1",
-      "symbol": "BTCUSDT",
-      "condition": "CROSS_ABOVE",
-      "threshold": 99000,
-      "frequency": "ONCE",
-      "note": "smoke",
-      "active": true,
-      "createdAtIso": "2026-01-01T00:00:00Z"
-    }
-  ],
+  "alerts": [],
   "logs": []
 }
