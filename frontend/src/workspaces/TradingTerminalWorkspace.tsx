@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { PanelLeft, PanelRight } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { PanelLeft, PanelRight, Search } from 'lucide-react';
 import { DrawingToolbar } from '../components/chart/DrawingToolbar';
 import { ChartLayoutSelector } from '../components/chart/ChartLayoutSelector';
 import { MultiChartGrid } from '../components/chart/MultiChartGrid';
@@ -41,6 +41,12 @@ import { formatCurrency } from '../utils/formatters';
 import type { IndicatorConfig } from '../types/engine';
 import { buildIndicatorBundle } from '../utils/indicators';
 
+const ScreenerModal = lazy(() =>
+  import('../components/market/ScreenerModal').then((m) => ({
+    default: m.ScreenerModal,
+  })),
+);
+
 interface TradingTerminalWorkspaceProps {
   activeWorkspace: ActiveWorkspace;
   onSelectWorkspace: (workspace: ActiveWorkspace) => void;
@@ -81,6 +87,7 @@ export function TradingTerminalWorkspace({
     DEFAULT_MULTI_CHART_STATE,
   );
   const [chartsLoaded, setChartsLoaded] = useState(false);
+  const [screenerOpen, setScreenerOpen] = useState(false);
   const isPreviewMode = liveFeed.liveBars.length === 0;
   const chartBars = isPreviewMode ? offlinePreviewBars : liveFeed.liveBars;
 
@@ -239,6 +246,16 @@ export function TradingTerminalWorkspace({
         }
         rightSlot={
           <>
+            <button
+              type="button"
+              onClick={() => setScreenerOpen(true)}
+              title="Open Public Crypto Perpetuals & Market Screener"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+            >
+              <Search className="w-3.5 h-3.5 text-[#089981]" />
+              <span className="hidden sm:inline">Screener</span>
+            </button>
+
             <span
               title={
                 liveFeed.dataSource === 'backend'
@@ -465,6 +482,18 @@ export function TradingTerminalWorkspace({
           onSave={paper.saveJournalEntry}
           onClose={() => setEditingJournalEntry(null)}
         />
+      )}
+
+      {screenerOpen && (
+        <Suspense fallback={null}>
+          <ScreenerModal
+            selectedSymbol={activePane.symbol}
+            timeframe={activePane.timeframe}
+            onSelectSymbol={(sym) => handlePaneInstrumentChange({ symbol: sym })}
+            onAddToWatchlist={(sym) => liveFeed.addWatchlistSymbol(sym)}
+            onClose={() => setScreenerOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );
