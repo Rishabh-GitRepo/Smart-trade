@@ -1,4 +1,10 @@
-export type DrawingToolType = 'cursor' | 'hline' | 'trendline' | 'fib';
+export type DrawingToolType =
+  | 'cursor'
+  | 'trendline'
+  | 'fib'
+  | 'polyline'
+  | 'range'
+  | 'hline';
 
 export interface DrawingAnchor {
   time: number;
@@ -30,7 +36,28 @@ export interface FibDrawing {
   levels: number[];
 }
 
-export type ChartDrawing = HorizontalDrawing | TrendlineDrawing | FibDrawing;
+export interface PolylineDrawing {
+  id: string;
+  type: 'polyline';
+  points: DrawingAnchor[];
+  color: string;
+}
+
+export interface RangeDrawing {
+  id: string;
+  type: 'range';
+  start: DrawingAnchor;
+  end: DrawingAnchor;
+  color: string;
+  text: string;
+}
+
+export type ChartDrawing =
+  | HorizontalDrawing
+  | TrendlineDrawing
+  | FibDrawing
+  | PolylineDrawing
+  | RangeDrawing;
 
 export interface FibLevelLine {
   ratio: number;
@@ -101,7 +128,38 @@ function isValidDrawing(val: unknown): val is ChartDrawing {
       d.levels.every((lvl) => typeof lvl === 'number' && Number.isFinite(lvl))
     );
   }
+  if (d.type === 'polyline') {
+    return (
+      Array.isArray(d.points) &&
+      d.points.length >= 2 &&
+      d.points.every((pt) => isFiniteAnchor(pt))
+    );
+  }
+  if (d.type === 'range') {
+    return (
+      isFiniteAnchor(d.start) &&
+      isFiniteAnchor(d.end) &&
+      typeof d.text === 'string'
+    );
+  }
   return false;
+}
+
+export function updateDrawingHandle(
+  drawing: ChartDrawing,
+  handleIndex: number,
+  nextAnchor: DrawingAnchor,
+): ChartDrawing {
+  if (drawing.type === 'hline') {
+    return { ...drawing, price: nextAnchor.price };
+  }
+  if (drawing.type === 'trendline' || drawing.type === 'fib' || drawing.type === 'range') {
+    return handleIndex === 0
+      ? { ...drawing, start: nextAnchor }
+      : { ...drawing, end: nextAnchor };
+  }
+  const points = drawing.points.map((pt, idx) => (idx === handleIndex ? nextAnchor : pt));
+  return { ...drawing, points };
 }
 
 export function loadDrawings(scopeKey: string): ChartDrawing[] {

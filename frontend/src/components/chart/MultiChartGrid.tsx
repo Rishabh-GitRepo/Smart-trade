@@ -44,8 +44,13 @@ interface MultiChartGridProps {
   onToggleFullscreen: () => void;
   drawings: ChartDrawing[];
   activeTool: DrawingToolType;
+  selectedDrawingId: string | null;
+  panZoomEnabled: boolean;
   activePaperPosition: PaperPosition | null;
+  onSelectDrawing: (id: string | null) => void;
   onAddDrawing: (drawing: ChartDrawing) => void;
+  onUpdateDrawing: (drawing: ChartDrawing) => void;
+  onDeleteDrawing: (id: string) => void;
   onPendingAnchorChange: (hasPending: boolean) => void;
 }
 
@@ -204,8 +209,13 @@ export function MultiChartGrid({
   onToggleFullscreen,
   drawings,
   activeTool,
+  selectedDrawingId,
+  panZoomEnabled,
   activePaperPosition,
+  onSelectDrawing,
   onAddDrawing,
+  onUpdateDrawing,
+  onDeleteDrawing,
   onPendingAnchorChange,
 }: MultiChartGridProps) {
   const gridContainerRef = useRef<HTMLDivElement | null>(null);
@@ -252,6 +262,8 @@ export function MultiChartGrid({
         onToggleFullscreen={onToggleFullscreen}
         drawings={drawings}
         activeTool={activeTool}
+        selectedDrawingId={selectedDrawingId}
+        panZoomEnabled={panZoomEnabled}
         activePaperPosition={activePaperPosition}
         trades={[]}
         skippedSignals={[]}
@@ -261,7 +273,10 @@ export function MultiChartGrid({
         showSkipped={false}
         onSelectTrade={() => undefined}
         onRequestComment={() => undefined}
+        onSelectDrawing={onSelectDrawing}
         onAddDrawing={onAddDrawing}
+        onUpdateDrawing={onUpdateDrawing}
+        onDeleteDrawing={onDeleteDrawing}
         onPendingAnchorChange={onPendingAnchorChange}
       />
     </div>

@@ -4,6 +4,7 @@ import {
   drawingScopeKey,
   loadDrawings,
   saveDrawings,
+  updateDrawingHandle,
   type ChartDrawing,
 } from './drawings';
 
@@ -59,11 +60,35 @@ describe('chart drawings & persistence', () => {
         end: { time: 1700003600, price: 65200 },
         color: '#f59e0b',
       },
+      {
+        id: 'p1',
+        type: 'polyline',
+        points: [
+          { time: 1700000000, price: 64000 },
+          { time: 1700001800, price: 64800 },
+          { time: 1700003600, price: 64300 },
+          { time: 1700005400, price: 65100 },
+          { time: 1700007200, price: 64600 },
+        ],
+        color: '#2962ff',
+      },
+      {
+        id: 'r1',
+        type: 'range',
+        start: { time: 1700000000, price: 64000 },
+        end: { time: 1700007200, price: 65200 },
+        color: '#089981',
+        text: 'Long Breakout',
+      },
     ];
 
     saveDrawings(liveKey, drawings);
-    expect(loadDrawings(liveKey)).toHaveLength(2);
+    const loaded = loadDrawings(liveKey);
+    expect(loaded).toHaveLength(4);
     expect(loadDrawings(replayKey)).toHaveLength(0);
+
+    const moved = updateDrawingHandle(loaded[2], 3, { time: 1700005400, price: 65999 });
+    expect(moved.type === 'polyline' && moved.points[3].price).toBe(65999);
 
     saveDrawings(liveKey, []);
     expect(loadDrawings(liveKey)).toHaveLength(0);

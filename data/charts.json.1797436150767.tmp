@@ -1,0 +1,36 @@
+{
+  "layout": "1",
+  "activePaneIndex": 0,
+  "sync": {
+    "syncSymbol": false,
+    "syncTimeframe": false,
+    "syncCrosshair": true,
+    "syncTime": false
+  },
+  "panes": [
+    {
+      "id": "pane-1",
+      "symbol": "BTCUSDT",
+      "timeframe": "15m",
+      "chartStyle": "candles"
+    },
+    {
+      "id": "pane-2",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "chartStyle": "candles"
+    },
+    {
+      "id": "pane-3",
+      "symbol": "SOLUSDT",
+      "timeframe": "15m",
+      "chartStyle": "candles"
+    },
+    {
+      "id": "pane-4",
+      "symbol": "BNBUSDT",
+      "timeframe": "4h",
+      "chartStyle": "candles"
+    }
+  ]
+}

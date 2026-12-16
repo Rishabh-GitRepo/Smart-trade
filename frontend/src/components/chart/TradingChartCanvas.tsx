@@ -57,6 +57,7 @@ import type { PaperPosition } from '../../services/apiClient';
 import {
   DEFAULT_FIB_LEVELS,
   createDrawingId,
+  updateDrawingHandle,
   type ChartDrawing,
   type DrawingAnchor,
   type DrawingToolType,
@@ -82,6 +83,8 @@ interface TradingChartCanvasProps {
   onToggleFullscreen?: () => void;
   drawings?: ChartDrawing[];
   activeTool?: DrawingToolType;
+  selectedDrawingId?: string | null;
+  panZoomEnabled?: boolean;
   activePaperPosition?: PaperPosition | null;
   trades: TradeRecord[];
   skippedSignals: SkippedSignal[];
@@ -91,7 +94,10 @@ interface TradingChartCanvasProps {
   showSkipped: boolean;
   onSelectTrade: (tradeId: string) => void;
   onRequestComment: (target: { time: number; price?: number; tradeId?: string }) => void;
+  onSelectDrawing?: (drawingId: string | null) => void;
   onAddDrawing?: (drawing: ChartDrawing) => void;
+  onUpdateDrawing?: (drawing: ChartDrawing) => void;
+  onDeleteDrawing?: (drawingId: string) => void;
   onPendingAnchorChange?: (hasPending: boolean) => void;
 }
 
@@ -217,6 +223,8 @@ export function TradingChartCanvas({
   onToggleFullscreen,
   drawings = [],
   activeTool = 'cursor',
+  selectedDrawingId = null,
+  panZoomEnabled = true,
   activePaperPosition = null,
   trades,
   skippedSignals,
@@ -226,7 +234,10 @@ export function TradingChartCanvas({
   showSkipped,
   onSelectTrade,
   onRequestComment,
+  onSelectDrawing,
   onAddDrawing,
+  onUpdateDrawing,
+  onDeleteDrawing,
   onPendingAnchorChange,
 }: TradingChartCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -240,15 +251,27 @@ export function TradingChartCanvas({
   const kzPrimitiveRef = useRef<KillzoneBandsPrimitive | null>(null);
   const drawingsPrimitiveRef = useRef<DrawingsPrimitive | null>(null);
   const pendingAnchorRef = useRef<DrawingAnchor | null>(null);
+  const pendingPolylineRef = useRef<DrawingAnchor[]>([]);
   const priceLinesRef = useRef<IPriceLine[]>([]);
 
   const [hovered, setHovered] = useState<HoveredSnapshot | null>(null);
   const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
+  const [pendingPointCount, setPendingPointCount] = useState(0);
+  const [editingRangeId, setEditingRangeId] = useState<string | null>(null);
+  const [editingRangeText, setEditingRangeText] = useState('');
   const [subPaneCollapsed, setSubPaneCollapsed] = useState(false);
   const [subPaneStretch, setSubPaneStretch] = useState(0.24);
   const hasSubPane = useMemo(
     () => indicators.some((ind) => ind.pane === 'sub'),
     [indicators],
+  );
+  const selectedRange = useMemo(
+    () =>
+      drawings.find(
+        (d): d is Extract<ChartDrawing, { type: 'range' }> =>
+          d.id === selectedDrawingId && d.type === 'range',
+      ) ?? null,
+    [drawings, selectedDrawingId],
   );
 
   const barByTime = useMemo(() => {
@@ -263,24 +286,36 @@ export function TradingChartCanvas({
     bars,
     barByTime,
     trades,
+    drawings,
     indicators,
     commentMode,
     activeTool,
+    selectedDrawingId,
+    panZoomEnabled,
     onSelectTrade,
     onRequestComment,
+    onSelectDrawing,
     onAddDrawing,
+    onUpdateDrawing,
+    onDeleteDrawing,
     onPendingAnchorChange,
   });
   latestRef.current = {
     bars,
     barByTime,
     trades,
+    drawings,
     indicators,
     commentMode,
     activeTool,
+    selectedDrawingId,
+    panZoomEnabled,
     onSelectTrade,
     onRequestComment,
+    onSelectDrawing,
     onAddDrawing,
+    onUpdateDrawing,
+    onDeleteDrawing,
     onPendingAnchorChange,
   };
 
@@ -357,6 +392,9 @@ export function TradingChartCanvas({
     const kzPrimitive = new KillzoneBandsPrimitive();
     const fvgPrimitive = new FvgBoxesPrimitive();
     const drawingsPrimitive = new DrawingsPrimitive();
+    drawingsPrimitive.setTheme(chartTheme);
+    drawingsPrimitive.setDrawings(latestRef.current.drawings);
+    drawingsPrimitive.setSelectedDrawingId(latestRef.current.selectedDrawingId);
     candleSeries.attachPrimitive(kzPrimitive);
     candleSeries.attachPrimitive(fvgPrimitive);
     candleSeries.attachPrimitive(drawingsPrimitive);
@@ -447,6 +485,192 @@ export function TradingChartCanvas({
       return fallbackBar?.close ?? null;
     };
 
+    const resolveAnchorAtCoords = (x: number, y: number): DrawingAnchor | null => {
+      const curBars = latestRef.current.bars;
+      if (curBars.length === 0) return null;
+      const convertedPrice = candleSeries.coordinateToPrice(y);
+      if (convertedPrice === null || !Number.isFinite(convertedPrice)) return null;
+      const tsDirect = chart.timeScale().coordinateToTime(x);
+      let ts = tsDirect !== null ? Number(tsDirect) : Number.NaN;
+      if (!Number.isFinite(ts)) {
+        const logical = chart.timeScale().coordinateToLogical(x);
+        if (logical !== null && Number.isFinite(logical)) {
+          const idx = Math.max(0, Math.min(curBars.length - 1, Math.round(Number(logical))));
+          ts = curBars[idx].time;
+        } else {
+          ts = curBars[curBars.length - 1].time;
+        }
+      }
+      return { time: ts, price: Number(convertedPrice) };
+    };
+
+    const emitNewDrawing = (tool: DrawingToolType, start: DrawingAnchor, end: DrawingAnchor) => {
+      const addDrawing = latestRef.current.onAddDrawing;
+      if (!addDrawing) return;
+      if (tool === 'trendline') {
+        addDrawing({
+          id: createDrawingId('trend'),
+          type: 'trendline',
+          start,
+          end,
+          color: '#f59e0b',
+        });
+      } else if (tool === 'fib') {
+        addDrawing({
+          id: createDrawingId('fib'),
+          type: 'fib',
+          start,
+          end,
+          color: '#94a3b8',
+          levels: DEFAULT_FIB_LEVELS,
+        });
+      } else if (tool === 'range') {
+        const rangeId = createDrawingId('range');
+        addDrawing({
+          id: rangeId,
+          type: 'range',
+          start,
+          end,
+          color: '#089981',
+          text: 'Callout',
+        });
+        setEditingRangeId(rangeId);
+        setEditingRangeText('Callout');
+      }
+    };
+
+    let activeDrag:
+      | { kind: 'handle'; drawingId: string; handleIndex: number }
+      | { kind: 'place'; tool: 'trendline' | 'fib' | 'range'; start: DrawingAnchor; downX: number; downY: number; moved: boolean }
+      | null = null;
+    let suppressNextClick = false;
+
+    const getCanvasCoords = (ev: MouseEvent | PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    };
+
+    const restoreChartInteraction = () => {
+      const enabled = latestRef.current.panZoomEnabled;
+      chart.applyOptions({ handleScroll: enabled, handleScale: enabled });
+    };
+
+    const onPointerDownCapture = (ev: PointerEvent) => {
+      if (ev.button !== 0 || latestRef.current.commentMode) return;
+      const { x, y } = getCanvasCoords(ev);
+      const { activeTool: curTool, drawings: curDrawings, onSelectDrawing: selectDrawing } = latestRef.current;
+
+      if (curTool === 'cursor') {
+        const hitHandle = drawingsPrimitive.hitTestHandle(x, y);
+        if (hitHandle) {
+          ev.stopPropagation();
+          selectDrawing?.(hitHandle.drawingId);
+          activeDrag = { kind: 'handle', drawingId: hitHandle.drawingId, handleIndex: hitHandle.handleIndex };
+          chart.applyOptions({ handleScroll: false, handleScale: false });
+          return;
+        }
+        const hitBody = drawingsPrimitive.hitTestDrawing(x, y);
+        if (hitBody) {
+          selectDrawing?.(hitBody);
+          const found = curDrawings.find((d) => d.id === hitBody);
+          if (found?.type === 'hline') {
+            ev.stopPropagation();
+            activeDrag = { kind: 'handle', drawingId: hitBody, handleIndex: 0 };
+            chart.applyOptions({ handleScroll: false, handleScale: false });
+          }
+          return;
+        }
+        selectDrawing?.(null);
+        return;
+      }
+
+      if ((curTool === 'trendline' || curTool === 'fib' || curTool === 'range') && !pendingAnchorRef.current) {
+        const anchor = resolveAnchorAtCoords(x, y);
+        if (!anchor) return;
+        ev.stopPropagation();
+        activeDrag = { kind: 'place', tool: curTool, start: anchor, downX: x, downY: y, moved: false };
+        chart.applyOptions({ handleScroll: false, handleScale: false });
+      }
+    };
+
+    const onWindowPointerMove = (ev: PointerEvent) => {
+      if (!activeDrag) return;
+      const { x, y } = getCanvasCoords(ev);
+      const anchor = resolveAnchorAtCoords(x, y);
+      if (!anchor) return;
+
+      if (activeDrag.kind === 'handle') {
+        const { drawingId, handleIndex } = activeDrag;
+        const { drawings: curDrawings, onUpdateDrawing: updateDrawing } = latestRef.current;
+        const target = curDrawings.find((d) => d.id === drawingId);
+        if (target && updateDrawing) {
+          updateDrawing(updateDrawingHandle(target, handleIndex, anchor));
+        }
+      } else if (activeDrag.kind === 'place') {
+        if (!activeDrag.moved && Math.hypot(x - activeDrag.downX, y - activeDrag.downY) >= 8) {
+          activeDrag.moved = true;
+        }
+        if (activeDrag.moved) {
+          drawingsPrimitive.setDraft({
+            type: activeDrag.tool,
+            start: activeDrag.start,
+            cursor: anchor,
+          });
+        }
+      }
+    };
+
+    const onWindowPointerUp = (ev: PointerEvent) => {
+      if (!activeDrag) return;
+      const finished = activeDrag;
+      activeDrag = null;
+      restoreChartInteraction();
+
+      if (finished.kind === 'place' && finished.moved) {
+        const { x, y } = getCanvasCoords(ev);
+        const endAnchor = resolveAnchorAtCoords(x, y) ?? finished.start;
+        drawingsPrimitive.setDraft(null);
+        pendingAnchorRef.current = null;
+        setHasPendingAnchor(false);
+        latestRef.current.onPendingAnchorChange?.(false);
+        emitNewDrawing(finished.tool, finished.start, endAnchor);
+        suppressNextClick = true;
+      } else if (finished.kind === 'handle') {
+        suppressNextClick = true;
+      }
+    };
+
+    const onContextMenu = (ev: MouseEvent) => {
+      const { x, y } = getCanvasCoords(ev);
+      const hitHandle = drawingsPrimitive.hitTestHandle(x, y);
+      const hitId = hitHandle?.drawingId ?? drawingsPrimitive.hitTestDrawing(x, y);
+      if (hitId) {
+        ev.preventDefault();
+        latestRef.current.onDeleteDrawing?.(hitId);
+        if (editingRangeId === hitId) {
+          setEditingRangeId(null);
+        }
+      }
+    };
+
+    const onDoubleClick = (ev: MouseEvent) => {
+      const { x, y } = getCanvasCoords(ev);
+      const hitId = drawingsPrimitive.hitTestDrawing(x, y);
+      if (!hitId) return;
+      const found = latestRef.current.drawings.find((d) => d.id === hitId);
+      if (found?.type === 'range') {
+        latestRef.current.onSelectDrawing?.(found.id);
+        setEditingRangeId(found.id);
+        setEditingRangeText(found.text);
+      }
+    };
+
+    el.addEventListener('pointerdown', onPointerDownCapture, true);
+    el.addEventListener('contextmenu', onContextMenu);
+    el.addEventListener('dblclick', onDoubleClick);
+    window.addEventListener('pointermove', onWindowPointerMove);
+    window.addEventListener('pointerup', onWindowPointerUp);
+
     const handleCrosshairMove = (param: { time?: Time; point?: { x: number; y: number } }) => {
       if (!param.time) {
         setHovered(null);
@@ -458,17 +682,28 @@ export function TradingChartCanvas({
         setHovered(found);
       }
 
-      const pending = pendingAnchorRef.current;
+      if (activeDrag) return;
       const tool = latestRef.current.activeTool;
-      if (pending && (tool === 'trendline' || tool === 'fib')) {
-        const cursorPrice = resolvePrice(param.point?.y, found);
-        if (cursorPrice !== null) {
-          drawingsPrimitive.setDraft({
-            type: tool,
-            start: pending,
-            cursor: { time: ts, price: cursorPrice },
-          });
-        }
+      const cursorPrice = resolvePrice(param.point?.y, found);
+      if (cursorPrice === null) return;
+
+      const polyPts = pendingPolylineRef.current;
+      if (tool === 'polyline' && polyPts.length > 0) {
+        drawingsPrimitive.setDraft({
+          type: 'polyline',
+          points: polyPts,
+          cursor: { time: ts, price: cursorPrice },
+        });
+        return;
+      }
+
+      const pending = pendingAnchorRef.current;
+      if (pending && (tool === 'trendline' || tool === 'fib' || tool === 'range')) {
+        drawingsPrimitive.setDraft({
+          type: tool,
+          start: pending,
+          cursor: { time: ts, price: cursorPrice },
+        });
       }
     };
 
@@ -477,6 +712,10 @@ export function TradingChartCanvas({
       point?: { x: number; y: number };
       sourceEvent?: { shiftKey?: boolean };
     }) => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
       if (!param.time) return;
       const ts = Number(param.time);
       const {
@@ -518,6 +757,34 @@ export function TradingChartCanvas({
           return;
         }
 
+        if (curTool === 'polyline') {
+          const nextPts = [...pendingPolylineRef.current, { time: ts, price: clickedPrice }];
+          if (nextPts.length < 5) {
+            pendingPolylineRef.current = nextPts;
+            setPendingPointCount(nextPts.length);
+            setHasPendingAnchor(true);
+            notifyPending?.(true);
+            drawingsPrimitive.setDraft({
+              type: 'polyline',
+              points: nextPts,
+              cursor: { time: ts, price: clickedPrice },
+            });
+            return;
+          }
+          addDrawing({
+            id: createDrawingId('poly'),
+            type: 'polyline',
+            points: nextPts,
+            color: '#2962ff',
+          });
+          pendingPolylineRef.current = [];
+          setPendingPointCount(0);
+          setHasPendingAnchor(false);
+          notifyPending?.(false);
+          drawingsPrimitive.setDraft(null);
+          return;
+        }
+
         const pending = pendingAnchorRef.current;
         if (!pending) {
           const anchor = { time: ts, price: clickedPrice };
@@ -532,24 +799,7 @@ export function TradingChartCanvas({
           return;
         }
 
-        if (curTool === 'trendline') {
-          addDrawing({
-            id: createDrawingId('trend'),
-            type: 'trendline',
-            start: pending,
-            end: { time: ts, price: clickedPrice },
-            color: '#f59e0b',
-          });
-        } else {
-          addDrawing({
-            id: createDrawingId('fib'),
-            type: 'fib',
-            start: pending,
-            end: { time: ts, price: clickedPrice },
-            color: '#94a3b8',
-            levels: DEFAULT_FIB_LEVELS,
-          });
-        }
+        emitNewDrawing(curTool, pending, { time: ts, price: clickedPrice });
         pendingAnchorRef.current = null;
         setHasPendingAnchor(false);
         notifyPending?.(false);
@@ -618,6 +868,11 @@ export function TradingChartCanvas({
       if (rafResize) cancelAnimationFrame(rafResize);
       dprCleanup?.();
       window.removeEventListener('resize', syncChartDimensions);
+      el.removeEventListener('pointerdown', onPointerDownCapture, true);
+      el.removeEventListener('contextmenu', onContextMenu);
+      el.removeEventListener('dblclick', onDoubleClick);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
       observer.disconnect();
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
       chart.unsubscribeClick(handleClick);
@@ -679,6 +934,7 @@ export function TradingChartCanvas({
         borderColor: isLight ? '#e0e3eb' : '#2a2e39',
       },
     });
+    drawingsPrimitiveRef.current?.setTheme(chartTheme);
   }, [chartTheme]);
 
   // Synchronize indicator sub-pane collapse/expand and stretch ratio.
@@ -701,19 +957,55 @@ export function TradingChartCanvas({
     chart.priceScale('right').applyOptions({ autoScale: true });
   }, [subPaneCollapsed, subPaneStretch, schemaKey]);
 
-  // Keep drawing primitive synced with saved drawings and clear stale drafts on tool change.
+  // Keep drawing primitive synced with saved drawings, selection, pan/zoom, and keyboard shortcuts.
   useEffect(() => {
     drawingsPrimitiveRef.current?.setDrawings(drawings);
-  }, [drawings, schemaKey]);
+    drawingsPrimitiveRef.current?.setSelectedDrawingId(selectedDrawingId);
+  }, [drawings, selectedDrawingId, schemaKey]);
+
+  useEffect(() => {
+    chartRef.current?.applyOptions({
+      handleScroll: panZoomEnabled,
+      handleScale: panZoomEnabled,
+    });
+  }, [panZoomEnabled, schemaKey]);
 
   useEffect(() => {
     if (activeTool === 'cursor' || activeTool === 'hline') {
       pendingAnchorRef.current = null;
+      pendingPolylineRef.current = [];
+      setPendingPointCount(0);
       setHasPendingAnchor(false);
       onPendingAnchorChange?.(false);
       drawingsPrimitiveRef.current?.setDraft(null);
     }
   }, [activeTool, onPendingAnchorChange]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (e.key === 'Escape') {
+        pendingAnchorRef.current = null;
+        pendingPolylineRef.current = [];
+        setPendingPointCount(0);
+        setHasPendingAnchor(false);
+        onPendingAnchorChange?.(false);
+        drawingsPrimitiveRef.current?.setDraft(null);
+        onSelectDrawing?.(null);
+        setEditingRangeId(null);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedDrawingId) {
+        e.preventDefault();
+        onDeleteDrawing?.(selectedDrawingId);
+        if (editingRangeId === selectedDrawingId) {
+          setEditingRangeId(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedDrawingId, editingRangeId, onDeleteDrawing, onPendingAnchorChange, onSelectDrawing]);
 
   // 2. Push replay-sliced OHLCV, indicators, ICT overlays, trade markers, and comment pins.
   useEffect(() => {
@@ -1016,10 +1308,61 @@ export function TradingChartCanvas({
           >
             {activeTool === 'hline'
               ? 'Click chart for Horizontal Level (Esc to cancel)'
-              : hasPendingAnchor
-                ? 'Click 2nd point to finish drawing (Esc to cancel)'
-                : `Click 1st point for ${activeTool === 'fib' ? 'Fib Retracement' : 'Trend Line'}`}
+              : activeTool === 'polyline'
+                ? `Click node ${pendingPointCount + 1} of 5 for Polyline (Esc to cancel)`
+                : hasPendingAnchor
+                  ? 'Click 2nd point to finish drawing (Esc to cancel)'
+                  : `Click & drag or 2-click for ${
+                      activeTool === 'fib'
+                        ? 'Fib Retracement'
+                        : activeTool === 'range'
+                          ? 'Callout / Range'
+                          : 'Trend Line'
+                    }`}
           </span>
+        )}
+        {selectedRange && !editingRangeId && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingRangeId(selectedRange.id);
+              setEditingRangeText(selectedRange.text);
+            }}
+            className="px-2 py-1 rounded bg-[var(--tv-bg-elevated)] border border-[#2962ff]/60 text-[11px] font-medium text-[#2962ff] hover:bg-[#2962ff]/15 transition shadow"
+          >
+            Edit Callout Text
+          </button>
+        )}
+        {editingRangeId && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const target = drawings.find((d) => d.id === editingRangeId);
+              if (target && target.type === 'range' && onUpdateDrawing) {
+                onUpdateDrawing({
+                  ...target,
+                  text: editingRangeText.trim() || 'Range',
+                });
+              }
+              setEditingRangeId(null);
+            }}
+            className="flex items-center gap-1 rounded bg-[var(--tv-bg-elevated)] border border-[#2962ff] px-2 py-1 shadow-lg"
+          >
+            <input
+              type="text"
+              autoFocus
+              value={editingRangeText}
+              onChange={(e) => setEditingRangeText(e.target.value)}
+              placeholder="Callout label..."
+              className="w-32 bg-[var(--tv-bg-input)] border border-[var(--tv-border)] rounded px-1.5 py-0.5 text-[11px] text-[var(--tv-text-primary)] focus:outline-none focus:border-[#2962ff]"
+            />
+            <button
+              type="submit"
+              className="px-2 py-0.5 rounded bg-[#2962ff] text-white text-[10px] font-semibold"
+            >
+              Save
+            </button>
+          </form>
         )}
         {onToggleFullscreen && (
           <button

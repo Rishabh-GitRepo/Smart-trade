@@ -21,18 +21,13 @@ import {
   type ActiveWorkspace,
 } from '../components/layout/WorkspaceHeader';
 import { FloatingReplayBar } from '../components/replay/FloatingReplayBar';
+import { useDrawingTools } from '../hooks/useDrawingTools';
 import { useEngineData } from '../hooks/useEngineData';
 import { useReplayController } from '../hooks/useReplayController';
 import type { AuthSession, BackendHealth } from '../services/apiClient';
 import { exportCommentsAsMarkdown } from '../services/commentStorage';
 import type { ChartSeriesStyle, ChartTheme } from '../utils/chartSeries';
-import {
-  drawingScopeKey,
-  loadDrawings,
-  saveDrawings,
-  type ChartDrawing,
-  type DrawingToolType,
-} from '../utils/drawings';
+import { drawingScopeKey } from '../utils/drawings';
 import type { IndicatorConfig } from '../types/engine';
 import { formatCurrency } from '../utils/formatters';
 import {
@@ -136,19 +131,22 @@ export function StrategyEngineWorkspace({
     [run.runId, run.symbol, run.timeframe],
   );
 
-  const [drawings, setDrawings] = useState<ChartDrawing[]>(() => loadDrawings(drawingScope));
-  const [activeTool, setActiveTool] = useState<DrawingToolType>('cursor');
-  const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
-
-  useEffect(() => {
-    setDrawings(loadDrawings(drawingScope));
-    setActiveTool('cursor');
-    setHasPendingAnchor(false);
-  }, [drawingScope]);
-
-  useEffect(() => {
-    saveDrawings(drawingScope, drawings);
-  }, [drawingScope, drawings]);
+  const {
+    drawings,
+    activeTool,
+    setActiveTool,
+    selectedDrawingId,
+    setSelectedDrawingId,
+    hasPendingAnchor,
+    setHasPendingAnchor,
+    panZoomEnabled,
+    togglePanZoom,
+    addDrawing,
+    updateDrawing,
+    deleteDrawing,
+    undoLast,
+    deleteSelectedOrClear,
+  } = useDrawingTools(drawingScope);
 
   useEffect(() => {
     const onEsc = (e: KeyboardEvent) => {
@@ -159,7 +157,7 @@ export function StrategyEngineWorkspace({
     };
     window.addEventListener('keydown', onEsc);
     return () => window.removeEventListener('keydown', onEsc);
-  }, []);
+  }, [setActiveTool]);
 
   const visibleBars = useMemo(
     () => run.bars.slice(0, replay.cursorIndex + 1),
@@ -358,15 +356,18 @@ export function StrategyEngineWorkspace({
             <DrawingToolbar
               activeTool={activeTool}
               drawingCount={drawings.length}
+              selectedDrawingId={selectedDrawingId}
               hasPendingAnchor={hasPendingAnchor}
+              panZoomEnabled={panZoomEnabled}
               onSelectTool={(tool) => {
                 setActiveTool(tool);
                 if (tool !== 'cursor') {
                   setCommentMode(false);
                 }
               }}
-              onUndoLast={() => setDrawings((prev) => prev.slice(0, -1))}
-              onClearAll={() => setDrawings([])}
+              onTogglePanZoom={togglePanZoom}
+              onUndoLast={undoLast}
+              onDeleteSelectedOrClear={deleteSelectedOrClear}
             />
 
             <TradingChartCanvas
@@ -383,6 +384,8 @@ export function StrategyEngineWorkspace({
               onToggleFullscreen={onToggleFullscreen}
               drawings={drawings}
               activeTool={activeTool}
+              selectedDrawingId={selectedDrawingId}
+              panZoomEnabled={panZoomEnabled}
               trades={visibleTrades}
               skippedSignals={visibleSkipped}
               comments={comments}
@@ -394,10 +397,10 @@ export function StrategyEngineWorkspace({
                 setCommentTarget(target);
                 setCommentMode(false);
               }}
-              onAddDrawing={(next) => {
-                setDrawings((prev) => [...prev, next]);
-                setActiveTool('cursor');
-              }}
+              onSelectDrawing={setSelectedDrawingId}
+              onAddDrawing={addDrawing}
+              onUpdateDrawing={updateDrawing}
+              onDeleteDrawing={deleteDrawing}
               onPendingAnchorChange={setHasPendingAnchor}
             />
           </div>

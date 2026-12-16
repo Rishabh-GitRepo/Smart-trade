@@ -15,6 +15,7 @@ import { PaperOrderTicket } from '../components/paper/PaperOrderTicket';
 import { PaperPortfolioPanel } from '../components/paper/PaperPortfolioPanel';
 import { PreTradeQuestionnaireModal } from '../components/risk/PreTradeQuestionnaireModal';
 import { RiskSettingsModal } from '../components/risk/RiskSettingsModal';
+import { useDrawingTools } from '../hooks/useDrawingTools';
 import { useLiveMarketFeed } from '../hooks/useLiveMarketFeed';
 import { usePaperTrading } from '../hooks/usePaperTrading';
 import type { AuthSession, BackendHealth, JournalEntry } from '../services/apiClient';
@@ -37,13 +38,7 @@ import {
   type AlertsStoreState,
   type AlertTriggerLog,
 } from '../utils/alertsEngine';
-import {
-  drawingScopeKey,
-  loadDrawings,
-  saveDrawings,
-  type ChartDrawing,
-  type DrawingToolType,
-} from '../utils/drawings';
+import { drawingScopeKey } from '../utils/drawings';
 import { formatCurrency } from '../utils/formatters';
 import {
   clampNumber,
@@ -189,19 +184,22 @@ export function TradingTerminalWorkspace({
     [liveFeed.selectedSymbol, liveFeed.selectedTimeframe],
   );
 
-  const [drawings, setDrawings] = useState<ChartDrawing[]>(() => loadDrawings(drawingScope));
-  const [activeTool, setActiveTool] = useState<DrawingToolType>('cursor');
-  const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
-
-  useEffect(() => {
-    setDrawings(loadDrawings(drawingScope));
-    setActiveTool('cursor');
-    setHasPendingAnchor(false);
-  }, [drawingScope]);
-
-  useEffect(() => {
-    saveDrawings(drawingScope, drawings);
-  }, [drawingScope, drawings]);
+  const {
+    drawings,
+    activeTool,
+    setActiveTool,
+    selectedDrawingId,
+    setSelectedDrawingId,
+    setHasPendingAnchor,
+    hasPendingAnchor,
+    panZoomEnabled,
+    togglePanZoom,
+    addDrawing,
+    updateDrawing,
+    deleteDrawing,
+    undoLast,
+    deleteSelectedOrClear,
+  } = useDrawingTools(drawingScope);
 
   useEffect(() => {
     const onEsc = (e: KeyboardEvent) => {
@@ -211,7 +209,7 @@ export function TradingTerminalWorkspace({
     };
     window.addEventListener('keydown', onEsc);
     return () => window.removeEventListener('keydown', onEsc);
-  }, []);
+  }, [setActiveTool]);
 
   const computedOverlays = useMemo(() => {
     const base = buildIndicatorBundle(chartBars, indicatorConfig);
@@ -461,10 +459,13 @@ export function TradingTerminalWorkspace({
           <DrawingToolbar
             activeTool={activeTool}
             drawingCount={drawings.length}
+            selectedDrawingId={selectedDrawingId}
             hasPendingAnchor={hasPendingAnchor}
+            panZoomEnabled={panZoomEnabled}
             onSelectTool={(tool) => setActiveTool(tool)}
-            onUndoLast={() => setDrawings((prev) => prev.slice(0, -1))}
-            onClearAll={() => setDrawings([])}
+            onTogglePanZoom={togglePanZoom}
+            onUndoLast={undoLast}
+            onDeleteSelectedOrClear={deleteSelectedOrClear}
           />
 
           <MultiChartGrid
@@ -494,11 +495,13 @@ export function TradingTerminalWorkspace({
             onToggleFullscreen={onToggleFullscreen}
             drawings={drawings}
             activeTool={activeTool}
+            selectedDrawingId={selectedDrawingId}
+            panZoomEnabled={panZoomEnabled}
             activePaperPosition={activePaperPosition}
-            onAddDrawing={(next) => {
-              setDrawings((prev) => [...prev, next]);
-              setActiveTool('cursor');
-            }}
+            onSelectDrawing={setSelectedDrawingId}
+            onAddDrawing={addDrawing}
+            onUpdateDrawing={updateDrawing}
+            onDeleteDrawing={deleteDrawing}
             onPendingAnchorChange={setHasPendingAnchor}
           />
         </div>

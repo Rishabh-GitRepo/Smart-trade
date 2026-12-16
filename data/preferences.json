@@ -2,7 +2,7 @@
   "chartStyle": "candles",
   "chartTheme": "dark",
   "indicatorConfig": {
-    "volume": true,
+    "volume": false,
     "emaFast": {
       "enabled": true,
       "period": 20,
@@ -35,7 +35,7 @@
       "color": "#14b8a6"
     },
     "fvg": {
-      "enabled": true,
+      "enabled": false,
       "showMitigated": false
     },
     "killzones": {
