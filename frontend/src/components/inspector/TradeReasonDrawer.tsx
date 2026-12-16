@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -20,6 +20,7 @@ import {
 } from '../../utils/formatters';
 
 interface TradeReasonDrawerProps {
+  width?: number;
   run: EngineRun;
   trade: TradeRecord | null;
   comments: ChartComment[];
@@ -30,6 +31,7 @@ interface TradeReasonDrawerProps {
 }
 
 export function TradeReasonDrawer({
+  width = 320,
   run,
   trade,
   comments,
@@ -42,7 +44,10 @@ export function TradeReasonDrawer({
 
   if (!trade) {
     return (
-      <aside className="w-full md:w-[320px] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col justify-center items-center p-6 text-center text-[var(--tv-text-muted)] max-h-64 md:max-h-none">
+      <aside
+        style={{ '--inspector-w': `${width}px` } as CSSProperties}
+        className="w-full md:w-[var(--inspector-w)] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col justify-center items-center p-6 text-center text-[var(--tv-text-muted)] max-h-64 md:max-h-none"
+      >
         <Sparkles className="w-8 h-8 text-[#2962ff]/70 mb-3" />
         <p className="text-sm font-medium text-[var(--tv-text-primary)]">Trade Reason Inspector</p>
         <p className="text-xs text-[var(--tv-text-muted)] mt-1.5 leading-relaxed">
@@ -77,7 +82,10 @@ export function TradeReasonDrawer({
   };
 
   return (
-    <aside className="w-full md:w-[330px] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-64 md:max-h-none overflow-y-auto">
+    <aside
+      style={{ '--inspector-w': `${width}px` } as CSSProperties}
+      className="w-full md:w-[var(--inspector-w)] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-64 md:max-h-none overflow-y-auto"
+    >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--tv-border)] bg-[var(--tv-bg-elevated)]">
         <div className="flex items-center gap-2">

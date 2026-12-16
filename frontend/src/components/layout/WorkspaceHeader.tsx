@@ -84,7 +84,7 @@ export function WorkspaceHeader({
   return (
     <header className="min-h-11 shrink-0 border-b border-[var(--tv-border)] bg-[var(--tv-bg-panel)] px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5 select-none relative z-30">
       {/* Left: Workspace Switcher + Instrument + Timeframe + Chart Style + Indicators */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <div
           role="tablist"
           aria-label="Workspace Switcher"
@@ -171,7 +171,7 @@ export function WorkspaceHeader({
       </div>
 
       {/* Right: Workspace-Specific Tools + Backup + Theme + Fullscreen + Auth */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
         {rightSlot}
 
         <button

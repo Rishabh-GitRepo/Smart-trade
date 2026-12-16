@@ -5,6 +5,7 @@ import { ChartLayoutSelector } from '../components/chart/ChartLayoutSelector';
 import { MultiChartGrid } from '../components/chart/MultiChartGrid';
 import { JournalEntryModal } from '../components/journal/JournalEntryModal';
 import { CollapsibleBottomDock } from '../components/layout/CollapsibleBottomDock';
+import { SplitResizer } from '../components/layout/SplitResizer';
 import {
   WorkspaceHeader,
   type ActiveWorkspace,
@@ -44,6 +45,13 @@ import {
   type DrawingToolType,
 } from '../utils/drawings';
 import { formatCurrency } from '../utils/formatters';
+import {
+  clampNumber,
+  DEFAULT_PANEL_SIZES,
+  loadPanelSizes,
+  savePanelSizes,
+  type PanelSizes,
+} from '../utils/panelSizes';
 import type { IndicatorConfig } from '../types/engine';
 import { buildIndicatorBundle } from '../utils/indicators';
 
@@ -156,7 +164,12 @@ export function TradingTerminalWorkspace({
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const [orderTicketOpen, setOrderTicketOpen] = useState(true);
   const [bottomOpen, setBottomOpen] = useState(true);
+  const [panelSizes, setPanelSizes] = useState<PanelSizes>(() => loadPanelSizes());
   const [riskModalOpen, setRiskModalOpen] = useState(false);
+
+  useEffect(() => {
+    savePanelSizes(panelSizes);
+  }, [panelSizes]);
   const [editingJournalEntry, setEditingJournalEntry] = useState<JournalEntry | null>(null);
   const [questionnaireDraft, setQuestionnaireDraft] = useState<{
     side: 'BUY' | 'SELL';
@@ -393,25 +406,55 @@ export function TradingTerminalWorkspace({
       {/* Middle Area: Collapsible Watchlist + Drawing Rail + Chart + Collapsible Order Ticket */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
         {!isFullscreen && (
-          <WatchlistSidebar
-            open={watchlistOpen}
-            feedMode="live"
-            hideModeSwitch
-            symbols={liveFeed.symbols}
-            selectedSymbol={activePane.symbol}
-            wsStatus={liveFeed.wsStatus}
-            tickers={liveFeed.tickers}
-            loadingCandles={liveFeed.loadingCandles}
-            onSelectMode={liveFeed.setFeedMode}
-            onSelectSymbol={(sym) => handlePaneInstrumentChange({ symbol: sym })}
-            onAddSymbol={(sym) => {
-              liveFeed.addWatchlistSymbol(sym);
-              handlePaneInstrumentChange({ symbol: sym });
-            }}
-            onRemoveSymbol={liveFeed.removeWatchlistSymbol}
-            onRefreshCandles={() => void liveFeed.reloadCandles()}
-            onClose={() => setWatchlistOpen(false)}
-          />
+          watchlistOpen ? (
+            <>
+              <WatchlistSidebar
+                open={watchlistOpen}
+                width={panelSizes.watchlistWidth}
+                feedMode="live"
+                hideModeSwitch
+                symbols={liveFeed.symbols}
+                selectedSymbol={activePane.symbol}
+                wsStatus={liveFeed.wsStatus}
+                tickers={liveFeed.tickers}
+                loadingCandles={liveFeed.loadingCandles}
+                onSelectMode={liveFeed.setFeedMode}
+                onSelectSymbol={(sym) => handlePaneInstrumentChange({ symbol: sym })}
+                onAddSymbol={(sym) => {
+                  liveFeed.addWatchlistSymbol(sym);
+                  handlePaneInstrumentChange({ symbol: sym });
+                }}
+                onRemoveSymbol={liveFeed.removeWatchlistSymbol}
+                onRefreshCandles={() => void liveFeed.reloadCandles()}
+                onClose={() => setWatchlistOpen(false)}
+              />
+              <SplitResizer
+                orientation="vertical"
+                label="Resize left Watchlist width"
+                onDragDelta={(dx) =>
+                  setPanelSizes((prev) => ({
+                    ...prev,
+                    watchlistWidth: clampNumber(prev.watchlistWidth + dx, 176, 440),
+                  }))
+                }
+                onReset={() =>
+                  setPanelSizes((prev) => ({
+                    ...prev,
+                    watchlistWidth: DEFAULT_PANEL_SIZES.watchlistWidth,
+                  }))
+                }
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setWatchlistOpen(true)}
+              title="Expand Watchlist"
+              className="hidden md:flex w-5 shrink-0 items-center justify-center border-r border-[var(--tv-border)] bg-[var(--tv-bg-panel)] text-[var(--tv-text-dim)] hover:text-[var(--tv-text-primary)] hover:bg-[var(--tv-bg-elevated)] transition"
+            >
+              <PanelLeft className="w-3 h-3" />
+            </button>
+          )
         )}
 
         <div className="flex-1 flex flex-row min-h-[300px] md:min-h-0 min-w-0">
@@ -460,32 +503,63 @@ export function TradingTerminalWorkspace({
           />
         </div>
 
-        {!isFullscreen && backendAvailable && orderTicketOpen && (
-          <PaperOrderTicket
-            symbol={liveFeed.selectedSymbol}
-            currentPrice={
-              liveFeed.tickers[liveFeed.selectedSymbol]?.price ??
-              liveFeed.liveBars[liveFeed.liveBars.length - 1]?.close
-            }
-            authenticated={Boolean(authSession)}
-            summary={paper.summary}
-            riskStatus={paper.riskStatus}
-            activeQuestionnaire={paper.activeQuestionnaire}
-            submitting={paper.submitting}
-            error={paper.error}
-            lastNotice={paper.lastNotice}
-            onOpenAuth={onOpenAuth}
-            onOpenQuestionnaire={(draft) => setQuestionnaireDraft(draft)}
-            onOpenRiskSettings={() => setRiskModalOpen(true)}
-            onToggleKillSwitch={(active) =>
-              void paper.setKillSwitchState(
-                active,
-                active ? 'Triggered from Order Ticket' : 'Cleared by trader',
-              )
-            }
-            onSubmitOrder={paper.submitOrder}
-            onSyncMarkPrice={(sym, price) => void paper.evaluateMarkPrice(sym, price)}
-          />
+        {!isFullscreen && backendAvailable && (
+          orderTicketOpen ? (
+            <>
+              <SplitResizer
+                orientation="vertical"
+                label="Resize Order Ticket width"
+                onDragDelta={(dx) =>
+                  setPanelSizes((prev) => ({
+                    ...prev,
+                    orderTicketWidth: clampNumber(prev.orderTicketWidth - dx, 230, 480),
+                  }))
+                }
+                onReset={() =>
+                  setPanelSizes((prev) => ({
+                    ...prev,
+                    orderTicketWidth: DEFAULT_PANEL_SIZES.orderTicketWidth,
+                  }))
+                }
+              />
+              <PaperOrderTicket
+                width={panelSizes.orderTicketWidth}
+                symbol={liveFeed.selectedSymbol}
+                currentPrice={
+                  liveFeed.tickers[liveFeed.selectedSymbol]?.price ??
+                  liveFeed.liveBars[liveFeed.liveBars.length - 1]?.close
+                }
+                authenticated={Boolean(authSession)}
+                summary={paper.summary}
+                riskStatus={paper.riskStatus}
+                activeQuestionnaire={paper.activeQuestionnaire}
+                submitting={paper.submitting}
+                error={paper.error}
+                lastNotice={paper.lastNotice}
+                onOpenAuth={onOpenAuth}
+                onClose={() => setOrderTicketOpen(false)}
+                onOpenQuestionnaire={(draft) => setQuestionnaireDraft(draft)}
+                onOpenRiskSettings={() => setRiskModalOpen(true)}
+                onToggleKillSwitch={(active) =>
+                  void paper.setKillSwitchState(
+                    active,
+                    active ? 'Triggered from Order Ticket' : 'Cleared by trader',
+                  )
+                }
+                onSubmitOrder={paper.submitOrder}
+                onSyncMarkPrice={(sym, price) => void paper.evaluateMarkPrice(sym, price)}
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setOrderTicketOpen(true)}
+              title="Expand Order Ticket"
+              className="hidden md:flex w-5 shrink-0 items-center justify-center border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] text-[var(--tv-text-dim)] hover:text-[var(--tv-text-primary)] hover:bg-[var(--tv-bg-elevated)] transition"
+            >
+              <PanelRight className="w-3 h-3" />
+            </button>
+          )
         )}
       </div>
 
@@ -494,7 +568,20 @@ export function TradingTerminalWorkspace({
         <CollapsibleBottomDock
           title="Trading Account, Orders & Market Intelligence"
           open={bottomOpen}
+          height={panelSizes.bottomDockHeight}
           onToggle={() => setBottomOpen((v) => !v)}
+          onResizeDelta={(dy) =>
+            setPanelSizes((prev) => ({
+              ...prev,
+              bottomDockHeight: clampNumber(prev.bottomDockHeight + dy, 120, 460),
+            }))
+          }
+          onResetHeight={() =>
+            setPanelSizes((prev) => ({
+              ...prev,
+              bottomDockHeight: DEFAULT_PANEL_SIZES.bottomDockHeight,
+            }))
+          }
           summary={
             <>
               <span className="font-mono tabular-nums">

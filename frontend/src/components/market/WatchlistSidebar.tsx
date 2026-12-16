@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Activity, Plus, Radio, RefreshCw, Search, Wifi, WifiOff, X } from 'lucide-react';
 import type { MarketSymbol } from '../../services/apiClient';
 import type { FeedMode, WatchlistTicker, WsConnectionStatus } from '../../hooks/useLiveMarketFeed';
@@ -6,6 +6,7 @@ import { formatPrice } from '../../utils/formatters';
 
 interface WatchlistSidebarProps {
   open: boolean;
+  width?: number;
   feedMode: FeedMode;
   hideModeSwitch?: boolean;
   symbols: MarketSymbol[];
@@ -23,6 +24,7 @@ interface WatchlistSidebarProps {
 
 export function WatchlistSidebar({
   open,
+  width = 224,
   feedMode,
   hideModeSwitch = false,
   symbols,
@@ -75,7 +77,10 @@ export function WatchlistSidebar({
   };
 
   return (
-    <aside className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-56 md:max-h-none">
+    <aside
+      style={{ '--panel-w': `${width}px` } as CSSProperties}
+      className="w-full md:w-[var(--panel-w)] shrink-0 border-b md:border-b-0 md:border-r border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-56 md:max-h-none"
+    >
       {/* Header */}
       <div className="px-3 py-2 border-b border-[var(--tv-border)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--tv-text-primary)]">

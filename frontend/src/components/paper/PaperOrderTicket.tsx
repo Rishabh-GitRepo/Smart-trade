@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   Calculator,
   ClipboardCheck,
@@ -6,6 +6,7 @@ import {
   RefreshCw,
   Shield,
   ShieldAlert,
+  X,
 } from 'lucide-react';
 import type {
   PaperAccountSummary,
@@ -17,6 +18,7 @@ import { formatPrice } from '../../utils/formatters';
 import { calculateRiskBasedSizing, estimateOrderCost } from '../../utils/paperSizing';
 
 interface PaperOrderTicketProps {
+  width?: number;
   symbol: string;
   currentPrice?: number;
   authenticated: boolean;
@@ -27,6 +29,7 @@ interface PaperOrderTicketProps {
   error: string | null;
   lastNotice: string | null;
   onOpenAuth: () => void;
+  onClose?: () => void;
   onOpenQuestionnaire: (draft: {
     side: 'BUY' | 'SELL';
     entry: number;
@@ -40,6 +43,7 @@ interface PaperOrderTicketProps {
 }
 
 export function PaperOrderTicket({
+  width = 276,
   symbol,
   currentPrice,
   authenticated,
@@ -50,6 +54,7 @@ export function PaperOrderTicket({
   error,
   lastNotice,
   onOpenAuth,
+  onClose,
   onOpenQuestionnaire,
   onOpenRiskSettings,
   onToggleKillSwitch,
@@ -168,25 +173,40 @@ export function PaperOrderTicket({
   };
 
   return (
-    <aside className="w-full md:w-68 shrink-0 border-t md:border-t-0 md:border-l border-[#2a2e39] bg-[#131722] flex flex-col max-h-64 md:max-h-none overflow-y-auto">
+    <aside
+      style={{ '--ticket-w': `${width}px` } as CSSProperties}
+      className="w-full md:w-[var(--ticket-w)] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-64 md:max-h-none overflow-y-auto"
+    >
       {/* Header & Account Equity */}
-      <div className="px-3 py-2 border-b border-[#1e2536] flex items-center justify-between gap-2">
+      <div className="px-3 py-2 border-b border-[var(--tv-border)] flex items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-semibold text-slate-100">Paper Order Ticket</div>
-          <div className="text-[10px] font-mono text-slate-400">
+          <div className="text-xs font-semibold text-[var(--tv-text-primary)]">Paper Order Ticket</div>
+          <div className="text-[10px] font-mono text-[var(--tv-text-muted)]">
             {symbol} · {account ? `${account.leverage}x Isolated Sim` : 'Simulated Perp'}
           </div>
         </div>
-        {authenticated && currentPrice && currentPrice > 0 && (
-          <button
-            type="button"
-            onClick={() => onSyncMarkPrice(symbol, currentPrice)}
-            title="Evaluate SL/TP and unrealized P&L against latest bar close"
-            className="p-1.5 rounded bg-[#141a26] border border-[#263044] text-slate-300 hover:text-white"
-          >
-            <RefreshCw className="w-3 h-3" />
-          </button>
-        )}
+        <div className="flex items-center gap-1">
+          {authenticated && currentPrice && currentPrice > 0 && (
+            <button
+              type="button"
+              onClick={() => onSyncMarkPrice(symbol, currentPrice)}
+              title="Evaluate SL/TP and unrealized P&L against latest bar close"
+              className="p-1.5 rounded bg-[var(--tv-bg-elevated)] border border-[var(--tv-border)] text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)]"
+            >
+              <RefreshCw className="w-3 h-3" />
+            </button>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              title="Collapse Order Ticket"
+              className="p-1 rounded text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {!authenticated ? (

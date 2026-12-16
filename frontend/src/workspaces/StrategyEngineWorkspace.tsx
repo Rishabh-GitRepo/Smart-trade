@@ -14,6 +14,7 @@ import { TradingChartCanvas } from '../components/chart/TradingChartCanvas';
 import { CommentComposerModal } from '../components/inspector/CommentComposerModal';
 import { TradeReasonDrawer } from '../components/inspector/TradeReasonDrawer';
 import { CollapsibleBottomDock } from '../components/layout/CollapsibleBottomDock';
+import { SplitResizer } from '../components/layout/SplitResizer';
 import { StrategyTesterPanel } from '../components/layout/StrategyTesterPanel';
 import {
   WorkspaceHeader,
@@ -34,6 +35,13 @@ import {
 } from '../utils/drawings';
 import type { IndicatorConfig } from '../types/engine';
 import { formatCurrency } from '../utils/formatters';
+import {
+  clampNumber,
+  DEFAULT_PANEL_SIZES,
+  loadPanelSizes,
+  savePanelSizes,
+  type PanelSizes,
+} from '../utils/panelSizes';
 import {
   buildCatalogIndicatorSeries,
   type ActiveIndicatorInstance,
@@ -110,7 +118,12 @@ export function StrategyEngineWorkspace({
   const [showSkipped, setShowSkipped] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [bottomOpen, setBottomOpen] = useState(true);
+  const [panelSizes, setPanelSizes] = useState<PanelSizes>(() => loadPanelSizes());
   const [quantLabOpen, setQuantLabOpen] = useState(false);
+
+  useEffect(() => {
+    savePanelSizes(panelSizes);
+  }, [panelSizes]);
 
   const drawingScope = useMemo(
     () =>
@@ -403,22 +416,52 @@ export function StrategyEngineWorkspace({
           />
         </div>
 
-        {!isFullscreen && inspectorOpen && (
-          <TradeReasonDrawer
-            run={run}
-            trade={selectedTrade}
-            comments={comments}
-            onClose={() => setInspectorOpen(false)}
-            onJumpToTrade={(time) => jumpToTime(time)}
-            onAskAboutTrade={(trade) =>
-              setCommentTarget({
-                time: trade.entryTime,
-                price: trade.entryPrice,
-                tradeId: trade.id,
-              })
-            }
-            onToggleResolveComment={toggleCommentResolved}
-          />
+        {!isFullscreen && (
+          inspectorOpen ? (
+            <>
+              <SplitResizer
+                orientation="vertical"
+                label="Resize Engine Inspector width"
+                onDragDelta={(dx) =>
+                  setPanelSizes((prev) => ({
+                    ...prev,
+                    inspectorWidth: clampNumber(prev.inspectorWidth - dx, 240, 540),
+                  }))
+                }
+                onReset={() =>
+                  setPanelSizes((prev) => ({
+                    ...prev,
+                    inspectorWidth: DEFAULT_PANEL_SIZES.inspectorWidth,
+                  }))
+                }
+              />
+              <TradeReasonDrawer
+                width={panelSizes.inspectorWidth}
+                run={run}
+                trade={selectedTrade}
+                comments={comments}
+                onClose={() => setInspectorOpen(false)}
+                onJumpToTrade={(time) => jumpToTime(time)}
+                onAskAboutTrade={(trade) =>
+                  setCommentTarget({
+                    time: trade.entryTime,
+                    price: trade.entryPrice,
+                    tradeId: trade.id,
+                  })
+                }
+                onToggleResolveComment={toggleCommentResolved}
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setInspectorOpen(true)}
+              title="Expand Trade Reason Inspector"
+              className="hidden md:flex w-5 shrink-0 items-center justify-center border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] text-[var(--tv-text-dim)] hover:text-[var(--tv-text-primary)] hover:bg-[var(--tv-bg-elevated)] transition"
+            >
+              <PanelRight className="w-3 h-3" />
+            </button>
+          )
         )}
       </div>
 
@@ -427,7 +470,20 @@ export function StrategyEngineWorkspace({
         <CollapsibleBottomDock
           title="Strategy Tester, Equity Curve & Engine Diagnostics"
           open={bottomOpen}
+          height={panelSizes.bottomDockHeight}
           onToggle={() => setBottomOpen((v) => !v)}
+          onResizeDelta={(dy) =>
+            setPanelSizes((prev) => ({
+              ...prev,
+              bottomDockHeight: clampNumber(prev.bottomDockHeight + dy, 120, 460),
+            }))
+          }
+          onResetHeight={() =>
+            setPanelSizes((prev) => ({
+              ...prev,
+              bottomDockHeight: DEFAULT_PANEL_SIZES.bottomDockHeight,
+            }))
+          }
           summary={
             <>
               <span className="font-mono tabular-nums">

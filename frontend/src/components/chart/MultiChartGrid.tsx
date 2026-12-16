@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildBinancePublicWsUrl,
   fetchPublicBinanceCandles,
   parseBinanceCombinedWsFrame,
 } from '../../services/publicMarketFeed';
+import { SplitResizer } from '../layout/SplitResizer';
 import type { PaperPosition } from '../../services/apiClient';
 import type {
   CandleBar,
@@ -141,7 +142,7 @@ function SecondaryPaneCell({
   return (
     <div
       onMouseDown={onFocus}
-      className={`relative flex flex-col min-h-[180px] min-w-0 overflow-hidden rounded-sm border transition ${
+      className={`relative flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden rounded-sm border transition ${
         isActive ? 'border-[#2962ff]' : 'border-[var(--tv-border)]'
       }`}
     >
@@ -207,12 +208,28 @@ export function MultiChartGrid({
   onAddDrawing,
   onPendingAnchorChange,
 }: MultiChartGridProps) {
+  const gridContainerRef = useRef<HTMLDivElement | null>(null);
+  const [colPct, setColPct] = useState(50);
+  const [rowPct, setRowPct] = useState(50);
+  const [rightRowPct, setRightRowPct] = useState(50);
+
+  const adjustPct = (
+    setter: React.Dispatch<React.SetStateAction<number>>,
+    deltaPx: number,
+    axis: 'x' | 'y',
+  ) => {
+    const rect = gridContainerRef.current?.getBoundingClientRect();
+    const total = axis === 'x' ? rect?.width : rect?.height;
+    if (!total || total <= 0) return;
+    setter((prev) => Math.min(80, Math.max(20, prev + (deltaPx / total) * 100)));
+  };
+
   const primaryPane = panes[0];
 
   const primaryCanvas = (
     <div
       onMouseDown={() => onSelectPane(0)}
-      className={`relative flex-1 flex flex-col min-h-[180px] min-w-0 overflow-hidden ${
+      className={`relative flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden ${
         layout !== '1'
           ? `rounded-sm border ${activePaneIndex === 0 ? 'border-[#2962ff]' : 'border-[var(--tv-border)]'}`
           : ''
@@ -256,79 +273,208 @@ export function MultiChartGrid({
 
   if (layout === '2h') {
     return (
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 p-1 bg-[#0c1018] min-h-0 min-w-0">
-        {primaryCanvas}
-        <SecondaryPaneCell
-          pane={panes[1]}
-          paneIndex={1}
-          isActive={activePaneIndex === 1}
-          onFocus={() => onSelectPane(1)}
-          fallbackPreviewBars={fallbackPreviewBars}
-          indicatorConfig={indicatorConfig}
-          extraIndicators={extraIndicators}
-          chartTheme={chartTheme}
+      <div
+        ref={gridContainerRef}
+        className="flex-1 flex flex-col md:flex-row gap-1 p-1 bg-[var(--tv-bg-app)] min-h-0 min-w-0"
+      >
+        <div
+          style={{ width: undefined, flexBasis: `${colPct}%` }}
+          className="flex flex-col min-h-0 min-w-0 shrink-0 grow-0"
+        >
+          {primaryCanvas}
+        </div>
+        <SplitResizer
+          orientation="vertical"
+          label="Resize horizontal chart split"
+          onDragDelta={(dx) => adjustPct(setColPct, dx, 'x')}
+          onReset={() => setColPct(50)}
         />
+        <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <SecondaryPaneCell
+            pane={panes[1]}
+            paneIndex={1}
+            isActive={activePaneIndex === 1}
+            onFocus={() => onSelectPane(1)}
+            fallbackPreviewBars={fallbackPreviewBars}
+            indicatorConfig={indicatorConfig}
+            extraIndicators={extraIndicators}
+            chartTheme={chartTheme}
+          />
+        </div>
       </div>
     );
   }
 
   if (layout === '2v') {
     return (
-      <div className="flex-1 grid grid-rows-2 gap-1 p-1 bg-[#0c1018] min-h-0 min-w-0">
-        {primaryCanvas}
-        <SecondaryPaneCell
-          pane={panes[1]}
-          paneIndex={1}
-          isActive={activePaneIndex === 1}
-          onFocus={() => onSelectPane(1)}
-          fallbackPreviewBars={fallbackPreviewBars}
-          indicatorConfig={indicatorConfig}
-          extraIndicators={extraIndicators}
-          chartTheme={chartTheme}
+      <div
+        ref={gridContainerRef}
+        className="flex-1 flex flex-col gap-1 p-1 bg-[var(--tv-bg-app)] min-h-0 min-w-0"
+      >
+        <div
+          style={{ flexBasis: `${rowPct}%` }}
+          className="flex flex-col min-h-0 min-w-0 shrink-0 grow-0"
+        >
+          {primaryCanvas}
+        </div>
+        <SplitResizer
+          orientation="horizontal"
+          label="Resize vertical chart split"
+          onDragDelta={(dy) => adjustPct(setRowPct, dy, 'y')}
+          onReset={() => setRowPct(50)}
         />
+        <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <SecondaryPaneCell
+            pane={panes[1]}
+            paneIndex={1}
+            isActive={activePaneIndex === 1}
+            onFocus={() => onSelectPane(1)}
+            fallbackPreviewBars={fallbackPreviewBars}
+            indicatorConfig={indicatorConfig}
+            extraIndicators={extraIndicators}
+            chartTheme={chartTheme}
+          />
+        </div>
       </div>
     );
   }
 
   if (layout === '3') {
     return (
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 p-1 bg-[#0c1018] min-h-0 min-w-0">
-        {primaryCanvas}
-        <div className="grid grid-rows-2 gap-1 min-h-0 min-w-0">
-          {[1, 2].map((idx) => (
+      <div
+        ref={gridContainerRef}
+        className="flex-1 flex flex-col md:flex-row gap-1 p-1 bg-[var(--tv-bg-app)] min-h-0 min-w-0"
+      >
+        <div
+          style={{ flexBasis: `${colPct}%` }}
+          className="flex flex-col min-h-0 min-w-0 shrink-0 grow-0"
+        >
+          {primaryCanvas}
+        </div>
+        <SplitResizer
+          orientation="vertical"
+          label="Resize 3-chart column split"
+          onDragDelta={(dx) => adjustPct(setColPct, dx, 'x')}
+          onReset={() => setColPct(50)}
+        />
+        <div className="flex-1 flex flex-col gap-1 min-h-0 min-w-0">
+          <div
+            style={{ flexBasis: `${rightRowPct}%` }}
+            className="flex flex-col min-h-0 min-w-0 shrink-0 grow-0"
+          >
             <SecondaryPaneCell
-              key={panes[idx].id}
-              pane={panes[idx]}
-              paneIndex={idx}
-              isActive={activePaneIndex === idx}
-              onFocus={() => onSelectPane(idx)}
+              pane={panes[1]}
+              paneIndex={1}
+              isActive={activePaneIndex === 1}
+              onFocus={() => onSelectPane(1)}
               fallbackPreviewBars={fallbackPreviewBars}
               indicatorConfig={indicatorConfig}
               extraIndicators={extraIndicators}
               chartTheme={chartTheme}
             />
-          ))}
+          </div>
+          <SplitResizer
+            orientation="horizontal"
+            label="Resize right column row split"
+            onDragDelta={(dy) => adjustPct(setRightRowPct, dy, 'y')}
+            onReset={() => setRightRowPct(50)}
+          />
+          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+            <SecondaryPaneCell
+              pane={panes[2]}
+              paneIndex={2}
+              isActive={activePaneIndex === 2}
+              onFocus={() => onSelectPane(2)}
+              fallbackPreviewBars={fallbackPreviewBars}
+              indicatorConfig={indicatorConfig}
+              extraIndicators={extraIndicators}
+              chartTheme={chartTheme}
+            />
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 grid-rows-2 gap-1 p-1 bg-[#0c1018] min-h-0 min-w-0">
-      {primaryCanvas}
-      {[1, 2, 3].map((idx) => (
-        <SecondaryPaneCell
-          key={panes[idx].id}
-          pane={panes[idx]}
-          paneIndex={idx}
-          isActive={activePaneIndex === idx}
-          onFocus={() => onSelectPane(idx)}
-          fallbackPreviewBars={fallbackPreviewBars}
-          indicatorConfig={indicatorConfig}
-          extraIndicators={extraIndicators}
-          chartTheme={chartTheme}
+    <div
+      ref={gridContainerRef}
+      className="flex-1 flex flex-col gap-1 p-1 bg-[var(--tv-bg-app)] min-h-0 min-w-0"
+    >
+      {/* Top row */}
+      <div
+        style={{ flexBasis: `${rowPct}%` }}
+        className="flex flex-col md:flex-row gap-1 min-h-0 min-w-0 shrink-0 grow-0"
+      >
+        <div
+          style={{ flexBasis: `${colPct}%` }}
+          className="flex flex-col min-h-0 min-w-0 shrink-0 grow-0"
+        >
+          {primaryCanvas}
+        </div>
+        <SplitResizer
+          orientation="vertical"
+          label="Resize 4-chart column split"
+          onDragDelta={(dx) => adjustPct(setColPct, dx, 'x')}
+          onReset={() => setColPct(50)}
         />
-      ))}
+        <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <SecondaryPaneCell
+            pane={panes[1]}
+            paneIndex={1}
+            isActive={activePaneIndex === 1}
+            onFocus={() => onSelectPane(1)}
+            fallbackPreviewBars={fallbackPreviewBars}
+            indicatorConfig={indicatorConfig}
+            extraIndicators={extraIndicators}
+            chartTheme={chartTheme}
+          />
+        </div>
+      </div>
+
+      <SplitResizer
+        orientation="horizontal"
+        label="Resize 4-chart row split"
+        onDragDelta={(dy) => adjustPct(setRowPct, dy, 'y')}
+        onReset={() => setRowPct(50)}
+      />
+
+      {/* Bottom row */}
+      <div className="flex-1 flex flex-col md:flex-row gap-1 min-h-0 min-w-0">
+        <div
+          style={{ flexBasis: `${colPct}%` }}
+          className="flex flex-col min-h-0 min-w-0 shrink-0 grow-0"
+        >
+          <SecondaryPaneCell
+            pane={panes[2]}
+            paneIndex={2}
+            isActive={activePaneIndex === 2}
+            onFocus={() => onSelectPane(2)}
+            fallbackPreviewBars={fallbackPreviewBars}
+            indicatorConfig={indicatorConfig}
+            extraIndicators={extraIndicators}
+            chartTheme={chartTheme}
+          />
+        </div>
+        <SplitResizer
+          orientation="vertical"
+          label="Resize 4-chart column split"
+          onDragDelta={(dx) => adjustPct(setColPct, dx, 'x')}
+          onReset={() => setColPct(50)}
+        />
+        <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <SecondaryPaneCell
+            pane={panes[3]}
+            paneIndex={3}
+            isActive={activePaneIndex === 3}
+            onFocus={() => onSelectPane(3)}
+            fallbackPreviewBars={fallbackPreviewBars}
+            indicatorConfig={indicatorConfig}
+            extraIndicators={extraIndicators}
+            chartTheme={chartTheme}
+          />
+        </div>
+      </div>
     </div>
   );
 }

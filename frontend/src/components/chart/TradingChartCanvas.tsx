@@ -19,7 +19,17 @@ import {
   type SeriesMarker,
   type Time,
 } from 'lightweight-charts';
-import { AlertTriangle, Maximize2, MessageSquarePlus, Minimize2, RefreshCw } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  Maximize2,
+  MessageSquarePlus,
+  Minimize2,
+  Minus,
+  Plus,
+  RefreshCw,
+} from 'lucide-react';
 import {
   computeBaselinePrice,
   computeMaxVolume,
@@ -234,6 +244,12 @@ export function TradingChartCanvas({
 
   const [hovered, setHovered] = useState<HoveredSnapshot | null>(null);
   const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
+  const [subPaneCollapsed, setSubPaneCollapsed] = useState(false);
+  const [subPaneStretch, setSubPaneStretch] = useState(0.24);
+  const hasSubPane = useMemo(
+    () => indicators.some((ind) => ind.pane === 'sub'),
+    [indicators],
+  );
 
   const barByTime = useMemo(() => {
     const map = new Map<number, CandleBar>();
@@ -290,6 +306,11 @@ export function TradingChartCanvas({
         background: { type: ColorType.Solid, color: isLight ? '#ffffff' : '#131722' },
         textColor: isLight ? '#131722' : '#9598a1',
         fontSize: 11,
+        panes: {
+          enableResize: true,
+          separatorColor: isLight ? '#d8dee9' : '#2a2e39',
+          separatorHoverColor: 'rgba(41, 98, 255, 0.45)',
+        },
       },
       grid: {
         vertLines: {
@@ -552,17 +573,51 @@ export function TradingChartCanvas({
     chart.subscribeCrosshairMove(handleCrosshairMove);
     chart.subscribeClick(handleClick);
 
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        if (width > 0 && height > 0) {
-          chart.applyOptions({ width, height });
+    let rafResize = 0;
+    const syncChartDimensions = () => {
+      if (rafResize) cancelAnimationFrame(rafResize);
+      rafResize = requestAnimationFrame(() => {
+        const w = Math.floor(el.clientWidth);
+        const h = Math.floor(el.clientHeight);
+        if (w <= 0 || h <= 0) return;
+        chart.resize(w, h, true);
+        chart.priceScale('right').applyOptions({ autoScale: true });
+        const barCount = latestRef.current.bars.length;
+        if (barCount > 0) {
+          const range = chart.timeScale().getVisibleLogicalRange();
+          if (range && (range.to < 0 || range.from > barCount - 1)) {
+            chart.timeScale().fitContent();
+          }
         }
-      }
+      });
+    };
+
+    const observer = new ResizeObserver(() => {
+      syncChartDimensions();
     });
     observer.observe(el);
 
+    window.addEventListener('resize', syncChartDimensions);
+
+    // Re-sync canvas backing store when browser zoom or display DPR changes.
+    let dprCleanup: (() => void) | undefined;
+    const attachDprListener = () => {
+      dprCleanup?.();
+      if (typeof window.matchMedia !== 'function') return;
+      const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      const handleDprChange = () => {
+        syncChartDimensions();
+        attachDprListener();
+      };
+      mq.addEventListener('change', handleDprChange);
+      dprCleanup = () => mq.removeEventListener('change', handleDprChange);
+    };
+    attachDprListener();
+
     return () => {
+      if (rafResize) cancelAnimationFrame(rafResize);
+      dprCleanup?.();
+      window.removeEventListener('resize', syncChartDimensions);
       observer.disconnect();
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
       chart.unsubscribeClick(handleClick);
@@ -593,6 +648,11 @@ export function TradingChartCanvas({
       layout: {
         background: { type: ColorType.Solid, color: isLight ? '#ffffff' : '#131722' },
         textColor: isLight ? '#131722' : '#9598a1',
+        panes: {
+          enableResize: true,
+          separatorColor: isLight ? '#d8dee9' : '#2a2e39',
+          separatorHoverColor: 'rgba(41, 98, 255, 0.45)',
+        },
       },
       grid: {
         vertLines: {
@@ -620,6 +680,26 @@ export function TradingChartCanvas({
       },
     });
   }, [chartTheme]);
+
+  // Synchronize indicator sub-pane collapse/expand and stretch ratio.
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const subPanes = chart.panes().slice(1);
+    if (subPanes.length === 0) return;
+
+    for (const pane of subPanes) {
+      for (const s of pane.getSeries()) {
+        s.applyOptions({ visible: !subPaneCollapsed });
+      }
+      if (subPaneCollapsed) {
+        pane.setHeight(24);
+      } else {
+        pane.setStretchFactor(subPaneStretch);
+      }
+    }
+    chart.priceScale('right').applyOptions({ autoScale: true });
+  }, [subPaneCollapsed, subPaneStretch, schemaKey]);
 
   // Keep drawing primitive synced with saved drawings and clear stale drafts on tool change.
   useEffect(() => {
@@ -957,6 +1037,45 @@ export function TradingChartCanvas({
         ref={containerRef}
         className={`w-full h-full ${commentMode || activeTool !== 'cursor' ? 'cursor-crosshair' : ''}`}
       />
+
+      {hasSubPane && (
+        <div className="absolute bottom-7 left-3 z-10 flex items-center gap-1 rounded border border-[var(--tv-border)] bg-[var(--tv-bg-panel)]/90 px-1.5 py-0.5 text-[10px] text-[var(--tv-text-muted)] shadow-sm backdrop-blur-[2px]">
+          <button
+            type="button"
+            onClick={() => setSubPaneCollapsed((v) => !v)}
+            title={subPaneCollapsed ? 'Expand bottom indicator pane (RSI/Oscillator)' : 'Collapse bottom indicator pane'}
+            className="inline-flex items-center gap-1 font-medium hover:text-[var(--tv-text-primary)] transition"
+          >
+            {subPaneCollapsed ? (
+              <ChevronUp className="w-3 h-3 text-[#2962ff]" />
+            ) : (
+              <ChevronDown className="w-3 h-3" />
+            )}
+            <span>{subPaneCollapsed ? 'Show Sub-Pane' : 'Sub-Pane'}</span>
+          </button>
+          {!subPaneCollapsed && (
+            <>
+              <span className="h-3 w-px bg-[var(--tv-border)] mx-0.5" />
+              <button
+                type="button"
+                onClick={() => setSubPaneStretch((s) => Math.max(0.12, Number((s - 0.06).toFixed(2))))}
+                title="Decrease sub-pane height"
+                className="p-0.5 rounded hover:bg-[var(--tv-bg-elevated)] hover:text-[var(--tv-text-primary)]"
+              >
+                <Minus className="w-2.5 h-2.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubPaneStretch((s) => Math.min(0.48, Number((s + 0.06).toFixed(2))))}
+                title="Increase sub-pane height"
+                className="p-0.5 rounded hover:bg-[var(--tv-bg-elevated)] hover:text-[var(--tv-text-primary)]"
+              >
+                <Plus className="w-2.5 h-2.5" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {isLoading && bars.length === 0 && (
         <div
