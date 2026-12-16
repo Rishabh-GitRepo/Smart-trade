@@ -110,6 +110,7 @@ export interface PublicTickerSnapshot {
 
 const FAPI_BASE = 'https://fapi.binance.com';
 const SPOT_BASE = 'https://api.binance.com';
+const VISION_BASE = 'https://data-api.binance.vision';
 
 export function buildBinancePublicWsUrl(symbol: string, timeframe: SupportedTimeframe): string {
   const lower = symbol.trim().toLowerCase();
@@ -204,15 +205,17 @@ export function parseBinanceCombinedWsFrame(raw: string): MarketWsEvent | null {
 export async function fetchPublicBinanceCandles(
   symbol: string,
   timeframe: SupportedTimeframe,
-  limit = 400,
+  limit = 1000,
   signal?: AbortSignal,
+  endTimeMs?: number,
 ): Promise<{ bars: CandleBar[]; source: 'binance_perp' | 'binance_spot' }> {
   const cleanSym = symbol.trim().toUpperCase();
   const clamped = Math.min(Math.max(limit, 50), 1000);
+  const endParam = endTimeMs !== undefined && Number.isFinite(endTimeMs) ? `&endTime=${Math.floor(endTimeMs)}` : '';
 
   try {
     const fapiRes = await fetch(
-      `${FAPI_BASE}/fapi/v1/klines?symbol=${encodeURIComponent(cleanSym)}&interval=${encodeURIComponent(timeframe)}&limit=${clamped}`,
+      `${FAPI_BASE}/fapi/v1/klines?symbol=${encodeURIComponent(cleanSym)}&interval=${encodeURIComponent(timeframe)}&limit=${clamped}${endParam}`,
       { signal },
     );
     if (fapiRes.ok) {
@@ -225,21 +228,29 @@ export async function fetchPublicBinanceCandles(
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw err;
     }
-    // Fall back cleanly to Binance Spot public endpoint.
+    // Fall back cleanly to Binance Spot / Vision public endpoints.
   }
 
-  const spotRes = await fetch(
-    `${SPOT_BASE}/api/v3/klines?symbol=${encodeURIComponent(cleanSym)}&interval=${encodeURIComponent(timeframe)}&limit=${clamped}`,
-    { signal },
-  );
-  if (!spotRes.ok) {
-    throw new Error(`Public market feed HTTP ${spotRes.status} for ${cleanSym}`);
+  for (const base of [SPOT_BASE, VISION_BASE]) {
+    try {
+      const res = await fetch(
+        `${base}/api/v3/klines?symbol=${encodeURIComponent(cleanSym)}&interval=${encodeURIComponent(timeframe)}&limit=${clamped}${endParam}`,
+        { signal },
+      );
+      if (res.ok) {
+        const bars = parseBinanceRestKlines(await res.json());
+        if (bars.length > 0) {
+          return { bars, source: 'binance_spot' };
+        }
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw err;
+      }
+    }
   }
-  const bars = parseBinanceRestKlines(await spotRes.json());
-  if (bars.length === 0) {
-    throw new Error(`No public candle data returned for ${cleanSym}`);
-  }
-  return { bars, source: 'binance_spot' };
+
+  throw new Error(`Unable to fetch public historical candles for ${cleanSym}`);
 }
 
 export async function fetchPublicWatchlistTickers(

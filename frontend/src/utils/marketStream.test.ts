@@ -108,6 +108,18 @@ describe('marketStream utilities', () => {
     );
     expect(appendNext.mode).toBe('incremental');
 
+    const prepended = decideSeriesSyncMode(
+      appendNext.nextMeta,
+      [
+        { time: 1699999100, open: 49900, high: 50000, low: 49850, close: 49950, volume: 8 },
+        ...SAMPLE_BARS,
+        { time: 1700001800, open: 50180, high: 50250, low: 50150, close: 50220, volume: 5 },
+      ],
+      true,
+    );
+    expect(prepended.mode).toBe('prepend');
+    expect(prepended.prependedCount).toBe(1);
+
     const toggledVolume = decideSeriesSyncMode(appendNext.nextMeta, SAMPLE_BARS, false);
     expect(toggledVolume.mode).toBe('full');
 

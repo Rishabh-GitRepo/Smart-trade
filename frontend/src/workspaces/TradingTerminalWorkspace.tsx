@@ -503,6 +503,7 @@ export function TradingTerminalWorkspace({
             onUpdateDrawing={updateDrawing}
             onDeleteDrawing={deleteDrawing}
             onPendingAnchorChange={setHasPendingAnchor}
+            onLoadMoreHistory={() => void liveFeed.loadMoreHistory()}
           />
         </div>
 

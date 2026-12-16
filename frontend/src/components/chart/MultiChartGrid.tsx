@@ -52,6 +52,7 @@ interface MultiChartGridProps {
   onUpdateDrawing: (drawing: ChartDrawing) => void;
   onDeleteDrawing: (id: string) => void;
   onPendingAnchorChange: (hasPending: boolean) => void;
+  onLoadMoreHistory?: () => void;
 }
 
 interface SecondaryPaneCellProps {
@@ -217,6 +218,7 @@ export function MultiChartGrid({
   onUpdateDrawing,
   onDeleteDrawing,
   onPendingAnchorChange,
+  onLoadMoreHistory,
 }: MultiChartGridProps) {
   const gridContainerRef = useRef<HTMLDivElement | null>(null);
   const [colPct, setColPct] = useState(50);
@@ -278,6 +280,7 @@ export function MultiChartGrid({
         onUpdateDrawing={onUpdateDrawing}
         onDeleteDrawing={onDeleteDrawing}
         onPendingAnchorChange={onPendingAnchorChange}
+        onLoadMoreHistory={onLoadMoreHistory}
       />
     </div>
   );

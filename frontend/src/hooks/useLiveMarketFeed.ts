@@ -57,12 +57,16 @@ export function useLiveMarketFeed(
   const selectedSymbolRef = useRef(selectedSymbol);
   const selectedTimeframeRef = useRef(selectedTimeframe);
   const symbolsRef = useRef(symbols);
+  const liveBarsRef = useRef<CandleBar[]>([]);
   const lastTickAtRef = useRef<number>(0);
   const abortRef = useRef<AbortController | null>(null);
+  const loadingMoreRef = useRef(false);
+  const exhaustedHistoryRef = useRef(false);
 
   selectedSymbolRef.current = selectedSymbol;
   selectedTimeframeRef.current = selectedTimeframe;
   symbolsRef.current = symbols;
+  liveBarsRef.current = liveBars;
 
   // Load saved local watchlist + optional Spring Boot registry on startup / login.
   useEffect(() => {
@@ -138,6 +142,8 @@ export function useLiveMarketFeed(
       const targetSymbol = selectedSymbolRef.current;
       const targetTf = selectedTimeframeRef.current;
       const token = authSession?.accessToken;
+      exhaustedHistoryRef.current = false;
+      loadingMoreRef.current = false;
 
       if (!options?.preserveExisting) {
         setLiveBars([]);
@@ -165,53 +171,77 @@ export function useLiveMarketFeed(
 
       try {
         if (token) {
-          try {
-            const [candles, funding] = await Promise.all([
+          const [backendOutcome, publicOutcome] = await Promise.allSettled([
+            Promise.all([
               fetchMarketCandles(token, {
                 symbol: targetSymbol,
                 timeframe: targetTf,
-                limit: 500,
+                limit: 1000,
               }),
               fetchFundingRates(token, targetSymbol, 'binance_perp', 1).catch(() => []),
-            ]);
+            ]),
+            fetchPublicBinanceCandles(targetSymbol, targetTf, 1000, controller.signal),
+          ]);
 
-            if (
-              controller.signal.aborted ||
-              selectedSymbolRef.current !== targetSymbol ||
-              selectedTimeframeRef.current !== targetTf
-            ) {
-              return;
-            }
+          if (
+            controller.signal.aborted ||
+            selectedSymbolRef.current !== targetSymbol ||
+            selectedTimeframeRef.current !== targetTf
+          ) {
+            return;
+          }
 
-            const normalized = normalizeAndSortBars(
-              candles.map((c) => ({
-                time: c.time,
-                open: Number(c.open),
-                high: Number(c.high),
-                low: Number(c.low),
-                close: Number(c.close),
-                volume: Number(c.volume ?? 0),
-              })),
-            );
-            setLiveBars(normalized);
+          const backendNormalized =
+            backendOutcome.status === 'fulfilled'
+              ? normalizeAndSortBars(
+                  backendOutcome.value[0].map((c) => ({
+                    time: c.time,
+                    open: Number(c.open),
+                    high: Number(c.high),
+                    low: Number(c.low),
+                    close: Number(c.close),
+                    volume: Number(c.volume ?? 0),
+                  })),
+                )
+              : [];
+          const funding = backendOutcome.status === 'fulfilled' ? backendOutcome.value[1] : [];
+          const publicBars =
+            publicOutcome.status === 'fulfilled'
+              ? normalizeAndSortBars(publicOutcome.value.bars)
+              : [];
+
+          const backendLast = backendNormalized[backendNormalized.length - 1]?.time ?? 0;
+          const publicLast = publicBars[publicBars.length - 1]?.time ?? 0;
+          const usePublicFeed =
+            publicBars.length > 0 &&
+            (backendNormalized.length < 150 || publicLast > backendLast);
+
+          if (usePublicFeed) {
+            setLiveBars(publicBars);
+            setDataSource('public_binance');
+            applyLatestTicker(publicBars);
+            void applyPublicSnapshots(symbolsRef.current);
+            return;
+          }
+
+          if (backendNormalized.length > 0) {
+            setLiveBars(backendNormalized);
             setDataSource('backend');
             const latestFunding = funding[0];
             applyLatestTicker(
-              normalized,
+              backendNormalized,
               latestFunding ? Number(latestFunding.markPrice) : undefined,
               latestFunding ? Number(latestFunding.fundingRate) : undefined,
               latestFunding?.fundingTimeUtc,
             );
             return;
-          } catch {
-            // Fall back cleanly to keyless public Binance REST if backend is down.
           }
         }
 
         const publicRes = await fetchPublicBinanceCandles(
           targetSymbol,
           targetTf,
-          450,
+          1000,
           controller.signal,
         );
         if (
@@ -416,6 +446,42 @@ export function useLiveMarketFeed(
     });
   }, []);
 
+  const loadMoreHistory = useCallback(async () => {
+    if (feedMode !== 'live' || loadingMoreRef.current || exhaustedHistoryRef.current) return;
+    const current = liveBarsRef.current;
+    if (current.length === 0) return;
+
+    const targetSymbol = selectedSymbolRef.current;
+    const targetTf = selectedTimeframeRef.current;
+    const earliestSec = current[0].time;
+    loadingMoreRef.current = true;
+    try {
+      const olderRes = await fetchPublicBinanceCandles(
+        targetSymbol,
+        targetTf,
+        1000,
+        undefined,
+        earliestSec * 1000 - 1,
+      );
+      if (
+        selectedSymbolRef.current !== targetSymbol ||
+        selectedTimeframeRef.current !== targetTf
+      ) {
+        return;
+      }
+      const olderFiltered = olderRes.bars.filter((b) => b.time < earliestSec);
+      if (olderFiltered.length === 0) {
+        exhaustedHistoryRef.current = true;
+        return;
+      }
+      setLiveBars((prev) => normalizeAndSortBars([...olderFiltered, ...prev]));
+    } catch {
+      // Keep existing bars intact if historical pagination hits transient network issue.
+    } finally {
+      loadingMoreRef.current = false;
+    }
+  }, [feedMode]);
+
   return {
     feedMode,
     setFeedMode,
@@ -433,6 +499,7 @@ export function useLiveMarketFeed(
     selectLiveInstrument,
     addWatchlistSymbol,
     removeWatchlistSymbol,
+    loadMoreHistory,
     reloadCandles: () => loadHistoricalCandles({ preserveExisting: false }),
   };
 }

@@ -99,6 +99,7 @@ interface TradingChartCanvasProps {
   onUpdateDrawing?: (drawing: ChartDrawing) => void;
   onDeleteDrawing?: (drawingId: string) => void;
   onPendingAnchorChange?: (hasPending: boolean) => void;
+  onLoadMoreHistory?: () => void;
 }
 
 type MainPriceSeries = ISeriesApi<
@@ -239,6 +240,7 @@ export function TradingChartCanvas({
   onUpdateDrawing,
   onDeleteDrawing,
   onPendingAnchorChange,
+  onLoadMoreHistory,
 }: TradingChartCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -299,6 +301,7 @@ export function TradingChartCanvas({
     onUpdateDrawing,
     onDeleteDrawing,
     onPendingAnchorChange,
+    onLoadMoreHistory,
   });
   latestRef.current = {
     bars,
@@ -317,6 +320,7 @@ export function TradingChartCanvas({
     onUpdateDrawing,
     onDeleteDrawing,
     onPendingAnchorChange,
+    onLoadMoreHistory,
   };
 
   // Rebuild the chart canvas only when structural indicator schema or price-series bar style changes.
@@ -820,8 +824,15 @@ export function TradingChartCanvas({
       }
     };
 
+    const handleVisibleRangeChange = (range: { from: number; to: number } | null) => {
+      if (range && range.from < 20 && latestRef.current.bars.length > 0) {
+        latestRef.current.onLoadMoreHistory?.();
+      }
+    };
+
     chart.subscribeCrosshairMove(handleCrosshairMove);
     chart.subscribeClick(handleClick);
+    chart.timeScale().subscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
 
     let rafResize = 0;
     const syncChartDimensions = () => {
@@ -876,6 +887,7 @@ export function TradingChartCanvas({
       observer.disconnect();
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
       chart.unsubscribeClick(handleClick);
+      chart.timeScale().unsubscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
       candleSeries.detachPrimitive(fvgPrimitive);
       candleSeries.detachPrimitive(kzPrimitive);
       candleSeries.detachPrimitive(drawingsPrimitive);
@@ -1056,6 +1068,9 @@ export function TradingChartCanvas({
         });
       }
     } else {
+      const prevLogical =
+        sync.mode === 'prepend' ? chartRef.current?.timeScale().getVisibleLogicalRange() : null;
+
       candleSeries.setData(mapBarsToSeriesData(bars, chartStyle));
 
       volumeSeries.setData(
@@ -1068,8 +1083,15 @@ export function TradingChartCanvas({
           : [],
       );
 
-      chartRef.current?.priceScale('right').applyOptions({ autoScale: true });
-      chartRef.current?.timeScale().fitContent();
+      if (sync.mode === 'prepend' && prevLogical && sync.prependedCount) {
+        chartRef.current?.timeScale().setVisibleLogicalRange({
+          from: prevLogical.from + sync.prependedCount,
+          to: prevLogical.to + sync.prependedCount,
+        });
+      } else {
+        chartRef.current?.priceScale('right').applyOptions({ autoScale: true });
+        chartRef.current?.timeScale().fitContent();
+      }
     }
 
     setCandleSyncMeta(candleSeries, sync.nextMeta);

@@ -10,7 +10,7 @@
   "panes": [
     {
       "id": "pane-1",
-      "symbol": "ETHUSDT",
+      "symbol": "BTCUSDT",
       "timeframe": "15m",
       "chartStyle": "candles"
     },

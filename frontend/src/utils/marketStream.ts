@@ -242,17 +242,17 @@ export interface SeriesSyncMeta {
   showVolume: boolean;
 }
 
-export type SeriesSyncDecision = 'clear' | 'incremental' | 'full';
+export type SeriesSyncDecision = 'clear' | 'incremental' | 'prepend' | 'full';
 
 /**
- * Determines whether Lightweight Charts can perform a zero-churn `series.update()`
- * on the tail candle or requires a full `series.setData()` reset.
+ * Determines whether Lightweight Charts can perform a zero-churn `series.update()`,
+ * preserve viewport on left-edge historical prepend, or requires a full `series.setData()`.
  */
 export function decideSeriesSyncMode(
   prev: SeriesSyncMeta | undefined,
   bars: CandleBar[],
   showVolume: boolean,
-): { mode: SeriesSyncDecision; nextMeta?: SeriesSyncMeta } {
+): { mode: SeriesSyncDecision; nextMeta?: SeriesSyncMeta; prependedCount?: number } {
   if (bars.length === 0) {
     return { mode: 'clear' };
   }
@@ -266,7 +266,15 @@ export function decideSeriesSyncMode(
     showVolume,
   };
 
-  if (!prev || prev.showVolume !== showVolume || prev.firstTime !== firstTime) {
+  if (!prev || prev.showVolume !== showVolume) {
+    return { mode: 'full', nextMeta };
+  }
+
+  if (firstTime < prev.firstTime && bars.length > prev.length && lastTime >= prev.lastTime) {
+    return { mode: 'prepend', nextMeta, prependedCount: bars.length - prev.length };
+  }
+
+  if (prev.firstTime !== firstTime) {
     return { mode: 'full', nextMeta };
   }
 
