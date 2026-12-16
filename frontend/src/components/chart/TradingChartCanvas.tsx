@@ -1236,14 +1236,15 @@ export function TradingChartCanvas({
         isLight ? 'bg-white' : 'bg-[#131722]'
       }`}
     >
-      {activeBar && (
-        <div
-          className={`pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md backdrop-blur-sm px-2.5 py-1 text-[11px] border ${
-            isLight
-              ? 'bg-white/90 border-[#e0e3eb] text-[#131722]'
-              : 'bg-[#131722]/85 border-[#2a2e39]/80 text-[#d1d4dc]'
-          }`}
-        >
+      <div className="pointer-events-none absolute top-2.5 left-3 right-16 z-10 flex flex-wrap items-start justify-between gap-2">
+        {activeBar ? (
+          <div
+            className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md backdrop-blur-sm px-2.5 py-1 text-[11px] border ${
+              isLight
+                ? 'bg-white/90 border-[#e0e3eb] text-[#131722]'
+                : 'bg-[#131722]/85 border-[#2a2e39]/80 text-[#d1d4dc]'
+            }`}
+          >
           {(symbolLabel || timeframeLabel) && (
             <span className={`font-semibold tracking-tight ${isLight ? 'text-[#131722]' : 'text-white'}`}>
               {symbolLabel ?? 'CHART'}
@@ -1289,11 +1290,13 @@ export function TradingChartCanvas({
                 {activeBar.volume}
               </strong>
             </span>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        ) : (
+          <div />
+        )}
 
-      <div className="absolute top-2.5 right-16 z-10 flex items-center gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
         {commentMode && (
           <span className="flex items-center gap-1.5 rounded bg-amber-500/20 border border-amber-400/50 px-2.5 py-1 text-xs font-medium text-amber-300">
             <MessageSquarePlus className="w-3.5 h-3.5" />
@@ -1374,6 +1377,7 @@ export function TradingChartCanvas({
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
         )}
+        </div>
       </div>
 
       <div

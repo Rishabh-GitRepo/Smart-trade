@@ -15,7 +15,9 @@ async function ensureDir(dirPath: string): Promise<void> {
   await fs.mkdir(dirPath, { recursive: true });
 }
 
-async function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
+const writeQueues = new Map<string, Promise<void>>();
+
+async function performAtomicWrite(filePath: string, data: unknown): Promise<void> {
   const dir = path.dirname(filePath);
   await ensureDir(dir);
   try {
@@ -26,9 +28,18 @@ async function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
   } catch {
     // First write — no previous file to back up yet.
   }
-  const tmpPath = `${filePath}.${Date.now()}.tmp`;
+  const tmpPath = `${filePath}.${Date.now()}-${Math.random().toString(36).slice(2, 8)}.tmp`;
   await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
   await fs.rename(tmpPath, filePath);
+}
+
+function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
+  const prev = writeQueues.get(filePath) ?? Promise.resolve();
+  const next = prev
+    .catch(() => undefined)
+    .then(() => performAtomicWrite(filePath, data));
+  writeQueues.set(filePath, next);
+  return next;
 }
 
 async function readRequestBody(req: IncomingMessage): Promise<string> {
