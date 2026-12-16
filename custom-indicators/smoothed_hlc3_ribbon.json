@@ -1,0 +1,8 @@
+{
+  "id": "smoothed_hlc3_ribbon",
+  "name": "Smoothed HLC3 Ribbon",
+  "pane": "price",
+  "color": "#22d3ee",
+  "formula": "ema(hlc3, 12)",
+  "description": "12-period EMA of typical HLC3 price"
+}

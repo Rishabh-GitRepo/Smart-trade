@@ -62,11 +62,65 @@ function attachLocalApi(
           await ensureDir(customIndicatorsDir);
           const entries = await fs.readdir(customIndicatorsDir, { withFileTypes: true });
           const files = entries
-            .filter((e) => e.isFile() && (e.name.endsWith('.json') || e.name.endsWith('.js')))
-            .map((e) => e.name);
-          sendJson(res, 200, { folder: 'custom-indicators', files });
+            .filter((e) => e.isFile() && e.name.endsWith('.json'))
+            .map((e) => e.name)
+            .sort();
+          const specs: Array<Record<string, unknown>> = [];
+          for (const fileName of files) {
+            try {
+              const raw = await fs.readFile(path.join(customIndicatorsDir, fileName), 'utf8');
+              const parsed = JSON.parse(raw) as Record<string, unknown>;
+              if (parsed && typeof parsed.name === 'string' && typeof parsed.formula === 'string') {
+                specs.push({
+                  id: typeof parsed.id === 'string' ? parsed.id : fileName.replace(/\.json$/i, ''),
+                  name: parsed.name,
+                  pane: parsed.pane === 'price' ? 'price' : 'sub',
+                  color: typeof parsed.color === 'string' ? parsed.color : '#38bdf8',
+                  formula: parsed.formula,
+                  description: typeof parsed.description === 'string' ? parsed.description : '',
+                  fileName,
+                });
+              }
+            } catch {
+              // Skip malformed custom JSON file safely.
+            }
+          }
+          sendJson(res, 200, { folder: 'custom-indicators', files, specs });
         } catch (err) {
           sendJson(res, 500, { error: err instanceof Error ? err.message : 'Failed reading folder' });
+        }
+      })();
+      return;
+    }
+
+    if (pathname === '/local-api/custom-indicators' && req.method === 'POST') {
+      void (async () => {
+        try {
+          const body = await readRequestBody(req);
+          const parsed = JSON.parse(body || '{}') as Record<string, unknown>;
+          const rawName = String(parsed.name ?? '').trim();
+          const formula = String(parsed.formula ?? '').trim();
+          if (!rawName || !formula) {
+            sendJson(res, 400, { error: 'name and formula are required' });
+            return;
+          }
+          const slug =
+            String(parsed.id ?? rawName)
+              .toLowerCase()
+              .replace(/[^a-z0-9_]+/g, '_')
+              .replace(/^_+|_+$/g, '') || `custom_${Date.now()}`;
+          const spec = {
+            id: slug,
+            name: rawName,
+            pane: parsed.pane === 'price' ? 'price' : 'sub',
+            color: typeof parsed.color === 'string' ? parsed.color : '#38bdf8',
+            formula,
+            description: typeof parsed.description === 'string' ? parsed.description : 'User custom formula',
+          };
+          await atomicWriteJson(path.join(customIndicatorsDir, `${slug}.json`), spec);
+          sendJson(res, 201, { ok: true, spec: { ...spec, fileName: `${slug}.json` } });
+        } catch (err) {
+          sendJson(res, 400, { error: err instanceof Error ? err.message : 'Invalid custom indicator payload' });
         }
       })();
       return;

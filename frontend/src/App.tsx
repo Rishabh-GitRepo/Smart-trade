@@ -15,7 +15,21 @@ import {
   type ChartSeriesStyle,
   type ChartTheme,
 } from './utils/chartSeries';
+import type { ActiveIndicatorInstance } from './utils/indicatorCatalog';
 import { loadIndicatorConfig, saveIndicatorConfig } from './utils/indicators';
+
+const EXTRA_INDICATORS_KEY = 'tih_extra_indicators_v1';
+
+function loadExtraIndicators(): ActiveIndicatorInstance[] {
+  try {
+    const raw = localStorage.getItem(EXTRA_INDICATORS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as ActiveIndicatorInstance[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 const TradingTerminalWorkspace = lazy(() =>
   import('./workspaces/TradingTerminalWorkspace').then((m) => ({
@@ -37,12 +51,23 @@ export function App() {
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [indicatorConfig, setIndicatorConfig] = useState(() => loadIndicatorConfig());
+  const [extraIndicators, setExtraIndicators] = useState<ActiveIndicatorInstance[]>(() =>
+    loadExtraIndicators(),
+  );
   const [chartStyle, setChartStyle] = useState<ChartSeriesStyle>(() => loadChartStyle());
   const [chartTheme, setChartTheme] = useState<ChartTheme>(() => loadChartTheme());
 
   useEffect(() => {
     saveIndicatorConfig(indicatorConfig);
   }, [indicatorConfig]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EXTRA_INDICATORS_KEY, JSON.stringify(extraIndicators));
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [extraIndicators]);
 
   useEffect(() => {
     saveChartStyle(chartStyle);
@@ -83,6 +108,7 @@ export function App() {
     authSession,
     backendHealth,
     indicatorConfig,
+    extraIndicators,
     chartStyle,
     onChangeChartStyle: setChartStyle,
     chartTheme,
@@ -122,6 +148,8 @@ export function App() {
         <IndicatorConfigModal
           config={indicatorConfig}
           onChange={setIndicatorConfig}
+          extraIndicators={extraIndicators}
+          onChangeExtraIndicators={setExtraIndicators}
           onClose={() => setIndicatorsOpen(false)}
         />
       )}

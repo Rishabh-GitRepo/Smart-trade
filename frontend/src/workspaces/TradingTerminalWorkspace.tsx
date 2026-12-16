@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PanelLeft, PanelRight } from 'lucide-react';
 import { DrawingToolbar } from '../components/chart/DrawingToolbar';
-import { TradingChartCanvas } from '../components/chart/TradingChartCanvas';
+import { ChartLayoutSelector } from '../components/chart/ChartLayoutSelector';
+import { MultiChartGrid } from '../components/chart/MultiChartGrid';
 import { JournalEntryModal } from '../components/journal/JournalEntryModal';
 import { CollapsibleBottomDock } from '../components/layout/CollapsibleBottomDock';
 import {
@@ -17,7 +18,18 @@ import { useLiveMarketFeed } from '../hooks/useLiveMarketFeed';
 import { usePaperTrading } from '../hooks/usePaperTrading';
 import type { AuthSession, BackendHealth, JournalEntry } from '../services/apiClient';
 import { createSampleEngineRun } from '../services/sampleEngineRun';
+import {
+  applyPanePatch,
+  DEFAULT_MULTI_CHART_STATE,
+  loadMultiChartState,
+  saveMultiChartState,
+  type MultiChartWorkspaceState,
+} from '../utils/chartLayouts';
 import type { ChartSeriesStyle, ChartTheme } from '../utils/chartSeries';
+import {
+  buildCatalogIndicatorSeries,
+  type ActiveIndicatorInstance,
+} from '../utils/indicatorCatalog';
 import {
   drawingScopeKey,
   loadDrawings,
@@ -35,6 +47,7 @@ interface TradingTerminalWorkspaceProps {
   authSession: AuthSession | null;
   backendHealth: BackendHealth;
   indicatorConfig: IndicatorConfig;
+  extraIndicators?: ActiveIndicatorInstance[];
   chartStyle: ChartSeriesStyle;
   onChangeChartStyle: (style: ChartSeriesStyle) => void;
   chartTheme: ChartTheme;
@@ -51,6 +64,7 @@ export function TradingTerminalWorkspace({
   authSession,
   backendHealth,
   indicatorConfig,
+  extraIndicators = [],
   chartStyle,
   onChangeChartStyle,
   chartTheme,
@@ -63,8 +77,28 @@ export function TradingTerminalWorkspace({
   const liveFeed = useLiveMarketFeed(authSession, 'live');
   const paper = usePaperTrading(authSession, true);
   const [offlinePreviewBars] = useState(() => createSampleEngineRun().run.bars);
+  const [multiChart, setMultiChart] = useState<MultiChartWorkspaceState>(
+    DEFAULT_MULTI_CHART_STATE,
+  );
+  const [chartsLoaded, setChartsLoaded] = useState(false);
   const isPreviewMode = liveFeed.liveBars.length === 0;
   const chartBars = isPreviewMode ? offlinePreviewBars : liveFeed.liveBars;
+
+  useEffect(() => {
+    void loadMultiChartState().then((loaded) => {
+      setMultiChart(loaded);
+      setChartsLoaded(true);
+      if (loaded.panes[0]?.symbol) {
+        liveFeed.selectLiveInstrument(loaded.panes[0].symbol, loaded.panes[0].timeframe);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (chartsLoaded) {
+      void saveMultiChartState(multiChart);
+    }
+  }, [multiChart, chartsLoaded]);
 
   const [watchlistOpen, setWatchlistOpen] = useState(true);
   const [orderTicketOpen, setOrderTicketOpen] = useState(true);
@@ -113,10 +147,32 @@ export function TradingTerminalWorkspace({
     return () => window.removeEventListener('keydown', onEsc);
   }, []);
 
-  const computedOverlays = useMemo(
-    () => buildIndicatorBundle(chartBars, indicatorConfig),
-    [chartBars, indicatorConfig],
-  );
+  const computedOverlays = useMemo(() => {
+    const base = buildIndicatorBundle(chartBars, indicatorConfig);
+    const catalogSeries = buildCatalogIndicatorSeries(chartBars, extraIndicators);
+    return {
+      ...base,
+      series: [...base.series, ...catalogSeries],
+    };
+  }, [chartBars, indicatorConfig, extraIndicators]);
+
+  const activePane = multiChart.panes[multiChart.activePaneIndex] ?? multiChart.panes[0];
+
+  const handlePaneInstrumentChange = (
+    patch: { symbol?: string; timeframe?: typeof liveFeed.selectedTimeframe; chartStyle?: ChartSeriesStyle },
+  ) => {
+    const next = applyPanePatch(multiChart, multiChart.activePaneIndex, patch);
+    setMultiChart(next);
+    if (multiChart.activePaneIndex === 0 || multiChart.sync.syncSymbol || multiChart.sync.syncTimeframe) {
+      liveFeed.selectLiveInstrument(
+        next.panes[0].symbol,
+        next.panes[0].timeframe,
+      );
+    }
+    if (patch.chartStyle && multiChart.activePaneIndex === 0) {
+      onChangeChartStyle(patch.chartStyle);
+    }
+  };
 
   const activePaperPosition = useMemo(
     () =>
@@ -133,11 +189,11 @@ export function TradingTerminalWorkspace({
       <WorkspaceHeader
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={onSelectWorkspace}
-        symbol={liveFeed.selectedSymbol}
-        timeframe={liveFeed.selectedTimeframe}
-        onSelectTimeframe={(tf) => liveFeed.selectLiveInstrument(liveFeed.selectedSymbol, tf)}
-        chartStyle={chartStyle}
-        onChangeChartStyle={onChangeChartStyle}
+        symbol={activePane.symbol}
+        timeframe={activePane.timeframe}
+        onSelectTimeframe={(tf) => handlePaneInstrumentChange({ timeframe: tf })}
+        chartStyle={activePane.chartStyle}
+        onChangeChartStyle={(st) => handlePaneInstrumentChange({ chartStyle: st })}
         chartTheme={chartTheme}
         onToggleChartTheme={onToggleChartTheme}
         onOpenIndicators={onOpenIndicators}
@@ -148,18 +204,37 @@ export function TradingTerminalWorkspace({
         onOpenAuth={onOpenAuth}
         leftSlot={
           !isFullscreen && (
-            <button
-              type="button"
-              onClick={() => setWatchlistOpen((v) => !v)}
-              title="Toggle Watchlist"
-              className={`inline-flex items-center justify-center w-7 h-7 rounded border transition ${
-                watchlistOpen
-                  ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
-                  : 'bg-[#1e222d] border-[#2a2e39] text-[#9598a1] hover:text-white'
-              }`}
-            >
-              <PanelLeft className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setWatchlistOpen((v) => !v)}
+                title="Toggle Watchlist"
+                className={`inline-flex items-center justify-center w-7 h-7 rounded border transition ${
+                  watchlistOpen
+                    ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
+                    : 'bg-[#1e222d] border-[#2a2e39] text-[#9598a1] hover:text-white'
+                }`}
+              >
+                <PanelLeft className="w-3.5 h-3.5" />
+              </button>
+              <ChartLayoutSelector
+                layout={multiChart.layout}
+                sync={multiChart.sync}
+                onSelectLayout={(layout) =>
+                  setMultiChart((prev) => ({
+                    ...prev,
+                    layout,
+                    activePaneIndex: 0,
+                  }))
+                }
+                onToggleSync={(key) =>
+                  setMultiChart((prev) => ({
+                    ...prev,
+                    sync: { ...prev.sync, [key]: !prev.sync[key] },
+                  }))
+                }
+              />
+            </div>
           )
         }
         rightSlot={
@@ -232,13 +307,16 @@ export function TradingTerminalWorkspace({
             feedMode="live"
             hideModeSwitch
             symbols={liveFeed.symbols}
-            selectedSymbol={liveFeed.selectedSymbol}
+            selectedSymbol={activePane.symbol}
             wsStatus={liveFeed.wsStatus}
             tickers={liveFeed.tickers}
             loadingCandles={liveFeed.loadingCandles}
             onSelectMode={liveFeed.setFeedMode}
-            onSelectSymbol={(sym) => liveFeed.selectLiveInstrument(sym)}
-            onAddSymbol={liveFeed.addWatchlistSymbol}
+            onSelectSymbol={(sym) => handlePaneInstrumentChange({ symbol: sym })}
+            onAddSymbol={(sym) => {
+              liveFeed.addWatchlistSymbol(sym);
+              handlePaneInstrumentChange({ symbol: sym });
+            }}
             onRemoveSymbol={liveFeed.removeWatchlistSymbol}
             onRefreshCandles={() => void liveFeed.reloadCandles()}
             onClose={() => setWatchlistOpen(false)}
@@ -255,33 +333,31 @@ export function TradingTerminalWorkspace({
             onClearAll={() => setDrawings([])}
           />
 
-          <TradingChartCanvas
-            bars={chartBars}
-            indicators={computedOverlays.series}
-            fvgZones={computedOverlays.fvgZones}
-            sessions={computedOverlays.sessions}
-            showVolume={indicatorConfig.volume}
-            chartStyle={chartStyle}
+          <MultiChartGrid
+            layout={multiChart.layout}
+            panes={multiChart.panes.map((p, idx) =>
+              idx === 0
+                ? {
+                    ...p,
+                    symbol: liveFeed.selectedSymbol,
+                    timeframe: liveFeed.selectedTimeframe,
+                    chartStyle,
+                  }
+                : p,
+            )}
+            activePaneIndex={multiChart.activePaneIndex}
+            onSelectPane={(idx) => setMultiChart((prev) => ({ ...prev, activePaneIndex: idx }))}
+            primaryBars={chartBars}
+            fallbackPreviewBars={offlinePreviewBars}
+            primaryOverlays={computedOverlays}
+            indicatorConfig={indicatorConfig}
+            extraIndicators={extraIndicators}
             chartTheme={chartTheme}
-            symbolLabel={liveFeed.selectedSymbol}
-            timeframeLabel={
-              isPreviewMode
-                ? `${liveFeed.selectedTimeframe} · Offline Preview`
-                : liveFeed.selectedTimeframe
-            }
             isFullscreen={isFullscreen}
             onToggleFullscreen={onToggleFullscreen}
             drawings={drawings}
             activeTool={activeTool}
             activePaperPosition={activePaperPosition}
-            trades={[]}
-            skippedSignals={[]}
-            comments={[]}
-            selectedTradeId={null}
-            commentMode={false}
-            showSkipped={false}
-            onSelectTrade={() => undefined}
-            onRequestComment={() => undefined}
             onAddDrawing={(next) => {
               setDrawings((prev) => [...prev, next]);
               setActiveTool('cursor');

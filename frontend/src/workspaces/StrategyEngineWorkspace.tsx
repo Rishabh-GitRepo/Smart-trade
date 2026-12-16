@@ -34,6 +34,10 @@ import {
 } from '../utils/drawings';
 import type { IndicatorConfig } from '../types/engine';
 import { formatCurrency } from '../utils/formatters';
+import {
+  buildCatalogIndicatorSeries,
+  type ActiveIndicatorInstance,
+} from '../utils/indicatorCatalog';
 import { buildIndicatorBundle } from '../utils/indicators';
 import { computeMetricsUpTo } from '../utils/metrics';
 
@@ -47,6 +51,7 @@ interface StrategyEngineWorkspaceProps {
   authSession: AuthSession | null;
   backendHealth: BackendHealth;
   indicatorConfig: IndicatorConfig;
+  extraIndicators?: ActiveIndicatorInstance[];
   chartStyle: ChartSeriesStyle;
   onChangeChartStyle: (style: ChartSeriesStyle) => void;
   chartTheme: ChartTheme;
@@ -63,6 +68,7 @@ export function StrategyEngineWorkspace({
   authSession,
   backendHealth,
   indicatorConfig,
+  extraIndicators = [],
   chartStyle,
   onChangeChartStyle,
   chartTheme,
@@ -147,10 +153,14 @@ export function StrategyEngineWorkspace({
     [run.bars, replay.cursorIndex],
   );
 
-  const computedOverlays = useMemo(
-    () => buildIndicatorBundle(visibleBars, indicatorConfig),
-    [visibleBars, indicatorConfig],
-  );
+  const computedOverlays = useMemo(() => {
+    const base = buildIndicatorBundle(visibleBars, indicatorConfig);
+    const catalogSeries = buildCatalogIndicatorSeries(visibleBars, extraIndicators);
+    return {
+      ...base,
+      series: [...base.series, ...catalogSeries],
+    };
+  }, [visibleBars, indicatorConfig, extraIndicators]);
 
   const chartIndicators = useMemo(
     () =>
