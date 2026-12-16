@@ -19,7 +19,7 @@ import {
   type SeriesMarker,
   type Time,
 } from 'lightweight-charts';
-import { Maximize2, MessageSquarePlus, Minimize2 } from 'lucide-react';
+import { AlertTriangle, Maximize2, MessageSquarePlus, Minimize2, RefreshCw } from 'lucide-react';
 import {
   computeBaselinePrice,
   computeMaxVolume,
@@ -65,6 +65,9 @@ interface TradingChartCanvasProps {
   chartTheme?: ChartTheme;
   symbolLabel?: string;
   timeframeLabel?: string;
+  isLoading?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
   drawings?: ChartDrawing[];
@@ -197,6 +200,9 @@ export function TradingChartCanvas({
   chartTheme = 'dark',
   symbolLabel,
   timeframeLabel,
+  isLoading = false,
+  errorMessage = null,
+  onRetry,
   isFullscreen = false,
   onToggleFullscreen,
   drawings = [],
@@ -310,6 +316,8 @@ export function TradingChartCanvas({
       },
       rightPriceScale: {
         borderColor: isLight ? '#e0e3eb' : '#2a2e39',
+        autoScale: true,
+        scaleMargins: { top: 0.08, bottom: 0.14 },
       },
       timeScale: {
         borderColor: isLight ? '#e0e3eb' : '#2a2e39',
@@ -317,7 +325,7 @@ export function TradingChartCanvas({
         secondsVisible: false,
         barSpacing: 9,
         minBarSpacing: 3,
-        rightOffset: 6,
+        rightOffset: 4,
       },
       width: el.clientWidth,
       height: el.clientHeight,
@@ -613,6 +621,7 @@ export function TradingChartCanvas({
       kzPrimitiveRef.current?.setSpans([]);
       markersPlugin.setMarkers([]);
       setCandleSyncMeta(candleSeries, undefined);
+      setHovered(null);
       return;
     }
 
@@ -649,6 +658,9 @@ export function TradingChartCanvas({
             }))
           : [],
       );
+
+      chartRef.current?.priceScale('right').applyOptions({ autoScale: true });
+      chartRef.current?.timeScale().fitContent();
     }
 
     setCandleSyncMeta(candleSeries, sync.nextMeta);
@@ -904,6 +916,34 @@ export function TradingChartCanvas({
         ref={containerRef}
         className={`w-full h-full ${commentMode || activeTool !== 'cursor' ? 'cursor-crosshair' : ''}`}
       />
+
+      {isLoading && bars.length === 0 && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#131722]/70 backdrop-blur-[1px] text-xs text-slate-300">
+          <RefreshCw className="w-5 h-5 animate-spin text-[#2962ff]" />
+          <span>
+            Loading {symbolLabel ?? 'market'} {timeframeLabel ?? ''} history...
+          </span>
+        </div>
+      )}
+
+      {errorMessage && bars.length === 0 && !isLoading && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#131722]/85">
+          <div className="max-w-sm rounded-lg border border-rose-500/40 bg-[#1e222d] p-4 text-center space-y-2.5 shadow-xl">
+            <AlertTriangle className="w-5 h-5 text-rose-400 mx-auto" />
+            <div className="text-xs font-medium text-rose-200">{errorMessage}</div>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#2962ff] hover:bg-[#1e53e5] text-white text-xs font-medium transition"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Retry
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

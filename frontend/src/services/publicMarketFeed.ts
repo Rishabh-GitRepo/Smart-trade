@@ -205,6 +205,7 @@ export async function fetchPublicBinanceCandles(
   symbol: string,
   timeframe: SupportedTimeframe,
   limit = 400,
+  signal?: AbortSignal,
 ): Promise<{ bars: CandleBar[]; source: 'binance_perp' | 'binance_spot' }> {
   const cleanSym = symbol.trim().toUpperCase();
   const clamped = Math.min(Math.max(limit, 50), 1000);
@@ -212,6 +213,7 @@ export async function fetchPublicBinanceCandles(
   try {
     const fapiRes = await fetch(
       `${FAPI_BASE}/fapi/v1/klines?symbol=${encodeURIComponent(cleanSym)}&interval=${encodeURIComponent(timeframe)}&limit=${clamped}`,
+      { signal },
     );
     if (fapiRes.ok) {
       const bars = parseBinanceRestKlines(await fapiRes.json());
@@ -219,12 +221,16 @@ export async function fetchPublicBinanceCandles(
         return { bars, source: 'binance_perp' };
       }
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
     // Fall back cleanly to Binance Spot public endpoint.
   }
 
   const spotRes = await fetch(
     `${SPOT_BASE}/api/v3/klines?symbol=${encodeURIComponent(cleanSym)}&interval=${encodeURIComponent(timeframe)}&limit=${clamped}`,
+    { signal },
   );
   if (!spotRes.ok) {
     throw new Error(`Public market feed HTTP ${spotRes.status} for ${cleanSym}`);

@@ -27,6 +27,9 @@ interface MultiChartGridProps {
   activePaneIndex: number;
   onSelectPane: (index: number) => void;
   primaryBars: CandleBar[];
+  primaryLoading?: boolean;
+  primaryError?: string | null;
+  onRetryPrimary?: () => void;
   fallbackPreviewBars: CandleBar[];
   primaryOverlays: {
     series: IndicatorSeries[];
@@ -188,6 +191,9 @@ export function MultiChartGrid({
   activePaneIndex,
   onSelectPane,
   primaryBars,
+  primaryLoading = false,
+  primaryError = null,
+  onRetryPrimary,
   fallbackPreviewBars,
   primaryOverlays,
   indicatorConfig,
@@ -222,6 +228,9 @@ export function MultiChartGrid({
         chartTheme={chartTheme}
         symbolLabel={primaryPane.symbol}
         timeframeLabel={primaryPane.timeframe}
+        isLoading={primaryLoading}
+        errorMessage={primaryError}
+        onRetry={onRetryPrimary}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
         drawings={drawings}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CandleBar } from '../types/engine';
+import { formatUtcTimestamp, toUnixMs } from './formatters';
 import {
   decideSeriesSyncMode,
   normalizeAndSortBars,
@@ -84,6 +85,13 @@ describe('marketStream utilities', () => {
     expect(mark?.type).toBe('markPrice');
     expect(parseMarketWsMessage('not-json')).toBeNull();
     expect(parseMarketWsMessage(JSON.stringify({ type: 'kline', symbol: 'BTCUSDT', time: 'bad' }))).toBeNull();
+  });
+
+  it('normalizes second and millisecond timestamps consistently without future glitches', () => {
+    expect(toUnixMs(1735689600)).toBe(1735689600000);
+    expect(toUnixMs(1735689600000)).toBe(1735689600000);
+    expect(formatUtcTimestamp(1735689600)).toBe('2025-01-01 00:00');
+    expect(formatUtcTimestamp(1735689600000)).toBe('2025-01-01 00:00');
   });
 
   it('chooses incremental series.update only when monotonically extending or updating tail', () => {

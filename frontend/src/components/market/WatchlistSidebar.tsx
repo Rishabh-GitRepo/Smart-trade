@@ -211,7 +211,7 @@ export function WatchlistSidebar({
                           FR {(ticker.fundingRate * 100).toFixed(4)}%
                         </span>
                       ) : (
-                        <span className="text-[#787b86]">live</span>
+                        <span className="text-[#787b86]">—</span>
                       )}
                     </div>
                   </div>

@@ -11,7 +11,7 @@
     {
       "id": "pane-1",
       "symbol": "BTCUSDT",
-      "timeframe": "5m",
+      "timeframe": "15m",
       "chartStyle": "candles"
     },
     {

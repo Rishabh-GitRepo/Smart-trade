@@ -2,7 +2,7 @@
   "chartStyle": "candles",
   "chartTheme": "dark",
   "indicatorConfig": {
-    "volume": false,
+    "volume": true,
     "emaFast": {
       "enabled": true,
       "period": 20,
@@ -35,21 +35,12 @@
       "color": "#14b8a6"
     },
     "fvg": {
-      "enabled": false,
+      "enabled": true,
       "showMitigated": false
     },
     "killzones": {
       "enabled": true
     }
   },
-  "extraIndicators": [
-    {
-      "instanceId": "ind_BB_1797432176984_0",
-      "indicatorId": "BB",
-      "name": "BB",
-      "period": 20,
-      "color": "#2962ff",
-      "enabled": true
-    }
-  ]
+  "extraIndicators": []
 }

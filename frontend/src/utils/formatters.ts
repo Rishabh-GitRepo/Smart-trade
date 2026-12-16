@@ -31,8 +31,13 @@ export function formatPrice(value: number): string {
   return value.toFixed(6).replace(/\.?0+$/, '');
 }
 
-export function formatUtcTimestamp(unixSeconds: number): string {
-  const d = new Date(unixSeconds * 1000);
+export function toUnixMs(unixSecondsOrMs: number): number {
+  if (!Number.isFinite(unixSecondsOrMs)) return 0;
+  return unixSecondsOrMs > 1e11 ? Math.floor(unixSecondsOrMs) : Math.floor(unixSecondsOrMs * 1000);
+}
+
+export function formatUtcTimestamp(unixSecondsOrMs: number): string {
+  const d = new Date(toUnixMs(unixSecondsOrMs));
   const yyyy = d.getUTCFullYear();
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
   const dd = String(d.getUTCDate()).padStart(2, '0');

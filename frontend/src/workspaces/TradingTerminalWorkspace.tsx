@@ -134,11 +134,16 @@ export function TradingTerminalWorkspace({
 
   useEffect(() => {
     void loadMultiChartState().then((loaded) => {
-      setMultiChart(loaded);
+      // Keep Pane 0 booting immediately on BTCUSDT 15m on app mount while restoring layout/sync & extra panes.
+      setMultiChart({
+        ...loaded,
+        activePaneIndex: 0,
+        panes: [
+          DEFAULT_MULTI_CHART_STATE.panes[0],
+          ...loaded.panes.slice(1),
+        ],
+      });
       setChartsLoaded(true);
-      if (loaded.panes[0]?.symbol) {
-        liveFeed.selectLiveInstrument(loaded.panes[0].symbol, loaded.panes[0].timeframe);
-      }
     });
   }, []);
 
@@ -318,7 +323,7 @@ export function TradingTerminalWorkspace({
                   ? `Backend stream (${liveFeed.wsStatus})`
                   : liveFeed.dataSource === 'public_binance'
                     ? `Public Binance stream (${liveFeed.wsStatus})`
-                    : `Offline preview data (${liveFeed.wsStatus})`
+                    : `Feed offline (${liveFeed.wsStatus})`
               }
               className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc]"
             >
@@ -335,13 +340,11 @@ export function TradingTerminalWorkspace({
               />
               {liveFeed.wsStatus === 'STALE'
                 ? 'Stale'
-                : liveFeed.dataSource === 'backend'
-                  ? 'Backend Live'
-                  : liveFeed.dataSource === 'public_binance'
-                    ? liveFeed.wsStatus === 'CONNECTED'
-                      ? 'Connected'
-                      : 'Public Binance'
-                    : 'Preview'}
+                : liveFeed.wsStatus === 'CONNECTED'
+                  ? 'Live'
+                  : liveFeed.wsStatus === 'CONNECTING' || liveFeed.wsStatus === 'RECONNECTING'
+                    ? 'Reconnecting'
+                    : 'Disconnected'}
             </span>
 
             {!isFullscreen && backendAvailable && (
@@ -366,15 +369,24 @@ export function TradingTerminalWorkspace({
       {liveFeed.marketError && (
         <div className="bg-amber-500/12 border-b border-amber-500/35 px-4 py-1 text-xs text-amber-200 flex items-center justify-between gap-2 shrink-0">
           <span>{liveFeed.marketError}</span>
-          {!authSession && backendAvailable && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onOpenAuth}
-              className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-medium"
+              onClick={() => void liveFeed.reloadCandles()}
+              className="px-2.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-medium"
             >
-              Sign In
+              Retry
             </button>
-          )}
+            {!authSession && backendAvailable && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-medium"
+              >
+                Sign In
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -427,6 +439,9 @@ export function TradingTerminalWorkspace({
             activePaneIndex={multiChart.activePaneIndex}
             onSelectPane={(idx) => setMultiChart((prev) => ({ ...prev, activePaneIndex: idx }))}
             primaryBars={chartBars}
+            primaryLoading={liveFeed.loadingCandles}
+            primaryError={liveFeed.marketError}
+            onRetryPrimary={() => void liveFeed.reloadCandles()}
             fallbackPreviewBars={[]}
             primaryOverlays={computedOverlays}
             indicatorConfig={indicatorConfig}
