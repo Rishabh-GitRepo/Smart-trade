@@ -96,6 +96,7 @@ export function App() {
 
   useEffect(() => {
     saveChartTheme(chartTheme);
+    document.documentElement.setAttribute('data-theme', chartTheme);
   }, [chartTheme]);
 
   useEffect(() => {

@@ -87,13 +87,13 @@ export function ChartStyleSelector({ value, onChange }: ChartStyleSelectorProps)
         title={`Chart style: ${current.label}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 h-7 px-2 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+        className="inline-flex items-center gap-1.5 h-7 px-2 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)] transition"
       >
         <span className="text-[#2962ff]">
           <StyleIcon style={current.id} />
         </span>
         <span className="hidden sm:inline">{current.shortLabel}</span>
-        <ChevronDown className="w-3 h-3 text-[#787b86]" />
+        <ChevronDown className="w-3 h-3 text-[var(--tv-text-dim)]" />
       </button>
 
       {value !== 'candles' && (
@@ -104,7 +104,7 @@ export function ChartStyleSelector({ value, onChange }: ChartStyleSelectorProps)
             setOpen(false);
           }}
           title="Reset to Standard Candles"
-          className="inline-flex items-center gap-1 h-7 px-2 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[10px] font-medium text-[#089981] hover:text-white transition"
+          className="inline-flex items-center gap-1 h-7 px-2 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[10px] font-medium text-[#089981] hover:text-[var(--tv-text-primary)] transition"
         >
           <RotateCcw className="w-3 h-3" />
           <span className="hidden xl:inline">Candles</span>
@@ -114,13 +114,13 @@ export function ChartStyleSelector({ value, onChange }: ChartStyleSelectorProps)
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 top-full mt-1.5 w-52 max-h-[75vh] overflow-y-auto rounded-lg border border-[#2a2e39] bg-[#1e222d] shadow-2xl py-1 z-50"
+          className="absolute left-0 top-full mt-1.5 w-52 max-h-[75vh] overflow-y-auto rounded-lg border border-[var(--tv-border)] bg-[var(--tv-bg-elevated)] shadow-2xl py-1 z-50"
         >
           {GROUPS.map((groupId, idx) => {
             const items = CHART_SERIES_STYLES.filter((s) => s.group === groupId);
             return (
               <div key={groupId}>
-                {idx > 0 && <div className="h-px bg-[#2a2e39] my-1" />}
+                {idx > 0 && <div className="h-px bg-[var(--tv-border)] my-1" />}
                 {items.map((item) => {
                   const active = item.id === value;
                   return (
@@ -135,11 +135,11 @@ export function ChartStyleSelector({ value, onChange }: ChartStyleSelectorProps)
                       }}
                       className={`w-full flex items-center gap-2.5 px-3 py-1.5 text-left text-xs transition ${
                         active
-                          ? 'bg-[#131722] text-white font-semibold'
-                          : 'text-[#d1d4dc] hover:bg-[#2a2e39]/80'
+                          ? 'bg-[#2962ff]/15 text-[#2962ff] font-semibold'
+                          : 'text-[var(--tv-text-secondary)] hover:bg-[var(--tv-bg-hover)] hover:text-[var(--tv-text-primary)]'
                       }`}
                     >
-                      <span className={active ? 'text-[#2962ff]' : 'text-[#9598a1]'}>
+                      <span className={active ? 'text-[#2962ff]' : 'text-[var(--tv-text-muted)]'}>
                         <StyleIcon style={item.id} />
                       </span>
                       <span className="flex-1">{item.label}</span>

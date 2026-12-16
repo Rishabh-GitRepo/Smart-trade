@@ -210,7 +210,7 @@ export function StrategyEngineWorkspace({
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0c1018] text-[#d1d4dc] overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-[var(--tv-bg-app)] text-[var(--tv-text-primary)] overflow-hidden">
       <WorkspaceHeader
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={onSelectWorkspace}
@@ -227,7 +227,7 @@ export function StrategyEngineWorkspace({
         authSession={authSession}
         onOpenAuth={onOpenAuth}
         leftSlot={
-          <span className="px-2 py-0.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[10px] font-mono text-[#7aa2ff]">
+          <span className="px-2 py-0.5 rounded bg-[var(--tv-bg-elevated)] border border-[var(--tv-border)] text-[10px] font-mono text-[#2962ff]">
             {run.engineVersion}
           </span>
         }
@@ -242,7 +242,7 @@ export function StrategyEngineWorkspace({
                   ? 'Quant Lab (Requires Java/Python backend — Coming soon standalone)'
                   : 'Open Event-Driven Backtester, Walk-Forward, Purged CV & PBO Quant Lab'
               }
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] disabled:opacity-40 disabled:cursor-not-allowed transition"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
               <FlaskConical className="w-3.5 h-3.5 text-[#089981]" />
               <span>Quant Lab</span>
@@ -250,7 +250,7 @@ export function StrategyEngineWorkspace({
 
             <label
               title="Load Engine Output JSON / OHLCV CSV"
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] cursor-pointer transition"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] cursor-pointer transition"
             >
               <Upload className="w-3.5 h-3.5 text-[#2962ff]" />
               <span className="hidden lg:inline">Load File</span>
@@ -272,8 +272,8 @@ export function StrategyEngineWorkspace({
               title="Click any candle to pin a comment or bug"
               className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded border text-[11px] font-medium transition ${
                 commentMode
-                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                  : 'bg-[#1e222d] border-[#2a2e39] text-[#d1d4dc] hover:bg-[#2a2e39]'
+                  ? 'bg-amber-500/20 border-amber-500/60 text-amber-500'
+                  : 'bg-[var(--tv-bg-elevated)] border-[var(--tv-border)] text-[var(--tv-text-secondary)] hover:bg-[var(--tv-bg-hover)]'
               }`}
             >
               <MessageSquarePlus className="w-3.5 h-3.5" />
@@ -286,8 +286,8 @@ export function StrategyEngineWorkspace({
               title="Show or hide signals blocked by engine risk rules"
               className={`inline-flex items-center gap-1 h-7 px-2 rounded border text-[11px] transition ${
                 showSkipped
-                  ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
-                  : 'bg-[#1e222d] border-[#2a2e39] text-[#9598a1] hover:text-white'
+                  ? 'bg-[#2962ff]/15 border-[#2962ff]/60 text-[#2962ff]'
+                  : 'bg-[var(--tv-bg-elevated)] border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
               }`}
             >
               {showSkipped ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -297,7 +297,7 @@ export function StrategyEngineWorkspace({
               type="button"
               onClick={handleExportNotes}
               title="Export Pinned Notes & Bugs as Markdown"
-              className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[#089981] transition"
+              className="inline-flex items-center justify-center w-7 h-7 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[#089981] transition"
             >
               <Download className="w-3.5 h-3.5" />
             </button>
@@ -307,7 +307,7 @@ export function StrategyEngineWorkspace({
                 type="button"
                 onClick={resetToDemoRun}
                 title="Reset to Built-in Step-1 Demo Run"
-                className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[#9598a1] hover:text-white transition"
+                className="inline-flex items-center justify-center w-7 h-7 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)] transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -320,8 +320,8 @@ export function StrategyEngineWorkspace({
                 title="Toggle Engine Reason Inspector"
                 className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded border text-[11px] font-medium transition ${
                   inspectorOpen
-                    ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
-                    : 'bg-[#1e222d] border-[#2a2e39] text-[#9598a1] hover:text-white'
+                    ? 'bg-[#2962ff]/15 border-[#2962ff]/60 text-[#2962ff]'
+                    : 'bg-[var(--tv-bg-elevated)] border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
                 }`}
               >
                 <PanelRight className="w-3.5 h-3.5" />

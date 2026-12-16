@@ -62,10 +62,10 @@ export function WatchlistSidebar({
     wsStatus === 'CONNECTED'
       ? { label: 'Connected', cls: 'text-[#089981] border-[#089981]/35 bg-[#089981]/10', Icon: Wifi }
       : wsStatus === 'STALE'
-        ? { label: 'Stale', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10', Icon: Radio }
+        ? { label: 'Stale', cls: 'text-amber-500 border-amber-500/35 bg-amber-500/10', Icon: Radio }
         : wsStatus === 'CONNECTING' || wsStatus === 'RECONNECTING'
-          ? { label: wsStatus === 'CONNECTING' ? 'Connecting' : 'Retry', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10', Icon: Radio }
-          : { label: 'Disconnected', cls: 'text-[#9598a1] border-[#2a2e39] bg-[#1e222d]', Icon: WifiOff };
+          ? { label: wsStatus === 'CONNECTING' ? 'Connecting' : 'Retry', cls: 'text-amber-500 border-amber-500/35 bg-amber-500/10', Icon: Radio }
+          : { label: 'Disconnected', cls: 'text-[var(--tv-text-muted)] border-[var(--tv-border)] bg-[var(--tv-bg-elevated)]', Icon: WifiOff };
   const WsIcon = wsBadge.Icon;
 
   const handleAdd = () => {
@@ -75,10 +75,10 @@ export function WatchlistSidebar({
   };
 
   return (
-    <aside className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-[#2a2e39] bg-[#131722] flex flex-col max-h-56 md:max-h-none">
+    <aside className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-56 md:max-h-none">
       {/* Header */}
-      <div className="px-3 py-2 border-b border-[#2a2e39] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+      <div className="px-3 py-2 border-b border-[var(--tv-border)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--tv-text-primary)]">
           <Activity className="w-3.5 h-3.5 text-[#2962ff]" />
           Watchlist
         </div>
@@ -89,7 +89,7 @@ export function WatchlistSidebar({
               onClick={onRefreshCandles}
               disabled={loadingCandles}
               title="Refresh market candles"
-              className="p-1 rounded bg-[#1e222d] border border-[#2a2e39] text-slate-300 hover:text-white disabled:opacity-40"
+              className="p-1 rounded bg-[var(--tv-bg-elevated)] border border-[var(--tv-border)] text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)] disabled:opacity-40"
             >
               <RefreshCw className={`w-3 h-3 ${loadingCandles ? 'animate-spin' : ''}`} />
             </button>
@@ -98,7 +98,7 @@ export function WatchlistSidebar({
             type="button"
             onClick={onClose}
             title="Hide watchlist"
-            className="p-1 rounded text-[#9598a1] hover:text-white"
+            className="p-1 rounded text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -107,14 +107,14 @@ export function WatchlistSidebar({
 
       {/* Optional Legacy Mode Switch */}
       {!hideModeSwitch && (
-        <div className="p-2 border-b border-[#2a2e39] grid grid-cols-2 gap-1 bg-[#0c1018]">
+        <div className="p-2 border-b border-[var(--tv-border)] grid grid-cols-2 gap-1 bg-[var(--tv-bg-app)]">
           <button
             type="button"
             onClick={() => onSelectMode('replay')}
             className={`px-2 py-1 rounded text-[11px] font-medium transition ${
               feedMode === 'replay'
-                ? 'bg-[#2962ff]/20 border border-[#2962ff]/40 text-blue-200'
-                : 'border border-transparent text-[#9598a1] hover:text-white'
+                ? 'bg-[#2962ff]/15 border border-[#2962ff]/50 text-[#2962ff]'
+                : 'border border-transparent text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
             }`}
           >
             Engine Replay
@@ -124,8 +124,8 @@ export function WatchlistSidebar({
             onClick={() => onSelectMode('live')}
             className={`px-2 py-1 rounded text-[11px] font-medium transition ${
               feedMode === 'live'
-                ? 'bg-[#089981]/20 border border-[#089981]/40 text-emerald-200'
-                : 'border border-transparent text-[#9598a1] hover:text-white'
+                ? 'bg-[#089981]/15 border border-[#089981]/50 text-[#089981]'
+                : 'border border-transparent text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
             }`}
           >
             Live Market
@@ -134,9 +134,9 @@ export function WatchlistSidebar({
       )}
 
       {/* Search + Add Custom Symbol */}
-      <div className="p-2 border-b border-[#2a2e39] space-y-1.5">
+      <div className="p-2 border-b border-[var(--tv-border)] space-y-1.5">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#787b86] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[var(--tv-text-dim)] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -148,14 +148,14 @@ export function WatchlistSidebar({
               }
             }}
             placeholder="Search or add (e.g. LINKUSDT)"
-            className="w-full rounded bg-[#0c1018] border border-[#2a2e39] pl-8 pr-2.5 py-1 text-xs text-slate-100 placeholder:text-[#787b86] focus:outline-none focus:border-[#2962ff]"
+            className="w-full rounded bg-[var(--tv-bg-input)] border border-[var(--tv-border)] pl-8 pr-2.5 py-1 text-xs text-[var(--tv-text-primary)] placeholder:text-[var(--tv-text-dim)] focus:outline-none focus:border-[#2962ff]"
           />
         </div>
         {canAddCustom && (
           <button
             type="button"
             onClick={handleAdd}
-            className="w-full inline-flex items-center justify-center gap-1 rounded bg-[#2962ff]/20 hover:bg-[#2962ff]/30 border border-[#2962ff]/50 py-1 text-[11px] font-medium text-blue-200 transition"
+            className="w-full inline-flex items-center justify-center gap-1 rounded bg-[#2962ff]/15 hover:bg-[#2962ff]/25 border border-[#2962ff]/50 py-1 text-[11px] font-medium text-[#2962ff] transition"
           >
             <Plus className="w-3 h-3" />
             Add &amp; Open {cleanedQuery}
@@ -164,9 +164,9 @@ export function WatchlistSidebar({
       </div>
 
       {/* Watchlist Items */}
-      <div className="flex-1 overflow-y-auto divide-y divide-[#1e222d]">
+      <div className="flex-1 overflow-y-auto divide-y divide-[var(--tv-border-subtle)]">
         {filteredSymbols.length === 0 ? (
-          <div className="p-4 text-center text-xs text-[#787b86]">
+          <div className="p-4 text-center text-xs text-[var(--tv-text-dim)]">
             Press Enter or Add to load {cleanedQuery || 'symbol'}.
           </div>
         ) : (
@@ -180,7 +180,7 @@ export function WatchlistSidebar({
                 className={`group flex items-center justify-between px-3 py-2 transition ${
                   active
                     ? 'bg-[#2962ff]/12 border-l-2 border-l-[#2962ff]'
-                    : 'hover:bg-[#1e222d]/70'
+                    : 'hover:bg-[var(--tv-bg-elevated)]'
                 }`}
               >
                 <button
@@ -189,15 +189,15 @@ export function WatchlistSidebar({
                   className="flex-1 min-w-0 text-left flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-100 truncate">
+                    <div className="text-xs font-semibold text-[var(--tv-text-primary)] truncate">
                       {item.symbol}
                     </div>
-                    <div className="text-[10px] font-mono text-[#787b86]">
+                    <div className="text-[10px] font-mono text-[var(--tv-text-dim)]">
                       {item.baseAsset}/{item.quoteAsset}
                     </div>
                   </div>
                   <div className="text-right tabular-nums">
-                    <div className="text-xs font-mono text-slate-100">
+                    <div className="text-xs font-mono text-[var(--tv-text-primary)]">
                       {ticker?.price !== undefined ? formatPrice(ticker.price) : '—'}
                     </div>
                     <div className="text-[10px] font-mono">
@@ -207,11 +207,11 @@ export function WatchlistSidebar({
                           {chg.toFixed(2)}%
                         </span>
                       ) : ticker?.fundingRate !== undefined ? (
-                        <span className="text-[#787b86]">
+                        <span className="text-[var(--tv-text-dim)]">
                           FR {(ticker.fundingRate * 100).toFixed(4)}%
                         </span>
                       ) : (
-                        <span className="text-[#787b86]">—</span>
+                        <span className="text-[var(--tv-text-dim)]">—</span>
                       )}
                     </div>
                   </div>
@@ -221,7 +221,7 @@ export function WatchlistSidebar({
                     type="button"
                     onClick={() => onRemoveSymbol(item.symbol)}
                     title={`Remove ${item.symbol}`}
-                    className="ml-1.5 opacity-0 group-hover:opacity-100 p-0.5 rounded text-[#787b86] hover:text-[#f23645] transition"
+                    className="ml-1.5 opacity-0 group-hover:opacity-100 p-0.5 rounded text-[var(--tv-text-dim)] hover:text-[#f23645] transition"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -233,8 +233,8 @@ export function WatchlistSidebar({
       </div>
 
       {/* Footer WebSocket state */}
-      <div className="px-3 py-1.5 border-t border-[#2a2e39] flex items-center justify-between text-[11px]">
-        <span className="text-[#787b86] tabular-nums">{filteredSymbols.length} pairs</span>
+      <div className="px-3 py-1.5 border-t border-[var(--tv-border)] flex items-center justify-between text-[11px]">
+        <span className="text-[var(--tv-text-dim)] tabular-nums">{filteredSymbols.length} pairs</span>
         <span
           className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-mono text-[10px] ${wsBadge.cls}`}
         >

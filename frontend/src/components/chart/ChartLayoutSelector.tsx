@@ -68,20 +68,20 @@ export function ChartLayoutSelector({
         aria-expanded={open}
         className={`inline-flex items-center gap-1.5 h-7 px-2 rounded border text-[11px] font-medium transition ${
           multiPane
-            ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
-            : 'bg-[#1e222d] hover:bg-[#2a2e39] border-[#2a2e39] text-[#d1d4dc]'
+            ? 'bg-[#2962ff]/15 border-[#2962ff]/60 text-[#2962ff]'
+            : 'bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border-[var(--tv-border)] text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)]'
         }`}
       >
         <LayoutIcon mode={layout} />
         <span className="hidden xl:inline">
           {layout === '1' ? 'Layout' : `${layout.toUpperCase()} Grid`}
         </span>
-        <ChevronDown className="w-3 h-3 text-[#787b86]" />
+        <ChevronDown className="w-3 h-3 text-[var(--tv-text-dim)]" />
       </button>
 
       {open && (
-        <div className="absolute right-0 sm:left-0 sm:right-auto top-full mt-1.5 w-60 rounded-lg border border-[#2a2e39] bg-[#1e222d] shadow-2xl p-2 z-50 space-y-2">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#787b86] px-1">
+        <div className="absolute right-0 sm:left-0 sm:right-auto top-full mt-1.5 w-60 rounded-lg border border-[var(--tv-border)] bg-[var(--tv-bg-elevated)] shadow-2xl p-2 z-50 space-y-2">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--tv-text-dim)] px-1">
             Chart Grid (1 – 4 Charts)
           </div>
           <div className="grid grid-cols-5 gap-1">
@@ -98,7 +98,7 @@ export function ChartLayoutSelector({
                   className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded border text-[10px] font-mono transition ${
                     active
                       ? 'bg-[#2962ff] border-[#2962ff] text-white font-semibold'
-                      : 'bg-[#131722] border-[#2a2e39] text-[#d1d4dc] hover:border-[#4c525e]'
+                      : 'bg-[var(--tv-bg-panel)] border-[var(--tv-border)] text-[var(--tv-text-secondary)] hover:border-[var(--tv-text-dim)]'
                   }`}
                 >
                   <LayoutIcon mode={opt.id} />
@@ -108,10 +108,10 @@ export function ChartLayoutSelector({
             })}
           </div>
 
-          <div className="h-px bg-[#2a2e39]" />
+          <div className="h-px bg-[var(--tv-border)]" />
 
           <div className="space-y-1">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#787b86] px-1">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--tv-text-dim)] px-1">
               Sync Across Charts
             </div>
             {(
@@ -125,7 +125,7 @@ export function ChartLayoutSelector({
               <label
                 key={key}
                 className={`flex items-center justify-between px-1.5 py-1 rounded text-xs cursor-pointer ${
-                  multiPane ? 'hover:bg-[#2a2e39]/60 text-[#d1d4dc]' : 'opacity-45'
+                  multiPane ? 'hover:bg-[var(--tv-bg-hover)] text-[var(--tv-text-secondary)]' : 'opacity-45'
                 }`}
               >
                 <span>{label}</span>

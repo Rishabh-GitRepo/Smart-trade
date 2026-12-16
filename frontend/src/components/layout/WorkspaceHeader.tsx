@@ -82,13 +82,13 @@ export function WorkspaceHeader({
   };
 
   return (
-    <header className="min-h-11 shrink-0 border-b border-[#2a2e39] bg-[#131722] px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5 select-none relative z-30">
+    <header className="min-h-11 shrink-0 border-b border-[var(--tv-border)] bg-[var(--tv-bg-panel)] px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5 select-none relative z-30">
       {/* Left: Workspace Switcher + Instrument + Timeframe + Chart Style + Indicators */}
       <div className="flex items-center gap-2 shrink-0">
         <div
           role="tablist"
           aria-label="Workspace Switcher"
-          className="inline-flex items-center rounded-md bg-[#0c1018] border border-[#2a2e39] p-0.5"
+          className="inline-flex items-center rounded-md bg-[var(--tv-bg-app)] border border-[var(--tv-border)] p-0.5"
         >
           <button
             type="button"
@@ -98,7 +98,7 @@ export function WorkspaceHeader({
             className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded text-[11px] font-semibold transition ${
               activeWorkspace === 'trading'
                 ? 'bg-[#2962ff] text-white shadow-sm'
-                : 'text-[#9598a1] hover:text-white'
+                : 'text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
             }`}
           >
             <CandlestickChart className="w-3.5 h-3.5" />
@@ -112,7 +112,7 @@ export function WorkspaceHeader({
             className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded text-[11px] font-semibold transition ${
               activeWorkspace === 'engine'
                 ? 'bg-[#2962ff] text-white shadow-sm'
-                : 'text-[#9598a1] hover:text-white'
+                : 'text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
@@ -120,16 +120,16 @@ export function WorkspaceHeader({
           </button>
         </div>
 
-        <div className="h-5 w-px bg-[#2a2e39]" />
+        <div className="h-5 w-px bg-[var(--tv-border)]" />
 
         {leftSlot}
 
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-bold tracking-tight text-white px-1">
+          <span className="text-xs font-bold tracking-tight text-[var(--tv-text-primary)] px-1">
             {symbol}
           </span>
           {onSelectTimeframe ? (
-            <div className="flex items-center rounded bg-[#0c1018] border border-[#2a2e39] p-0.5">
+            <div className="flex items-center rounded bg-[var(--tv-bg-app)] border border-[var(--tv-border)] p-0.5">
               {SUPPORTED_TIMEFRAMES.map((tf) => {
                 const selected = timeframe === tf;
                 return (
@@ -139,8 +139,8 @@ export function WorkspaceHeader({
                     onClick={() => onSelectTimeframe(tf)}
                     className={`px-1.5 py-0.5 rounded text-[11px] font-mono transition ${
                       selected
-                        ? 'bg-[#2962ff]/25 text-[#7aa2ff] font-semibold'
-                        : 'text-[#9598a1] hover:text-white'
+                        ? 'bg-[#2962ff]/20 text-[#2962ff] font-semibold'
+                        : 'text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
                     }`}
                   >
                     {tf}
@@ -149,13 +149,13 @@ export function WorkspaceHeader({
               })}
             </div>
           ) : (
-            <span className="px-1.5 py-0.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[11px] font-mono text-[#d1d4dc]">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--tv-bg-elevated)] border border-[var(--tv-border)] text-[11px] font-mono text-[var(--tv-text-secondary)]">
               {timeframe}
             </span>
           )}
         </div>
 
-        <div className="h-5 w-px bg-[#2a2e39]" />
+        <div className="h-5 w-px bg-[var(--tv-border)]" />
 
         <ChartStyleSelector value={chartStyle} onChange={onChangeChartStyle} />
 
@@ -163,7 +163,7 @@ export function WorkspaceHeader({
           type="button"
           onClick={onOpenIndicators}
           title="Configure Indicators, FVG & Killzones"
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)] transition"
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-[#2962ff]" />
           <span className="hidden md:inline">Indicators</span>
@@ -178,7 +178,7 @@ export function WorkspaceHeader({
           type="button"
           onClick={() => void handleBackupExport()}
           title="Export local data/ backup JSON"
-          className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[#9598a1] hover:text-white transition"
+          className="inline-flex items-center justify-center w-7 h-7 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)] transition"
         >
           <HardDriveDownload className="w-3.5 h-3.5" />
         </button>
@@ -186,10 +186,11 @@ export function WorkspaceHeader({
         <button
           type="button"
           onClick={onToggleChartTheme}
-          title={`Switch chart canvas to ${chartTheme === 'dark' ? 'Light' : 'Dark'} mode`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[#9598a1] hover:text-white transition"
+          aria-label={chartTheme === 'dark' ? 'Switch to Day theme' : 'Switch to Night theme'}
+          title={`Switch entire app to ${chartTheme === 'dark' ? 'Day (Light)' : 'Night (Dark)'} theme`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)] transition"
         >
-          {chartTheme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          {chartTheme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-[#2962ff]" />}
         </button>
 
         <button
@@ -198,8 +199,8 @@ export function WorkspaceHeader({
           title={isFullscreen ? 'Exit Full-Screen Chart (Esc)' : 'Full-Screen Chart'}
           className={`inline-flex items-center justify-center w-7 h-7 rounded border transition ${
             isFullscreen
-              ? 'bg-[#2962ff]/25 border-[#2962ff]/60 text-white'
-              : 'bg-[#1e222d] hover:bg-[#2a2e39] border-[#2a2e39] text-[#9598a1] hover:text-white'
+              ? 'bg-[#2962ff]/20 border-[#2962ff]/60 text-[#2962ff]'
+              : 'bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
           }`}
         >
           {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -210,7 +211,7 @@ export function WorkspaceHeader({
             type="button"
             onClick={onOpenAuth}
             title={`Backend: ${backendHealth.status} (DB: ${backendHealth.database ?? 'N/A'}, Redis: ${backendHealth.redis ?? 'N/A'})`}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] transition"
           >
             <span
               className={`w-2 h-2 rounded-full ${

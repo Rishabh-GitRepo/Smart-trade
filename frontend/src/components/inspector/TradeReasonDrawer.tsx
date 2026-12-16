@@ -42,12 +42,12 @@ export function TradeReasonDrawer({
 
   if (!trade) {
     return (
-      <aside className="w-full md:w-[320px] shrink-0 border-t md:border-t-0 md:border-l border-[#2a2e39] bg-[#131722] flex flex-col justify-center items-center p-6 text-center text-slate-400 max-h-64 md:max-h-none">
-        <Sparkles className="w-8 h-8 text-sky-400/70 mb-3" />
-        <p className="text-sm font-medium text-slate-200">Trade Reason Inspector</p>
-        <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-          Click any <span className="text-emerald-400">BUY</span> /{' '}
-          <span className="text-rose-400">EXIT</span> marker on the chart or a row in the
+      <aside className="w-full md:w-[320px] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col justify-center items-center p-6 text-center text-[var(--tv-text-muted)] max-h-64 md:max-h-none">
+        <Sparkles className="w-8 h-8 text-[#2962ff]/70 mb-3" />
+        <p className="text-sm font-medium text-[var(--tv-text-primary)]">Trade Reason Inspector</p>
+        <p className="text-xs text-[var(--tv-text-muted)] mt-1.5 leading-relaxed">
+          Click any <span className="text-[#089981]">BUY</span> /{' '}
+          <span className="text-[#f23645]">EXIT</span> marker on the chart or a row in the
           Trade List below to inspect why your engine took the trade.
         </p>
       </aside>
@@ -77,11 +77,11 @@ export function TradeReasonDrawer({
   };
 
   return (
-    <aside className="w-full md:w-[330px] shrink-0 border-t md:border-t-0 md:border-l border-[#2a2e39] bg-[#131722] flex flex-col max-h-64 md:max-h-none overflow-y-auto">
+    <aside className="w-full md:w-[330px] shrink-0 border-t md:border-t-0 md:border-l border-[var(--tv-border)] bg-[var(--tv-bg-panel)] flex flex-col max-h-64 md:max-h-none overflow-y-auto">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#1e2536] bg-[#0f131b]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--tv-border)] bg-[var(--tv-bg-elevated)]">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-semibold text-slate-100">
+          <span className="font-mono text-sm font-semibold text-[var(--tv-text-primary)]">
             {trade.id}
           </span>
           <span

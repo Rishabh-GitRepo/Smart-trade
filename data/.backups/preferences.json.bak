@@ -1,6 +1,6 @@
 {
   "chartStyle": "candles",
-  "chartTheme": "dark",
+  "chartTheme": "light",
   "indicatorConfig": {
     "volume": true,
     "emaFast": {

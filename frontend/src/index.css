@@ -1,18 +1,46 @@
 @import "tailwindcss";
 
-:root {
+:root,
+html[data-theme="dark"] {
   color-scheme: dark;
   --tv-bg-app: #0c1018;
+  --tv-bg-panel: #131722;
   --tv-bg-chart: #131722;
-  --tv-bg-surface: #1e222d;
+  --tv-bg-elevated: #1e222d;
   --tv-bg-hover: #2a2e39;
+  --tv-bg-input: #0c1018;
   --tv-border: #2a2e39;
   --tv-border-subtle: #1e222d;
-  --tv-text-primary: #d1d4dc;
-  --tv-text-muted: #787b86;
+  --tv-text-primary: #f1f5f9;
+  --tv-text-secondary: #d1d4dc;
+  --tv-text-muted: #9598a1;
+  --tv-text-dim: #787b86;
   --tv-accent: #2962ff;
   --tv-bull: #089981;
   --tv-bear: #f23645;
+  --tv-scroll-track: #131722;
+  --tv-scroll-thumb: #2a2e39;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --tv-bg-app: #f0f3fa;
+  --tv-bg-panel: #ffffff;
+  --tv-bg-chart: #ffffff;
+  --tv-bg-elevated: #f8fafd;
+  --tv-bg-hover: #e5eaf4;
+  --tv-bg-input: #ffffff;
+  --tv-border: #d8dee9;
+  --tv-border-subtle: #e7ecf4;
+  --tv-text-primary: #131722;
+  --tv-text-secondary: #2a2e39;
+  --tv-text-muted: #5d606b;
+  --tv-text-dim: #787b86;
+  --tv-accent: #2962ff;
+  --tv-bull: #089981;
+  --tv-bear: #f23645;
+  --tv-scroll-track: #f0f3fa;
+  --tv-scroll-thumb: #c4cddb;
 }
 
 html,
@@ -22,27 +50,85 @@ body,
   margin: 0;
   padding: 0;
   background-color: var(--tv-bg-app);
-  color: var(--tv-text-primary);
+  color: var(--tv-text-secondary);
   font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Inter, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars matching TradingView dark theme */
+/* Custom subtle scrollbars reacting to global Day/Night theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #131722;
+  background: var(--tv-scroll-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2e39;
+  background: var(--tv-scroll-thumb);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d4354;
+  background: #6b7280;
+}
+
+/* Global Day-mode adaptation for secondary modals/drawers using Tailwind surface classes */
+html[data-theme="light"] .bg-\[\#0c1018\],
+html[data-theme="light"] .bg-\[\#0b0e14\],
+html[data-theme="light"] .bg-\[\#0f131b\] {
+  background-color: var(--tv-bg-app) !important;
+}
+
+html[data-theme="light"] .bg-\[\#131722\],
+html[data-theme="light"] .bg-\[\#121722\],
+html[data-theme="light"] .bg-\[\#131823\] {
+  background-color: var(--tv-bg-panel) !important;
+}
+
+html[data-theme="light"] .bg-\[\#1e222d\],
+html[data-theme="light"] .bg-\[\#161c28\],
+html[data-theme="light"] .bg-\[\#141a26\],
+html[data-theme="light"] .bg-\[\#1a2232\] {
+  background-color: var(--tv-bg-elevated) !important;
+}
+
+html[data-theme="light"] .hover\:bg-\[\#2a2e39\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#1e2536\]:hover {
+  background-color: var(--tv-bg-hover) !important;
+}
+
+html[data-theme="light"] .border-\[\#2a2e39\],
+html[data-theme="light"] .border-\[\#1e2536\],
+html[data-theme="light"] .border-\[\#263044\],
+html[data-theme="light"] .border-\[\#242e42\],
+html[data-theme="light"] .border-\[\#1e222d\] {
+  border-color: var(--tv-border) !important;
+}
+
+html[data-theme="light"] .divide-\[\#1e222d\] > :not(:last-child),
+html[data-theme="light"] .divide-\[\#151b28\] > :not(:last-child) {
+  border-color: var(--tv-border-subtle) !important;
+}
+
+html[data-theme="light"] .text-white:not(.bg-\[\#2962ff\]):not(.bg-\[\#089981\]):not(.bg-sky-600),
+html[data-theme="light"] .text-slate-100,
+html[data-theme="light"] .text-slate-200,
+html[data-theme="light"] .text-\[\#d1d4dc\] {
+  color: var(--tv-text-primary) !important;
+}
+
+html[data-theme="light"] .text-slate-300,
+html[data-theme="light"] .text-slate-400,
+html[data-theme="light"] .text-\[\#9598a1\] {
+  color: var(--tv-text-muted) !important;
+}
+
+html[data-theme="light"] select,
+html[data-theme="light"] input,
+html[data-theme="light"] textarea {
+  color: var(--tv-text-primary);
 }

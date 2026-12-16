@@ -268,14 +268,14 @@ export function TradingChartCanvas({
     onPendingAnchorChange,
   };
 
-  // Rebuild the chart canvas when structural indicator schema, bar style, or chart theme changes.
+  // Rebuild the chart canvas only when structural indicator schema or price-series bar style changes.
   const schemaKey = useMemo(
     () =>
-      `${chartStyle}::${chartTheme}::` +
+      `${chartStyle}::` +
       indicators
         .map((ind) => `${ind.id}:${ind.pane}:${ind.paneId ?? 'default'}:${ind.kind ?? 'line'}:${ind.color}`)
         .join('|'),
-    [indicators, chartStyle, chartTheme],
+    [indicators, chartStyle],
   );
 
   // 1. Initialize chart instance & series structure.
@@ -583,6 +583,43 @@ export function TradingChartCanvas({
       priceLinesRef.current = [];
     };
   }, [schemaKey]);
+
+  // Update chart theme options reactively without tearing down the chart canvas or zoom position.
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const isLight = chartTheme === 'light';
+    chart.applyOptions({
+      layout: {
+        background: { type: ColorType.Solid, color: isLight ? '#ffffff' : '#131722' },
+        textColor: isLight ? '#131722' : '#9598a1',
+      },
+      grid: {
+        vertLines: {
+          color: isLight ? '#eef1f6' : '#1b202e',
+          style: isLight ? LineStyle.Dotted : LineStyle.Solid,
+        },
+        horzLines: {
+          color: isLight ? '#eef1f6' : '#1b202e',
+          style: isLight ? LineStyle.Dotted : LineStyle.Solid,
+        },
+      },
+      crosshair: {
+        vertLine: {
+          color: isLight ? '#9598a1' : '#4c525e',
+        },
+        horzLine: {
+          color: isLight ? '#9598a1' : '#4c525e',
+        },
+      },
+      rightPriceScale: {
+        borderColor: isLight ? '#e0e3eb' : '#2a2e39',
+      },
+      timeScale: {
+        borderColor: isLight ? '#e0e3eb' : '#2a2e39',
+      },
+    });
+  }, [chartTheme]);
 
   // Keep drawing primitive synced with saved drawings and clear stale drafts on tool change.
   useEffect(() => {
@@ -892,7 +929,11 @@ export function TradingChartCanvas({
           </span>
         )}
         {!commentMode && activeTool !== 'cursor' && (
-          <span className="flex items-center gap-1.5 rounded bg-[#2962ff]/20 border border-[#2962ff]/50 px-2.5 py-1 text-xs font-medium text-blue-200">
+          <span
+            className={`flex items-center gap-1.5 rounded bg-[#2962ff]/15 border border-[#2962ff]/50 px-2.5 py-1 text-xs font-medium ${
+              isLight ? 'text-[#1e53e5]' : 'text-blue-200'
+            }`}
+          >
             {activeTool === 'hline'
               ? 'Click chart for Horizontal Level (Esc to cancel)'
               : hasPendingAnchor
@@ -905,7 +946,7 @@ export function TradingChartCanvas({
             type="button"
             onClick={onToggleFullscreen}
             title={isFullscreen ? 'Exit Full-Screen Chart' : 'Full-Screen Chart'}
-            className="p-1.5 rounded-md bg-[#1e222d]/90 hover:bg-[#2a2e39] border border-[#2a2e39] text-[#d1d4dc] hover:text-white transition shadow"
+            className="p-1.5 rounded-md bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)] transition shadow"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -918,7 +959,11 @@ export function TradingChartCanvas({
       />
 
       {isLoading && bars.length === 0 && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#131722]/70 backdrop-blur-[1px] text-xs text-slate-300">
+        <div
+          className={`absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 backdrop-blur-[1px] text-xs ${
+            isLight ? 'bg-white/75 text-[#1e222d]' : 'bg-[#131722]/70 text-slate-300'
+          }`}
+        >
           <RefreshCw className="w-5 h-5 animate-spin text-[#2962ff]" />
           <span>
             Loading {symbolLabel ?? 'market'} {timeframeLabel ?? ''} history...
@@ -927,10 +972,20 @@ export function TradingChartCanvas({
       )}
 
       {errorMessage && bars.length === 0 && !isLoading && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#131722]/85">
-          <div className="max-w-sm rounded-lg border border-rose-500/40 bg-[#1e222d] p-4 text-center space-y-2.5 shadow-xl">
-            <AlertTriangle className="w-5 h-5 text-rose-400 mx-auto" />
-            <div className="text-xs font-medium text-rose-200">{errorMessage}</div>
+        <div
+          className={`absolute inset-0 z-20 flex items-center justify-center p-4 ${
+            isLight ? 'bg-white/90' : 'bg-[#131722]/85'
+          }`}
+        >
+          <div
+            className={`max-w-sm rounded-lg border border-rose-500/40 p-4 text-center space-y-2.5 shadow-xl ${
+              isLight ? 'bg-[#f8fafd]' : 'bg-[#1e222d]'
+            }`}
+          >
+            <AlertTriangle className="w-5 h-5 text-rose-500 mx-auto" />
+            <div className={`text-xs font-medium ${isLight ? 'text-rose-700' : 'text-rose-200'}`}>
+              {errorMessage}
+            </div>
             {onRetry && (
               <button
                 type="button"

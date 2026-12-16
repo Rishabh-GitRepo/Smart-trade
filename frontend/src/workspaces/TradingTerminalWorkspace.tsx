@@ -238,7 +238,7 @@ export function TradingTerminalWorkspace({
     paper.summary?.orders.filter((o) => o.status === 'PENDING').length ?? 0;
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0c1018] text-[#d1d4dc] overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-[var(--tv-bg-app)] text-[var(--tv-text-primary)] overflow-hidden">
       <WorkspaceHeader
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={onSelectWorkspace}
@@ -264,8 +264,8 @@ export function TradingTerminalWorkspace({
                 title="Toggle Watchlist"
                 className={`inline-flex items-center justify-center w-7 h-7 rounded border transition ${
                   watchlistOpen
-                    ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
-                    : 'bg-[#1e222d] border-[#2a2e39] text-[#9598a1] hover:text-white'
+                    ? 'bg-[#2962ff]/15 border-[#2962ff]/60 text-[#2962ff]'
+                    : 'bg-[var(--tv-bg-elevated)] border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
                 }`}
               >
                 <PanelLeft className="w-3.5 h-3.5" />
@@ -296,7 +296,7 @@ export function TradingTerminalWorkspace({
               type="button"
               onClick={() => setScreenerOpen(true)}
               title="Open Public Crypto Perpetuals & Market Screener"
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)] transition"
             >
               <Search className="w-3.5 h-3.5 text-[#089981]" />
               <span className="hidden sm:inline">Screener</span>
@@ -306,9 +306,9 @@ export function TradingTerminalWorkspace({
               type="button"
               onClick={() => setAlertsOpen(true)}
               title="Local Price & RSI Alerts"
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] hover:bg-[var(--tv-bg-hover)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)] hover:text-[var(--tv-text-primary)] transition"
             >
-              <Bell className="w-3.5 h-3.5 text-amber-400" />
+              <Bell className="w-3.5 h-3.5 text-amber-500" />
               <span className="hidden sm:inline">Alerts</span>
               {alertsStore.alerts.filter((a) => a.active).length > 0 && (
                 <span className="rounded-full bg-[#2962ff] px-1.5 text-[10px] font-mono text-white">
@@ -325,7 +325,7 @@ export function TradingTerminalWorkspace({
                     ? `Public Binance stream (${liveFeed.wsStatus})`
                     : `Feed offline (${liveFeed.wsStatus})`
               }
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc]"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[var(--tv-bg-elevated)] border border-[var(--tv-border)] text-[11px] font-medium text-[var(--tv-text-secondary)]"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
@@ -354,8 +354,8 @@ export function TradingTerminalWorkspace({
                 title="Toggle Order Ticket"
                 className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded border text-[11px] font-medium transition ${
                   orderTicketOpen
-                    ? 'bg-[#2962ff]/20 border-[#2962ff]/50 text-[#7aa2ff]'
-                    : 'bg-[#1e222d] border-[#2a2e39] text-[#9598a1] hover:text-white'
+                    ? 'bg-[#2962ff]/15 border-[#2962ff]/60 text-[#2962ff]'
+                    : 'bg-[var(--tv-bg-elevated)] border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
                 }`}
               >
                 <PanelRight className="w-3.5 h-3.5" />
@@ -367,13 +367,13 @@ export function TradingTerminalWorkspace({
       />
 
       {liveFeed.marketError && (
-        <div className="bg-amber-500/12 border-b border-amber-500/35 px-4 py-1 text-xs text-amber-200 flex items-center justify-between gap-2 shrink-0">
+        <div className="bg-amber-500/12 border-b border-amber-500/35 px-4 py-1 text-xs text-amber-600 dark:text-amber-200 flex items-center justify-between gap-2 shrink-0">
           <span>{liveFeed.marketError}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => void liveFeed.reloadCandles()}
-              className="px-2.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-medium"
+              className="px-2.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-500/50 text-amber-700 font-medium"
             >
               Retry
             </button>
@@ -381,7 +381,7 @@ export function TradingTerminalWorkspace({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-medium"
+                className="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-700 font-medium"
               >
                 Sign In
               </button>

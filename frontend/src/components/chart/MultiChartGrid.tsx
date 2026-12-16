@@ -142,12 +142,12 @@ function SecondaryPaneCell({
     <div
       onMouseDown={onFocus}
       className={`relative flex flex-col min-h-[180px] min-w-0 overflow-hidden rounded-sm border transition ${
-        isActive ? 'border-[#2962ff]' : 'border-[#2a2e39]'
+        isActive ? 'border-[#2962ff]' : 'border-[var(--tv-border)]'
       }`}
     >
-      <div className="absolute top-2 right-3 z-20 flex items-center gap-1.5 rounded bg-[#131722]/90 border border-[#2a2e39] px-1.5 py-0.5 text-[10px] font-mono text-[#9598a1]">
+      <div className="absolute top-2 right-3 z-20 flex items-center gap-1.5 rounded bg-[var(--tv-bg-panel)]/95 border border-[var(--tv-border)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--tv-text-muted)]">
         <span>
-          Pane {paneIndex + 1} · {loading ? 'Loading...' : isLive ? 'Binance Live' : 'Preview'}
+          Pane {paneIndex + 1} · {loading ? 'Loading...' : isLive ? 'Binance Live' : 'Offline'}
         </span>
         {error && (
           <button
@@ -156,7 +156,7 @@ function SecondaryPaneCell({
               e.stopPropagation();
               setRetryToken((n) => n + 1);
             }}
-            className="text-[#7aa2ff] hover:text-white underline font-sans"
+            className="text-[#2962ff] hover:underline font-sans"
           >
             Retry
           </button>
@@ -214,7 +214,7 @@ export function MultiChartGrid({
       onMouseDown={() => onSelectPane(0)}
       className={`relative flex-1 flex flex-col min-h-[180px] min-w-0 overflow-hidden ${
         layout !== '1'
-          ? `rounded-sm border ${activePaneIndex === 0 ? 'border-[#2962ff]' : 'border-[#2a2e39]'}`
+          ? `rounded-sm border ${activePaneIndex === 0 ? 'border-[#2962ff]' : 'border-[var(--tv-border)]'}`
           : ''
       }`}
     >
