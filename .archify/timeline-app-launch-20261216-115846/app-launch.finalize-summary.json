@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "timeline",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\candidate.json",
+    "sha256": "57c8077564f5ff2e7adb5b5d5add75cc491c462f98da76ba79171f062f1ddc64",
+    "bytes": 1479
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\app-launch.html",
+    "sha256": "913be630985be181635d64e0b331ba986b6be2f65aafa226a304d388289469a8",
+    "bytes": 935996
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\app-launch.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\app-launch.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\app-launch.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9112,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

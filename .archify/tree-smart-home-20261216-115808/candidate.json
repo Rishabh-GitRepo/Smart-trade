@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Smart Home Capabilities",
+    "output": ".archify/tree-smart-home-20261216-115808/smart-home.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "nodes": [
+    { "id": "home", "label": "Smart Home", "sublabel": "one app for the house" },
+    { "id": "lighting", "label": "Lighting", "parent": "home", "sublabel": "light control" },
+    { "id": "climate", "label": "Climate", "parent": "home", "sublabel": "air and temperature" },
+    { "id": "security", "label": "Security", "parent": "home", "sublabel": "doors and alarms" },
+    { "id": "ceiling", "label": "Ceiling Lights", "parent": "lighting" },
+    { "id": "bulbs", "label": "Smart Bulbs", "parent": "lighting" },
+    { "id": "thermostat", "label": "Thermostat", "parent": "climate" },
+    { "id": "purifier", "label": "Air Purifier", "parent": "climate" },
+    { "id": "cameras", "label": "Cameras", "parent": "security" },
+    { "id": "lock", "label": "Smart Lock", "parent": "security" },
+    { "id": "alarm", "label": "Alarm", "parent": "security" }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Placing a Food Order",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "output": ".archify/workflow-food-order-20261216-115557/food-order.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "customer",
+      "label": "Customer"
+    },
+    {
+      "id": "fulfilment",
+      "label": "Order Fulfilment"
+    },
+    {
+      "id": "payments",
+      "label": "Payments",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "browse",
+    "placed",
+    "paid",
+    "preparing",
+    "courier",
+    "delivered"
+  ],
+  "nodes": [
+    {
+      "id": "browse",
+      "lane": "customer",
+      "col": 0,
+      "type": "frontend",
+      "label": "Browse Menus",
+      "sublabel": "pick a restaurant"
+    },
+    {
+      "id": "placed",
+      "lane": "fulfilment",
+      "col": 0,
+      "type": "backend",
+      "label": "Order Placed",
+      "sublabel": "cart submitted",
+      "tag": "order created",
+      "yOffset": -184
+    },
+    {
+      "id": "paid",
+      "lane": "fulfilment",
+      "col": 0,
+      "type": "security",
+      "label": "Payment Authorized",
+      "sublabel": "card charged",
+      "yOffset": -84
+    },
+    {
+      "id": "preparing",
+      "lane": "fulfilment",
+      "col": 0,
+      "type": "backend",
+      "label": "Kitchen Prepares",
+      "sublabel": "ticket printed",
+      "yOffset": 8
+    },
+    {
+      "id": "courier",
+      "lane": "fulfilment",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Courier Assigned",
+      "sublabel": "nearest rider",
+      "yOffset": 100
+    },
+    {
+      "id": "delivered",
+      "lane": "fulfilment",
+      "col": 0,
+      "type": "external",
+      "label": "Delivered",
+      "sublabel": "handed to customer",
+      "yOffset": 192
+    },
+    {
+      "id": "failed",
+      "lane": "payments",
+      "col": 0,
+      "type": "security",
+      "label": "Payment Declined",
+      "sublabel": "ask for another card",
+      "yOffset": -46
+    },
+    {
+      "id": "retry",
+      "lane": "payments",
+      "col": 0,
+      "type": "backend",
+      "label": "Retry Payment",
+      "sublabel": "new attempt",
+      "yOffset": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "browse-placed",
+      "from": "browse",
+      "to": "placed",
+      "label": "submit cart",
+      "variant": "emphasis"
+    },
+    {
+      "id": "placed-paid",
+      "from": "placed",
+      "to": "paid",
+      "variant": "default"
+    },
+    {
+      "id": "paid-declined",
+      "from": "paid",
+      "to": "failed",
+      "label": "declined",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "failed-retry",
+      "from": "failed",
+      "to": "retry",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "retry-paid",
+      "from": "retry",
+      "to": "paid",
+      "label": "approved",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "paid-preparing",
+      "from": "paid",
+      "to": "preparing",
+      "variant": "emphasis"
+    },
+    {
+      "id": "preparing-courier",
+      "from": "preparing",
+      "to": "courier",
+      "label": "food ready",
+      "variant": "default"
+    },
+    {
+      "id": "courier-delivered",
+      "from": "courier",
+      "to": "delivered",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Happy path",
+      "items": [
+        "Order is placed, paid, prepared, then handed to a courier"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Payment gate",
+      "items": [
+        "A declined card loops back for a retry before the kitchen starts"
+      ]
+    }
+  ]
+}

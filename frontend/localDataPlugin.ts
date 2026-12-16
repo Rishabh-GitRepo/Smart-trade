@@ -1,0 +1,137 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Plugin } from 'vite';
+
+const ALLOWED_BUCKETS = new Set([
+  'watchlist',
+  'charts',
+  'alerts',
+  'drawings',
+  'preferences',
+]);
+
+async function ensureDir(dirPath: string): Promise<void> {
+  await fs.mkdir(dirPath, { recursive: true });
+}
+
+async function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
+  const dir = path.dirname(filePath);
+  await ensureDir(dir);
+  const tmpPath = `${filePath}.${Date.now()}.tmp`;
+  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  await fs.rename(tmpPath, filePath);
+}
+
+async function readRequestBody(req: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+function sendJson(res: ServerResponse, statusCode: number, payload: unknown): void {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(payload));
+}
+
+function attachLocalApi(
+  middlewares: { use: (fn: (req: IncomingMessage, res: ServerResponse, next: () => void) => void) => void },
+  projectRoot: string,
+): void {
+  const dataDir = path.join(projectRoot, 'data');
+  const customIndicatorsDir = path.join(projectRoot, 'custom-indicators');
+
+  void ensureDir(dataDir);
+  void ensureDir(customIndicatorsDir);
+
+  middlewares.use((req, res, next) => {
+    const rawUrl = req.url ?? '';
+    const pathname = rawUrl.split('?')[0];
+
+    if (pathname === '/local-api/health') {
+      sendJson(res, 200, { status: 'UP', mode: 'node-local', dataDir });
+      return;
+    }
+
+    if (pathname === '/local-api/custom-indicators' && req.method === 'GET') {
+      void (async () => {
+        try {
+          await ensureDir(customIndicatorsDir);
+          const entries = await fs.readdir(customIndicatorsDir, { withFileTypes: true });
+          const files = entries
+            .filter((e) => e.isFile() && (e.name.endsWith('.json') || e.name.endsWith('.js')))
+            .map((e) => e.name);
+          sendJson(res, 200, { folder: 'custom-indicators', files });
+        } catch (err) {
+          sendJson(res, 500, { error: err instanceof Error ? err.message : 'Failed reading folder' });
+        }
+      })();
+      return;
+    }
+
+    const match = pathname.match(/^\/local-api\/data\/([a-z-]+)$/);
+    if (!match) {
+      next();
+      return;
+    }
+
+    const bucket = match[1];
+    if (!ALLOWED_BUCKETS.has(bucket)) {
+      sendJson(res, 400, { error: 'Unsupported storage bucket' });
+      return;
+    }
+
+    const targetFile = path.join(dataDir, `${bucket}.json`);
+
+    if (req.method === 'GET') {
+      void (async () => {
+        try {
+          const text = await fs.readFile(targetFile, 'utf8');
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(text);
+        } catch (err) {
+          const code = (err as NodeJS.ErrnoException).code;
+          if (code === 'ENOENT') {
+            sendJson(res, 200, null);
+            return;
+          }
+          sendJson(res, 500, { error: err instanceof Error ? err.message : 'Read error' });
+        }
+      })();
+      return;
+    }
+
+    if (req.method === 'PUT' || req.method === 'POST') {
+      void (async () => {
+        try {
+          const body = await readRequestBody(req);
+          const parsed = JSON.parse(body || 'null') as unknown;
+          await atomicWriteJson(targetFile, parsed);
+          sendJson(res, 200, { ok: true, file: `data/${bucket}.json` });
+        } catch (err) {
+          sendJson(res, 400, { error: err instanceof Error ? err.message : 'Invalid JSON payload' });
+        }
+      })();
+      return;
+    }
+
+    next();
+  });
+}
+
+export function localDataPlugin(): Plugin {
+  const projectRoot = path.resolve(__dirname, '..');
+  return {
+    name: 'tih-local-data-api',
+    configureServer(server) {
+      attachLocalApi(server.middlewares, projectRoot);
+    },
+    configurePreviewServer(server) {
+      attachLocalApi(server.middlewares, projectRoot);
+    },
+  };
+}

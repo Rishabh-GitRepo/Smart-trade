@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-food-order-20261216-115557\\candidate.json",
+    "sha256": "98a18019730abc6089b29abd53f4756e3a890e949d71e3b53a296cb812d7e478",
+    "bytes": 3696
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-food-order-20261216-115557\\food-order.html",
+    "sha256": "e3ce7a9dd03124297849ebfb787eeb0c36a7f16df83974a56443126398827a1f",
+    "bytes": 936702
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-food-order-20261216-115557\\food-order.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-food-order-20261216-115557\\food-order.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-food-order-20261216-115557\\food-order.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8358,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

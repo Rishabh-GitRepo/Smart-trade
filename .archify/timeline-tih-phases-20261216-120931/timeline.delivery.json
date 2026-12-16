@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "960c8f52-b8ca-417a-8f92-94ddc4f833f5",
+  "status": "current",
+  "command": "deliver",
+  "type": "timeline",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-tih-phases-20261216-120931\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-tih-phases-20261216-120931\\timeline.html",
+  "specification": {
+    "sha256": "331200193653f024d825657ef33da7970c6446fa535e92ae2e265d5e6d5733a1",
+    "bytes": 3511
+  },
+  "artifact": {
+    "sha256": "ebb9ce056f663e34ad63e208817e49636ea7a8f1fe23b3254165571576ee262c",
+    "bytes": 941949
+  }
+}

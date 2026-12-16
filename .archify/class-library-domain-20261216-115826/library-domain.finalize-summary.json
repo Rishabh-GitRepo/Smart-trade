@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "class",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\candidate.json",
+    "sha256": "1f4e3929ad5ddf4d1383d049d2fa8317f2befee4f8a73d6958df3300b39726e8",
+    "bytes": 2767
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\library-domain.html",
+    "sha256": "3ff3f21168f836a82f5a63374147cf7c95ebf965af57567f76f3b61eba2cda13",
+    "bytes": 942138
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\library-domain.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\library-domain.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\library-domain.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7123,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "service_creates",
+            "from": "loan_service",
+            "to": "loan",
+            "label": "creates",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 4,
+          "stretch": 1.202
+        },
+        {
+          "relationship": {
+            "id": "loan_book",
+            "from": "loan",
+            "to": "book",
+            "label": "of book",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 4,
+          "stretch": 1.22,
+          "directCorridorBlockers": [
+            {
+              "id": "member",
+              "label": "Member",
+              "box": [
+                465,
+                293,
+                180,
+                84
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

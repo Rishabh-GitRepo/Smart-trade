@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Checkout Payment Sequence",
+    "output": ".archify/sequence-checkout-payment-20261216-115631/checkout-payment.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "participants": [
+    { "id": "customer", "type": "external", "label": "Customer", "sublabel": "browser session" },
+    { "id": "storefront", "type": "frontend", "label": "Storefront", "sublabel": "cart UI" },
+    { "id": "checkout", "type": "backend", "label": "Checkout API", "sublabel": "order handler" },
+    { "id": "payment", "type": "security", "label": "Payment", "sublabel": "card charge" },
+    { "id": "ordersdb", "type": "database", "label": "Orders DB", "sublabel": "order store" }
+  ],
+  "segments": [
+    { "from": 160, "to": 250, "label": "Submit order" },
+    { "from": 259, "to": 350, "label": "Charge + save" },
+    { "from": 360, "to": 460, "label": "Confirm" }
+  ],
+  "messages": [
+    { "id": "tap-pay", "from": "customer", "to": "storefront", "y": 175, "label": "tap Pay", "variant": "default" },
+    { "id": "post-order", "from": "storefront", "to": "checkout", "y": 205, "label": "POST /orders", "variant": "emphasis" },
+    { "id": "validate-cart", "from": "checkout", "to": "ordersdb", "y": 235, "label": "read cart", "variant": "default" },
+    { "id": "cart-rows", "from": "ordersdb", "to": "checkout", "y": 263, "label": "cart rows", "variant": "return" },
+    { "id": "charge", "from": "checkout", "to": "payment", "y": 295, "label": "charge card", "variant": "security" },
+    { "id": "approved", "from": "payment", "to": "checkout", "y": 325, "label": "approved", "variant": "return" },
+    { "id": "save-order", "from": "checkout", "to": "ordersdb", "y": 355, "label": "save order", "variant": "emphasis" },
+    { "id": "saved", "from": "ordersdb", "to": "checkout", "y": 383, "label": "order no.", "variant": "return" },
+    { "id": "confirm", "from": "checkout", "to": "storefront", "y": 415, "label": "201 confirmed", "variant": "return" },
+    { "id": "show-confirmation", "from": "storefront", "to": "customer", "y": 445, "label": "order confirmed", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "storefront", "from": 200, "to": 450, "type": "frontend" },
+    { "participant": "checkout", "from": 205, "to": 420, "type": "backend" },
+    { "participant": "payment", "from": 290, "to": 330, "type": "security" },
+    { "participant": "ordersdb", "from": 230, "to": 388, "type": "database" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Main path", "items": ["Storefront posts the order to the Checkout API", "Payment approval gates order creation"] },
+    { "dot": "cyan", "title": "Persistence", "items": ["Cart is read before charging and the paid order is saved after"] }
+  ]
+}

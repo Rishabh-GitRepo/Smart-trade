@@ -1,0 +1,672 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "TIH Schema — Full Physical Tables (Flyway V1-V7)",
+    "locale": "en",
+    "output": ".archify/erd-tih-schema-20261216-120736/tih-schema.html",
+    "quality_profile": "standard",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "link_mode": "local-only",
+      "revision": "ca5560a1c22ff07905455c6118661b77d3249758"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapY": 36,
+    "gapX": 48
+  },
+  "entities": [
+    {
+      "id": "users",
+      "label": "users",
+      "tag": "identity",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V1__foundation_auth.sql", "line": 2, "end_line": 12 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "email", "type": "varchar(320)", "key": "uk" },
+        { "name": "password_hash", "type": "varchar(255)" },
+        { "name": "display_name", "type": "varchar(120)" },
+        { "name": "role", "type": "varchar(32)" },
+        { "name": "timezone", "type": "varchar(64)" },
+        { "name": "ai_external_consent", "type": "boolean" },
+        { "name": "created_at", "type": "timestamptz" },
+        { "name": "updated_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "user_sessions",
+      "label": "user_sessions",
+      "tag": "identity",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V1__foundation_auth.sql", "line": 14, "end_line": 21 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "user_id", "type": "uuid", "key": "fk", "references": "users.id" },
+        { "name": "refresh_token_hash", "type": "varchar(128)", "key": "uk" },
+        { "name": "expires_at", "type": "timestamptz" },
+        { "name": "revoked_at", "type": "timestamptz" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "audit_events",
+      "label": "audit_events",
+      "tag": "identity",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V1__foundation_auth.sql", "line": 25, "end_line": 33 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "bigserial", "key": "pk" },
+        { "name": "user_id", "type": "uuid", "key": "fk", "references": "users.id" },
+        { "name": "event_type", "type": "varchar(64)" },
+        { "name": "severity", "type": "varchar(16)" },
+        { "name": "correlation_id", "type": "varchar(64)" },
+        { "name": "payload_redacted", "type": "jsonb" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "trading_accounts",
+      "label": "trading_accounts",
+      "tag": "paper",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V3__paper_trading.sql", "line": 2, "end_line": 20 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "user_id", "type": "uuid", "key": "fk", "references": "users.id" },
+        { "name": "name", "type": "varchar(80)" },
+        { "name": "account_mode", "type": "varchar(24)" },
+        { "name": "broker", "type": "varchar(32)" },
+        { "name": "currency", "type": "varchar(16)" },
+        { "name": "initial_balance", "type": "numeric(18, 4)" },
+        { "name": "balance", "type": "numeric(18, 4)" },
+        { "name": "equity", "type": "numeric(18, 4)" },
+        { "name": "peak_equity", "type": "numeric(18, 4)" },
+        { "name": "leverage", "type": "integer" },
+        { "name": "taker_fee_bps", "type": "numeric(10, 4)" },
+        { "name": "maker_fee_bps", "type": "numeric(10, 4)" },
+        { "name": "slippage_bps", "type": "numeric(10, 4)" },
+        { "name": "is_read_only", "type": "boolean" },
+        { "name": "created_at", "type": "timestamptz" },
+        { "name": "updated_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "positions",
+      "label": "positions",
+      "tag": "paper",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V3__paper_trading.sql", "line": 24, "end_line": 41 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "account_id", "type": "uuid", "key": "fk", "references": "trading_accounts.id" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "side", "type": "varchar(8)" },
+        { "name": "status", "type": "varchar(16)" },
+        { "name": "qty", "type": "numeric(18, 8)" },
+        { "name": "avg_entry_price", "type": "numeric(18, 8)" },
+        { "name": "avg_exit_price", "type": "numeric(18, 8)" },
+        { "name": "sl", "type": "numeric(18, 8)" },
+        { "name": "tp", "type": "numeric(18, 8)" },
+        { "name": "realized_pnl", "type": "numeric(18, 4)" },
+        { "name": "unrealized_pnl", "type": "numeric(18, 4)" },
+        { "name": "fees_total", "type": "numeric(18, 4)" },
+        { "name": "funding_total", "type": "numeric(18, 4)" },
+        { "name": "opened_at", "type": "timestamptz" },
+        { "name": "closed_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "tag": "paper",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V3__paper_trading.sql", "line": 48, "end_line": 66 },
+        { "path": "backend-api/src/main/resources/db/migration/V4__risk_discipline.sql", "line": 39, "end_line": 40 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "account_id", "type": "uuid", "key": "fk", "references": "trading_accounts.id" },
+        { "name": "idempotency_key", "type": "varchar(160)", "key": "uk" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "order_type", "type": "varchar(16)" },
+        { "name": "side", "type": "varchar(8)" },
+        { "name": "qty_requested", "type": "numeric(18, 8)" },
+        { "name": "qty_filled", "type": "numeric(18, 8)" },
+        { "name": "price_requested", "type": "numeric(18, 8)" },
+        { "name": "trigger_price", "type": "numeric(18, 8)" },
+        { "name": "stop_loss", "type": "numeric(18, 8)" },
+        { "name": "take_profit", "type": "numeric(18, 8)" },
+        { "name": "reduce_only", "type": "boolean" },
+        { "name": "status", "type": "varchar(24)" },
+        { "name": "reject_reason", "type": "varchar(255)" },
+        { "name": "created_at", "type": "timestamptz" },
+        { "name": "updated_at", "type": "timestamptz" },
+        { "name": "questionnaire_id", "type": "uuid", "key": "fk", "references": "pre_trade_questionnaires.id" }
+      ]
+    },
+    {
+      "id": "fills",
+      "label": "fills",
+      "tag": "paper",
+      "row": 3,
+      "col": 1,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V3__paper_trading.sql", "line": 71, "end_line": 85 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "account_id", "type": "uuid", "key": "fk", "references": "trading_accounts.id" },
+        { "name": "order_id", "type": "uuid", "key": "fk", "references": "orders.id" },
+        { "name": "position_id", "type": "uuid", "key": "fk", "references": "positions.id" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "side", "type": "varchar(8)" },
+        { "name": "qty", "type": "numeric(18, 8)" },
+        { "name": "price", "type": "numeric(18, 8)" },
+        { "name": "fee", "type": "numeric(18, 4)" },
+        { "name": "funding_cost", "type": "numeric(18, 4)" },
+        { "name": "slippage", "type": "numeric(18, 4)" },
+        { "name": "realized_pnl", "type": "numeric(18, 4)" },
+        { "name": "executed_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "account_snapshots",
+      "label": "account_snapshots",
+      "tag": "paper",
+      "row": 4,
+      "col": 1,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V3__paper_trading.sql", "line": 90, "end_line": 98 }
+      ],
+      "attributes": [
+        { "name": "account_id", "type": "uuid", "key": ["pk", "fk"], "references": "trading_accounts.id" },
+        { "name": "ts_utc", "type": "timestamptz", "key": "pk" },
+        { "name": "balance", "type": "numeric(18, 4)" },
+        { "name": "equity", "type": "numeric(18, 4)" },
+        { "name": "drawdown_pct", "type": "numeric(10, 4)" },
+        { "name": "margin_used", "type": "numeric(18, 4)" }
+      ]
+    },
+    {
+      "id": "pre_trade_questionnaires",
+      "label": "pre_trade_questionnaires",
+      "tag": "risk",
+      "row": 3,
+      "col": 2,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V4__risk_discipline.sql", "line": 18, "end_line": 34 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "account_id", "type": "uuid", "key": "fk", "references": "trading_accounts.id" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "side", "type": "varchar(8)" },
+        { "name": "setup_thesis", "type": "text" },
+        { "name": "invalidation_reason", "type": "text" },
+        { "name": "planned_entry", "type": "numeric(18, 8)" },
+        { "name": "planned_sl", "type": "numeric(18, 8)" },
+        { "name": "planned_tp", "type": "numeric(18, 8)" },
+        { "name": "calculated_rr", "type": "numeric(8, 4)" },
+        { "name": "emotional_state", "type": "varchar(32)" },
+        { "name": "session_name", "type": "varchar(32)" },
+        { "name": "checklist_passed", "type": "boolean" },
+        { "name": "consumed_by_order_id", "type": "uuid" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "risk_profiles",
+      "label": "risk_profiles",
+      "tag": "risk",
+      "row": 4,
+      "col": 2,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V4__risk_discipline.sql", "line": 2, "end_line": 16 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "account_id", "type": "uuid", "key": ["fk", "uk"], "references": "trading_accounts.id" },
+        { "name": "max_risk_per_trade_pct", "type": "numeric(8, 4)" },
+        { "name": "min_risk_reward_ratio", "type": "numeric(8, 4)" },
+        { "name": "max_daily_loss_pct", "type": "numeric(8, 4)" },
+        { "name": "max_drawdown_pct", "type": "numeric(8, 4)" },
+        { "name": "max_exposure_pct", "type": "numeric(8, 4)" },
+        { "name": "consecutive_loss_cooldown_limit", "type": "integer" },
+        { "name": "cooldown_minutes", "type": "integer" },
+        { "name": "max_trades_per_day", "type": "integer" },
+        { "name": "allowed_sessions", "type": "varchar(128)" },
+        { "name": "kill_switch_active", "type": "boolean" },
+        { "name": "updated_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "journal_entries",
+      "label": "journal_entries",
+      "tag": "journal",
+      "row": 0,
+      "col": 3,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V5__journal_analytics.sql", "line": 2, "end_line": 17 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "account_id", "type": "uuid", "key": "fk", "references": "trading_accounts.id" },
+        { "name": "position_id", "type": "uuid", "key": ["fk", "uk"], "references": "positions.id" },
+        { "name": "strategy_tag", "type": "varchar(64)" },
+        { "name": "session_name", "type": "varchar(32)" },
+        { "name": "entry_rationale", "type": "text" },
+        { "name": "exit_rationale", "type": "text" },
+        { "name": "discipline_score", "type": "integer" },
+        { "name": "rule_violations_json", "type": "jsonb" },
+        { "name": "notes", "type": "text" },
+        { "name": "screenshot_path", "type": "varchar(512)" },
+        { "name": "screenshot_data", "type": "text" },
+        { "name": "created_at", "type": "timestamptz" },
+        { "name": "updated_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "journal_revisions",
+      "label": "journal_revisions",
+      "tag": "journal",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V5__journal_analytics.sql", "line": 22, "end_line": 30 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "bigserial", "key": "pk" },
+        { "name": "journal_entry_id", "type": "uuid", "key": "fk", "references": "journal_entries.id" },
+        { "name": "previous_strategy_tag", "type": "varchar(64)" },
+        { "name": "new_strategy_tag", "type": "varchar(64)" },
+        { "name": "previous_notes", "type": "text" },
+        { "name": "new_notes", "type": "text" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "chart_comments",
+      "label": "chart_comments",
+      "tag": "journal",
+      "row": 2,
+      "col": 3,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V5__journal_analytics.sql", "line": 35, "end_line": 48 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "user_id", "type": "uuid", "key": "fk", "references": "users.id" },
+        { "name": "account_id", "type": "uuid", "key": "fk", "references": "trading_accounts.id" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "ts_utc", "type": "bigint" },
+        { "name": "price", "type": "numeric(18, 8)" },
+        { "name": "position_id", "type": "uuid", "key": "fk", "references": "positions.id" },
+        { "name": "category", "type": "varchar(32)" },
+        { "name": "body", "type": "text" },
+        { "name": "diagnostic_reply", "type": "text" },
+        { "name": "resolved", "type": "boolean" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "strategies",
+      "label": "strategies",
+      "tag": "research",
+      "row": 0,
+      "col": 4,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V6__quant_research.sql", "line": 2, "end_line": 11 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "code", "type": "varchar(64)", "key": "uk" },
+        { "name": "name", "type": "varchar(120)" },
+        { "name": "version", "type": "varchar(32)" },
+        { "name": "description", "type": "text" },
+        { "name": "parameters_schema_json", "type": "jsonb" },
+        { "name": "code_ref", "type": "varchar(120)" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "backtest_experiments",
+      "label": "backtest_experiments",
+      "tag": "research",
+      "row": 1,
+      "col": 4,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V6__quant_research.sql", "line": 35, "end_line": 53 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "strategy_id", "type": "uuid", "key": "fk", "references": "strategies.id" },
+        { "name": "user_id", "type": "uuid", "key": "fk", "references": "users.id" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "timeframe", "type": "varchar(8)" },
+        { "name": "start_utc", "type": "timestamptz" },
+        { "name": "end_utc", "type": "timestamptz" },
+        { "name": "config_hash", "type": "varchar(64)" },
+        { "name": "params_json", "type": "jsonb" },
+        { "name": "metrics_json", "type": "jsonb" },
+        { "name": "walk_forward_json", "type": "jsonb" },
+        { "name": "purged_cv_json", "type": "jsonb" },
+        { "name": "monte_carlo_json", "type": "jsonb" },
+        { "name": "sensitivity_json", "type": "jsonb" },
+        { "name": "pbo_score", "type": "numeric(8, 4)" },
+        { "name": "is_oos_validated", "type": "boolean" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "market_regimes",
+      "label": "market_regimes",
+      "tag": "research",
+      "row": 2,
+      "col": 4,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V7__market_intelligence.sql", "line": 2, "end_line": 21 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "symbol", "type": "varchar(32)" },
+        { "name": "timeframe", "type": "varchar(8)" },
+        { "name": "ts_utc", "type": "timestamptz" },
+        { "name": "regime_label", "type": "varchar(48)" },
+        { "name": "volatility_state", "type": "varchar(16)" },
+        { "name": "trend_state", "type": "varchar(16)" },
+        { "name": "structure_bias", "type": "varchar(24)" },
+        { "name": "recommended_strategy", "type": "varchar(64)" },
+        { "name": "calibrated_win_prob", "type": "numeric(6, 4)" },
+        { "name": "confidence_low", "type": "numeric(6, 4)" },
+        { "name": "confidence_high", "type": "numeric(6, 4)" },
+        { "name": "brier_score", "type": "numeric(8, 4)" },
+        { "name": "oos_sample_count", "type": "integer" },
+        { "name": "insufficient_evidence", "type": "boolean" },
+        { "name": "evidence_summary", "type": "text" },
+        { "name": "details_json", "type": "jsonb" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "symbols",
+      "label": "symbols",
+      "tag": "market",
+      "row": 0,
+      "col": 5,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 2, "end_line": 15 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "bigserial", "key": "pk" },
+        { "name": "exchange", "type": "varchar(32)", "key": "uk" },
+        { "name": "symbol", "type": "varchar(32)", "key": "uk" },
+        { "name": "base_asset", "type": "varchar(16)" },
+        { "name": "quote_asset", "type": "varchar(16)" },
+        { "name": "tick_size", "type": "numeric(18, 8)" },
+        { "name": "step_size", "type": "numeric(18, 8)" },
+        { "name": "contract_size", "type": "numeric(18, 4)" },
+        { "name": "pip_size", "type": "numeric(18, 8)" },
+        { "name": "active", "type": "boolean" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "market_candles",
+      "label": "market_candles",
+      "tag": "market",
+      "row": 1,
+      "col": 5,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 24, "end_line": 38 }
+      ],
+      "attributes": [
+        { "name": "exchange", "type": "varchar(32)", "key": "pk" },
+        { "name": "symbol", "type": "varchar(32)", "key": "pk" },
+        { "name": "timeframe", "type": "varchar(8)", "key": "pk" },
+        { "name": "ts_utc", "type": "timestamptz", "key": "pk" },
+        { "name": "open", "type": "numeric(18, 8)" },
+        { "name": "high", "type": "numeric(18, 8)" },
+        { "name": "low", "type": "numeric(18, 8)" },
+        { "name": "close", "type": "numeric(18, 8)" },
+        { "name": "volume", "type": "numeric(18, 8)" },
+        { "name": "quote_volume", "type": "numeric(18, 8)" },
+        { "name": "is_closed", "type": "boolean" },
+        { "name": "ingested_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "funding_rates",
+      "label": "funding_rates",
+      "tag": "market",
+      "row": 2,
+      "col": 5,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 43, "end_line": 51 }
+      ],
+      "attributes": [
+        { "name": "exchange", "type": "varchar(32)", "key": "pk" },
+        { "name": "symbol", "type": "varchar(32)", "key": "pk" },
+        { "name": "funding_time_utc", "type": "timestamptz", "key": "pk" },
+        { "name": "funding_rate", "type": "numeric(18, 8)" },
+        { "name": "mark_price", "type": "numeric(18, 8)" },
+        { "name": "ingested_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "data_gap_logs",
+      "label": "data_gap_logs",
+      "tag": "market",
+      "row": 3,
+      "col": 5,
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 53, "end_line": 65 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "bigserial", "key": "pk" },
+        { "name": "exchange", "type": "varchar(32)", "key": "uk" },
+        { "name": "symbol", "type": "varchar(32)", "key": "uk" },
+        { "name": "timeframe", "type": "varchar(8)", "key": "uk" },
+        { "name": "gap_start_utc", "type": "timestamptz", "key": "uk" },
+        { "name": "gap_end_utc", "type": "timestamptz", "key": "uk" },
+        { "name": "missing_bars", "type": "integer" },
+        { "name": "status", "type": "varchar(24)" },
+        { "name": "detected_at", "type": "timestamptz" },
+        { "name": "resolved_at", "type": "timestamptz" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "sessions-user",
+      "from": "user_sessions",
+      "to": "users",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "audit-user",
+      "from": "audit_events",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "id": "accounts-user",
+      "from": "trading_accounts",
+      "to": "users",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "risk-account",
+      "from": "risk_profiles",
+      "to": "trading_accounts",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "id": "questionnaires-account",
+      "from": "pre_trade_questionnaires",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "orders-account",
+      "from": "orders",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "orders-questionnaire",
+      "from": "orders",
+      "to": "pre_trade_questionnaires",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "id": "positions-account",
+      "from": "positions",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "fills-account",
+      "from": "fills",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "fills-order",
+      "from": "fills",
+      "to": "orders",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "fills-position",
+      "from": "fills",
+      "to": "positions",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "id": "snapshots-account",
+      "from": "account_snapshots",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "journal-account",
+      "from": "journal_entries",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "journal-position",
+      "from": "journal_entries",
+      "to": "positions",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "id": "revisions-journal",
+      "from": "journal_revisions",
+      "to": "journal_entries",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "comments-user",
+      "from": "chart_comments",
+      "to": "users",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "comments-account",
+      "from": "chart_comments",
+      "to": "trading_accounts",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "id": "comments-position",
+      "from": "chart_comments",
+      "to": "positions",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "id": "experiments-strategy",
+      "from": "backtest_experiments",
+      "to": "strategies",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "experiments-user",
+      "from": "backtest_experiments",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Domains and key conventions",
+      "items": [
+        "Flyway V1-V7 defines 21 tables in six domains: identity, paper, risk, journal, research, market",
+        "Composite primary keys: account_snapshots(account_id, ts_utc), market_candles(exchange, symbol, timeframe, ts_utc), funding_rates(exchange, symbol, funding_time_utc)",
+        "Market tables reference symbols by exchange/symbol text without declared foreign keys; composite unique keys are marked on every participating column"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Optional links and constraints",
+      "items": [
+        "orders.questionnaire_id, fills.position_id, chart_comments.account_id/position_id, audit_events.user_id and backtest_experiments.user_id are nullable FKs with ON DELETE SET NULL",
+        "journal_entries.position_id and risk_profiles.account_id are UNIQUE; positions has a partial unique open-position index per (account_id, symbol)",
+        "pre_trade_questionnaires.consumed_by_order_id is a plain UUID column with no declared FK"
+      ]
+    }
+  ]
+}

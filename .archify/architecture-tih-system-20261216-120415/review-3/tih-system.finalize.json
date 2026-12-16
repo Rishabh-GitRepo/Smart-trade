@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-16T07:15:35.961Z",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\candidate.json",
+    "sha256": "d13b0a320a380f3816839f7a3b64fe50ca3dd156066689db12af93bd1043a869",
+    "bytes": 6065
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\tih-system.html",
+    "sha256": "e83efbd58377556597c08c0beac557e7c5a99a067e030c7ce9b186fe113743f7",
+    "bytes": 954782
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\candidate.json",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\tih-system.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "ab00bdc5-dd11-4c9d-939a-4f916bc2a4d3",
+        "stage": "render",
+        "type": "architecture",
+        "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\candidate.json",
+        "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\tih-system.html",
+        "error": "architecture schema validation failed:\n  /components/0/sources (id/label: \"web-ui\") must NOT have more than 3 items {\"limit\":3}\n  /components/1/sources (id/label: \"core-api\") must NOT have more than 3 items {\"limit\":3}",
+        "diagnostics": [
+          {
+            "code": "schema/maxItems",
+            "severity": "error",
+            "message": "/components/0/sources (id/label: \"web-ui\") must NOT have more than 3 items",
+            "subject": {
+              "diagramType": "architecture",
+              "path": "/components/0/sources",
+              "identity": "web-ui"
+            },
+            "evidence": {
+              "keyword": "maxItems",
+              "limit": 3
+            },
+            "supportedFixes": [
+              "provide at most 3 item(s)"
+            ]
+          },
+          {
+            "code": "schema/maxItems",
+            "severity": "error",
+            "message": "/components/1/sources (id/label: \"core-api\") must NOT have more than 3 items",
+            "subject": {
+              "diagramType": "architecture",
+              "path": "/components/1/sources",
+              "identity": "core-api"
+            },
+            "evidence": {
+              "keyword": "maxItems",
+              "limit": 3
+            },
+            "supportedFixes": [
+              "provide at most 3 item(s)"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "schema/maxItems",
+      "severity": "error",
+      "message": "/components/0/sources (id/label: \"web-ui\") must NOT have more than 3 items",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/components/0/sources",
+        "identity": "web-ui"
+      },
+      "evidence": {
+        "keyword": "maxItems",
+        "limit": 3
+      },
+      "supportedFixes": [
+        "provide at most 3 item(s)"
+      ]
+    },
+    {
+      "code": "schema/maxItems",
+      "severity": "error",
+      "message": "/components/1/sources (id/label: \"core-api\") must NOT have more than 3 items",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/components/1/sources",
+        "identity": "core-api"
+      },
+      "evidence": {
+        "keyword": "maxItems",
+        "limit": 3
+      },
+      "supportedFixes": [
+        "provide at most 3 item(s)"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\review-3\\tih-system.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-system-20261216-120415\\review-3\\tih-system.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-16T07:15:37.815Z",
+  "durationMs": 1853,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

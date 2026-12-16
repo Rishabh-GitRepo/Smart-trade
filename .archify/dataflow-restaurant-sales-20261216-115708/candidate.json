@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Restaurant Sales Data Flow",
+    "output": ".archify/dataflow-restaurant-sales-20261216-115708/restaurant-sales.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "stages": [
+    { "label": "Sources" },
+    { "label": "Ingest" },
+    { "label": "Process" },
+    { "label": "Store" },
+    { "label": "Consume" }
+  ],
+  "nodes": [
+    { "id": "pos", "type": "frontend", "label": "POS Terminals", "sublabel": "in-store tills", "stage": 0, "tag": "orders" },
+    { "id": "online", "type": "frontend", "label": "Online Orders", "sublabel": "web + app", "stage": 0, "tag": "orders" },
+    { "id": "ingest", "type": "cloud", "label": "Ingest API", "sublabel": "collector", "stage": 1, "tag": "TLS" },
+    { "id": "taxcheck", "type": "security", "label": "Tax Check", "sublabel": "rules filter", "stage": 2, "tag": "compliance" },
+    { "id": "stream", "type": "messagebus", "label": "Order Stream", "sublabel": "event queue", "stage": 2, "tag": "ordered" },
+    { "id": "receipts", "type": "database", "label": "Receipt Archive", "sublabel": "tax receipts", "stage": 3, "tag": "legal" },
+    { "id": "salesdb", "type": "database", "label": "Daily Sales", "sublabel": "sales tables", "stage": 3, "tag": "curated" },
+    { "id": "dashboard", "type": "backend", "label": "Manager Dashboard", "sublabel": "daily totals", "stage": 4, "tag": "SQL" }
+  ],
+  "flows": [
+    { "id": "pos-orders", "from": "pos", "to": "ingest", "label": "till sales", "variant": "emphasis" },
+    { "id": "online-orders", "from": "online", "to": "ingest", "label": "web sales", "variant": "default" },
+    { "id": "ingest-tax", "from": "ingest", "to": "taxcheck", "label": "tax fields", "variant": "security" },
+    { "id": "ingest-stream", "from": "ingest", "to": "stream", "label": "accepted sales", "variant": "emphasis" },
+    { "id": "tax-receipts", "from": "taxcheck", "to": "receipts", "label": "receipt copy", "variant": "security" },
+    { "id": "stream-sales", "from": "stream", "to": "salesdb", "label": "daily totals", "variant": "emphasis" },
+    { "id": "sales-dashboard", "from": "salesdb", "to": "dashboard", "label": "totals SQL", "variant": "default" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Primary path", "items": ["Till and online sales flow through ingest into daily totals"] },
+    { "dot": "rose", "title": "Compliance branch", "items": ["Tax fields are checked before receipts are archived"] }
+  ]
+}

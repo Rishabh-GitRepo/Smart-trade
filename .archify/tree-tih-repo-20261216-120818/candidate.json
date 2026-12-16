@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "TIH Repository Structure",
+    "output": ".archify/tree-tih-repo-20261216-120818/tih-repo.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "link_mode": "local-only",
+      "revision": "ca5560a1c22ff07905455c6118661b77d3249758"
+    }
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "TIH",
+      "sublabel": "Trade Intelligence Hub",
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "label": "frontend/",
+      "sublabel": "React + TypeScript UI",
+      "parent": "root",
+      "sources": [
+        {
+          "path": "frontend/src"
+        }
+      ]
+    },
+    {
+      "id": "backend",
+      "label": "backend-api/",
+      "sublabel": "Spring Boot core-api",
+      "parent": "root",
+      "sources": [
+        {
+          "path": "backend-api/src"
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "label": "python-worker/",
+      "sublabel": "FastAPI quant worker",
+      "parent": "root",
+      "sources": [
+        {
+          "path": "python-worker/app"
+        }
+      ]
+    },
+    {
+      "id": "fe-components",
+      "label": "components/",
+      "sublabel": "chart · inspector · paper · risk",
+      "parent": "frontend",
+      "sources": [
+        {
+          "path": "frontend/src/components"
+        }
+      ]
+    },
+    {
+      "id": "fe-hooks",
+      "label": "hooks/",
+      "sublabel": "replay · live feed · paper",
+      "parent": "frontend",
+      "sources": [
+        {
+          "path": "frontend/src/hooks"
+        }
+      ]
+    },
+    {
+      "id": "fe-services",
+      "label": "services/ + types/",
+      "sublabel": "apiClient · engine models",
+      "parent": "frontend",
+      "sources": [
+        {
+          "path": "frontend/src/services"
+        },
+        {
+          "path": "frontend/src/types/engine.ts",
+          "line": 111,
+          "end_line": 120
+        }
+      ]
+    },
+    {
+      "id": "be-paper",
+      "label": "paper/",
+      "sublabel": "execution + ledger",
+      "parent": "backend",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper"
+        }
+      ]
+    },
+    {
+      "id": "be-risk",
+      "label": "risk/",
+      "sublabel": "discipline engine",
+      "parent": "backend",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk"
+        }
+      ]
+    },
+    {
+      "id": "be-ws",
+      "label": "ws/",
+      "sublabel": "WebSocket fan-out",
+      "parent": "backend",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws"
+        }
+      ]
+    },
+    {
+      "id": "be-migrations",
+      "label": "db/migration/",
+      "sublabel": "Flyway V1–V7",
+      "parent": "backend",
+      "sources": [
+        {
+          "path": "backend-api/src/main/resources/db/migration"
+        }
+      ]
+    },
+    {
+      "id": "py-market",
+      "label": "market/",
+      "sublabel": "Binance REST/WS ingest",
+      "parent": "python",
+      "sources": [
+        {
+          "path": "python-worker/app/market"
+        }
+      ]
+    },
+    {
+      "id": "py-quant",
+      "label": "quant/",
+      "sublabel": "backtester · validation",
+      "parent": "python",
+      "sources": [
+        {
+          "path": "python-worker/app/quant"
+        }
+      ]
+    },
+    {
+      "id": "py-intel",
+      "label": "intelligence/",
+      "sublabel": "regime evaluator",
+      "parent": "python",
+      "sources": [
+        {
+          "path": "python-worker/app/intelligence"
+        }
+      ]
+    }
+  ]
+}

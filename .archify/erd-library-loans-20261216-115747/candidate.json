@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Library Loans Schema",
+    "locale": "en",
+    "output": ".archify/erd-library-loans-20261216-115747/library-loans.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "grid", "gapY": 38, "gapX": 72 },
+  "entities": [
+    {
+      "id": "author", "label": "author", "tag": "catalog", "row": 0, "col": 0,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "name", "type": "varchar(160)" },
+        { "name": "born_year", "type": "int" }
+      ]
+    },
+    {
+      "id": "book", "label": "book", "tag": "catalog", "row": 0, "col": 1,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "isbn", "type": "varchar(20)", "key": "uk" },
+        { "name": "title", "type": "varchar(255)" },
+        { "name": "author_id", "type": "bigint", "key": "fk", "references": "author.id" },
+        { "name": "published_year", "type": "int" },
+        { "name": "copies", "type": "int" }
+      ]
+    },
+    {
+      "id": "member", "label": "member", "tag": "members", "row": 1, "col": 0,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "email", "type": "varchar(255)", "key": "uk" },
+        { "name": "full_name", "type": "varchar(160)" },
+        { "name": "joined_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "loan", "label": "loan", "tag": "loans", "row": 1, "col": 1,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "book_id", "type": "bigint", "key": "fk", "references": "book.id" },
+        { "name": "member_id", "type": "bigint", "key": "fk", "references": "member.id" },
+        { "name": "loaned_at", "type": "timestamptz" },
+        { "name": "due_at", "type": "timestamptz" },
+        { "name": "returned_at", "type": "timestamptz" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "id": "book-author", "from": "book", "to": "author", "label": "written by", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "loan-book", "from": "loan", "to": "book", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "loan-member", "from": "loan", "to": "member", "fromCardinality": "many", "toCardinality": "one" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Keys", "items": ["isbn and email are unique per row", "loan carries book_id and member_id foreign keys"] },
+    { "dot": "emerald", "title": "Reading", "items": ["A loan joins one book to one member until returned_at is set"] }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "class",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\candidate.json",
+    "sha256": "27b29e089efbafc7471fbd9c1f5ef44f63b22f518a577661ef1fb3afbd4234a1",
+    "bytes": 8031
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\backend-services.html",
+    "sha256": "178720f6de106295c3cd304cc4a239c68965bcd91ff551c2f9173fb5d002679f",
+    "bytes": 953487
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\review-4\\backend-services.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\review-4\\backend-services.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\review-4\\backend-services.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ca5560a1c22ff07905455c6118661b77d3249758",
+    "count": 12
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8768,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "03e1a90f-5bdf-449e-a0da-2f63998d195c",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\code-analysis-tih-20261216-121341\\.analysis-input-5a8cb32d590351f9b993f31b.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\code-analysis-tih-20261216-121341\\architecture.html",
+  "specification": {
+    "sha256": "9c6fa51ee4e0fc3cf6bed695eb7c55ca8a53c3eab1d439bf869800a350842eb3",
+    "bytes": 4197
+  },
+  "artifact": {
+    "sha256": "da7e76632ce705ebedb9d645699fd1a3db36c9d767da983fa9275591b8375db0",
+    "bytes": 954442
+  }
+}

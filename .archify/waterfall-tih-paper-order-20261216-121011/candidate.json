@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "TIH Paper Order Request (illustrative timing)",
+    "output": ".archify/waterfall-tih-paper-order-20261216-121011/paper-order-waterfall.html",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": { "url": "https://localhost/quant-trading-engine.git", "link_mode": "local-only", "revision": "ca5560a1c22ff07905455c6118661b77d3249758" }
+  },
+  "spans": [
+    { "id": "request", "name": "POST /api/paper/orders", "service": "core-api", "start": 0, "end": 280, "detail": "Illustrative total; nested spans overlap and are not summed.", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperTradingController.java", "line": 52, "end_line": 58 }] },
+    { "id": "jwt", "name": "Verify JWT", "service": "security", "start": 0, "duration": 12, "parent": "request", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/security/JwtAuthenticationFilter.java", "line": 28, "end_line": 37 }] },
+    { "id": "validate", "name": "Validate order + idempotency", "service": "paper", "start": 12, "duration": 18, "parent": "request", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 122, "end_line": 168 }] },
+    { "id": "refprice", "name": "Reference price lookup", "service": "paper", "start": 30, "duration": 25, "parent": "request", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 170, "end_line": 173 }] },
+    { "id": "margin", "name": "Reduce-only + margin check", "service": "paper", "start": 55, "duration": 15, "parent": "request", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 175, "end_line": 194 }] },
+    { "id": "risk", "name": "Risk discipline gate", "service": "risk", "start": 70, "duration": 85, "parent": "request", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 240, "end_line": 259 }, { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 283, "end_line": 305 }] },
+    { "id": "insert", "name": "Insert PENDING order", "service": "postgres", "start": 155, "duration": 25, "parent": "request", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 203, "end_line": 210 }] },
+    { "id": "fill", "name": "Execute immediate fill", "service": "paper", "start": 180, "duration": 75, "parent": "request", "detail": "Only when MARKET or marketable LIMIT/STOP; executeOrderFill updates order to FILLED.", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 212, "end_line": 228 }] },
+    { "id": "persist", "name": "Write fill + balances", "service": "postgres", "start": 220, "duration": 30, "parent": "fill", "detail": "Inside executeOrderFill: position, balance, order status and fill insert.", "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 488, "end_line": 495 }] }
+  ]
+}

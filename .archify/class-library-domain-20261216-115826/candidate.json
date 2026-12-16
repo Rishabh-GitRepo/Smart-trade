@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Library Lending Types",
+    "output": ".archify/class-library-domain-20261216-115826/library-domain.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "layout": { "mode": "grid" },
+  "types": [
+    {
+      "id": "loan_service", "label": "LoanService", "kind": "class",
+      "sublabel": "Handles borrowing and returns", "row": 0, "col": 0,
+      "attributes": [
+        { "name": "catalog", "type": "Lendable", "visibility": "private" }
+      ],
+      "methods": [
+        { "name": "borrow", "parameters": "member: Member, item: Lendable", "returns": "Loan", "visibility": "public" },
+        { "name": "returnItem", "parameters": "loan: Loan", "returns": "void", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "lendable", "label": "Lendable", "kind": "interface",
+      "sublabel": "Anything a member can borrow", "row": 0, "col": 1,
+      "methods": [
+        { "name": "isAvailable", "returns": "boolean", "visibility": "public", "abstract": true }
+      ]
+    },
+    {
+      "id": "book", "label": "Book", "kind": "class",
+      "sublabel": "A lendable catalogue item", "row": 1, "col": 0,
+      "attributes": [
+        { "name": "isbn", "type": "string", "visibility": "private" },
+        { "name": "copiesAvailable", "type": "int", "visibility": "private" }
+      ],
+      "methods": [
+        { "name": "isAvailable", "returns": "boolean", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "member", "label": "Member", "kind": "class",
+      "sublabel": "A registered borrower", "row": 1, "col": 1,
+      "attributes": [
+        { "name": "id", "type": "MemberId", "visibility": "private" },
+        { "name": "name", "type": "string", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "loan", "label": "Loan", "kind": "class",
+      "sublabel": "One borrowing record", "row": 1, "col": 2,
+      "attributes": [
+        { "name": "dueAt", "type": "Date", "visibility": "private" },
+        { "name": "returnedAt", "type": "Date", "visibility": "private" }
+      ],
+      "methods": [
+        { "name": "isOverdue", "returns": "boolean", "visibility": "public" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "id": "service_uses", "from": "loan_service", "to": "lendable", "kind": "dependency", "label": "borrows through" },
+    { "id": "book_lendable", "from": "book", "to": "lendable", "kind": "realization" },
+    { "id": "service_creates", "from": "loan_service", "to": "loan", "kind": "dependency", "label": "creates" },
+    { "id": "loan_book", "from": "loan", "to": "book", "kind": "association", "label": "of book" },
+    { "id": "loan_member", "from": "loan", "to": "member", "kind": "association", "label": "to member" }
+  ]
+}

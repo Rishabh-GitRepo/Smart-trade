@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ed3abf9c-89d6-4686-a8a9-c919294cc6e8",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115515\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115515\\food-delivery.html",
+  "specification": {
+    "sha256": "30d888172b5a88dd7a759b1a92f58af1742501db11975b6b3faaa6cb5ab87e1b",
+    "bytes": 3039
+  },
+  "artifact": {
+    "sha256": "d79de3c9771ace86f0b881888338ddfc5b61c082e86fae332134f8724933dfab",
+    "bytes": 949535
+  }
+}

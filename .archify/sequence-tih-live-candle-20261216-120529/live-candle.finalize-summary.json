@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\candidate.json",
+    "sha256": "6ec0a980a8f724a3c36a8db55571b6b6fd12fb255f17667edb5af1214abb5ca2",
+    "bytes": 4713
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+    "sha256": "9050b47bea40398067859c1eea612029db29dc1a32b993d930da34a47d66ff2e",
+    "bytes": 934794
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"Ingest + publish\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "theme": "light"
+        },
+        "diagramType": "sequence"
+      },
+      "evidence": {
+        "label": "Ingest + publish",
+        "role": "sequence-segment",
+        "owner": "0",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 1,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 62,
+              "top": 119.87,
+              "right": 148.37,
+              "bottom": 131.81
+            },
+            "kind": "overlap",
+            "competitor": "node:binance",
+            "box": {
+              "left": 62,
+              "top": 72,
+              "right": 171,
+              "bottom": 132
+            },
+            "overlapWidth": 86.37,
+            "overlapHeight": 11.94
+          }
+        ]
+      },
+      "supportedFixes": [
+        "shorten the segment caption or adjust its range so the title clears the participant cards, deliver the updated source, and rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"Ingest + publish\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+        "viewport": {
+          "width": 1600,
+          "height": 1000,
+          "theme": "light"
+        },
+        "diagramType": "sequence"
+      },
+      "evidence": {
+        "label": "Ingest + publish",
+        "role": "sequence-segment",
+        "owner": "0",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 1,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 62,
+              "top": 119.59,
+              "right": 148.39,
+              "bottom": 131.69
+            },
+            "kind": "overlap",
+            "competitor": "node:binance",
+            "box": {
+              "left": 62,
+              "top": 72,
+              "right": 171,
+              "bottom": 132
+            },
+            "overlapWidth": 86.39,
+            "overlapHeight": 12.1
+          }
+        ]
+      },
+      "supportedFixes": [
+        "shorten the segment caption or adjust its range so the title clears the participant cards, deliver the updated source, and rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"Ingest + publish\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "theme": "light"
+        },
+        "diagramType": "sequence"
+      },
+      "evidence": {
+        "label": "Ingest + publish",
+        "role": "sequence-segment",
+        "owner": "0",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 1,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 62,
+              "top": 119.67,
+              "right": 148.41,
+              "bottom": 131.67
+            },
+            "kind": "overlap",
+            "competitor": "node:binance",
+            "box": {
+              "left": 62,
+              "top": 72,
+              "right": 171,
+              "bottom": 132
+            },
+            "overlapWidth": 86.41,
+            "overlapHeight": 12
+          }
+        ]
+      },
+      "supportedFixes": [
+        "shorten the segment caption or adjust its range so the title clears the participant cards, deliver the updated source, and rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"Ingest + publish\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+        "viewport": {
+          "width": 2048,
+          "height": 1320,
+          "theme": "light"
+        },
+        "diagramType": "sequence"
+      },
+      "evidence": {
+        "label": "Ingest + publish",
+        "role": "sequence-segment",
+        "owner": "0",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 1,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 62,
+              "top": 119.67,
+              "right": 148.41,
+              "bottom": 131.67
+            },
+            "kind": "overlap",
+            "competitor": "node:binance",
+            "box": {
+              "left": 62,
+              "top": 72,
+              "right": 171,
+              "bottom": 132
+            },
+            "overlapWidth": 86.41,
+            "overlapHeight": 12
+          }
+        ]
+      },
+      "supportedFixes": [
+        "shorten the segment caption or adjust its range so the title clears the participant cards, deliver the updated source, and rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"Ingest + publish\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "theme": "dark"
+        },
+        "diagramType": "sequence"
+      },
+      "evidence": {
+        "label": "Ingest + publish",
+        "role": "sequence-segment",
+        "owner": "0",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 1,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 62,
+              "top": 119.87,
+              "right": 148.37,
+              "bottom": 131.81
+            },
+            "kind": "overlap",
+            "competitor": "node:binance",
+            "box": {
+              "left": 62,
+              "top": 72,
+              "right": 171,
+              "bottom": 132
+            },
+            "overlapWidth": 86.37,
+            "overlapHeight": 11.94
+          }
+        ]
+      },
+      "supportedFixes": [
+        "shorten the segment caption or adjust its range so the title clears the participant cards, deliver the updated source, and rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"Ingest + publish\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+        "viewport": {
+          "width": 2048,
+          "height": 1320,
+          "theme": "dark"
+        },
+        "diagramType": "sequence"
+      },
+      "evidence": {
+        "label": "Ingest + publish",
+        "role": "sequence-segment",
+        "owner": "0",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 1,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 62,
+              "top": 119.67,
+              "right": 148.41,
+              "bottom": 131.67
+            },
+            "kind": "overlap",
+            "competitor": "node:binance",
+            "box": {
+              "left": 62,
+              "top": 72,
+              "right": 171,
+              "bottom": 132
+            },
+            "overlapWidth": 86.41,
+            "overlapHeight": 12
+          }
+        ]
+      },
+      "supportedFixes": [
+        "shorten the segment caption or adjust its range so the title clears the participant cards, deliver the updated source, and rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 6,
+    "shown": 6,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11487,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

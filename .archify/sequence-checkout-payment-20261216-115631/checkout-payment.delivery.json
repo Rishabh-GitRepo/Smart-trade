@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5b22fad7-1147-4fca-b90d-561b9aada1b3",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-checkout-payment-20261216-115631\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-checkout-payment-20261216-115631\\checkout-payment.html",
+  "specification": {
+    "sha256": "503cf559002a2cf9aa7d729fc6aaa0223173c97cdbe13b010ad54581e69c3fb4",
+    "bytes": 2807
+  },
+  "artifact": {
+    "sha256": "06d2395d883c76c0229efe773b79d3da6aa13b60df7e25bc12bb91e5bc18fbc9",
+    "bytes": 934704
+  }
+}

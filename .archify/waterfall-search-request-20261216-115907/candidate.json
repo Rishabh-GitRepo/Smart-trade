@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Search Request Execution",
+    "output": ".archify/waterfall-search-request-20261216-115907/search-request.html",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "spans": [
+    { "id": "request", "name": "GET /search", "service": "search-api", "start": 0, "end": 900, "detail": "Parent of every step below; its duration is not added to theirs." },
+    { "id": "auth", "name": "Check session", "service": "identity", "start": 0, "duration": 80, "parent": "request" },
+    { "id": "rewrite", "name": "Rewrite query", "service": "search-api", "start": 80, "duration": 140, "parent": "request" },
+    { "id": "index", "name": "Search index", "service": "index-service", "start": 220, "duration": 380, "parent": "request" },
+    { "id": "ranking", "name": "Rank results", "service": "search-api", "start": 600, "duration": 180, "parent": "request" },
+    { "id": "render", "name": "Render results", "service": "web", "start": 780, "duration": 120, "parent": "request" }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "tree",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\candidate.json",
+    "sha256": "f3b21b4d0430641fff66e8c39b6e56fab98bbb108e9ee60b78d575e2264154e9",
+    "bytes": 2803
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.html",
+    "sha256": "e2fa8f93fcfb69221fe4fa0a612f3e576e819ebd89bda9d23992a201816eb3c2",
+    "bytes": 947865
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"TradeIntelligence Hub\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.html",
+        "viewport": {
+          "width": 2048,
+          "height": 1320,
+          "theme": "light"
+        },
+        "diagramType": "tree",
+        "nodeId": "root"
+      },
+      "evidence": {
+        "label": "TradeIntelligence Hub",
+        "role": "node-title",
+        "owner": "root",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 2,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 50.93,
+              "top": 109.06,
+              "right": 190.07,
+              "bottom": 128.31
+            },
+            "kind": "overlap",
+            "competitor": "own-line",
+            "box": {
+              "left": 98.76,
+              "top": 92.06,
+              "right": 142.24,
+              "bottom": 111.31
+            },
+            "overlapWidth": 43.49,
+            "overlapHeight": 2.25,
+            "competitorLabel": "TradeIntelligence Hub",
+            "competitorLine": 1
+          }
+        ]
+      },
+      "supportedFixes": [
+        "increase layout.nodeW or layout.nodeMaxW, or shorten the label or sublabel of node \"root\" to clear its markers, deliver the updated source, and rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/primary-label-collision",
+      "severity": "error",
+      "message": "Label \"TradeIntelligence Hub\" spills outside its bounds or overlaps other rendered content.",
+      "subject": {
+        "artifact": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.html",
+        "viewport": {
+          "width": 2048,
+          "height": 1320,
+          "theme": "dark"
+        },
+        "diagramType": "tree",
+        "nodeId": "root"
+      },
+      "evidence": {
+        "label": "TradeIntelligence Hub",
+        "role": "node-title",
+        "owner": "root",
+        "qualityProfile": "showcase",
+        "collisions": [
+          {
+            "line": 2,
+            "coordinateUnit": "svg",
+            "rect": {
+              "left": 50.93,
+              "top": 109.06,
+              "right": 190.07,
+              "bottom": 128.31
+            },
+            "kind": "overlap",
+            "competitor": "own-line",
+            "box": {
+              "left": 98.76,
+              "top": 92.06,
+              "right": 142.24,
+              "bottom": 111.31
+            },
+            "overlapWidth": 43.49,
+            "overlapHeight": 2.25,
+            "competitorLabel": "TradeIntelligence Hub",
+            "competitorLine": 1
+          }
+        ]
+      },
+      "supportedFixes": [
+        "increase layout.nodeW or layout.nodeMaxW, or shorten the label or sublabel of node \"root\" to clear its markers, deliver the updated source, and rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 2,
+    "shown": 2,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6817,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

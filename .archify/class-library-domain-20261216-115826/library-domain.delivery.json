@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9c3d740c-55bb-486f-8e9a-3fcd4628564f",
+  "status": "current",
+  "command": "deliver",
+  "type": "class",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-library-domain-20261216-115826\\library-domain.html",
+  "specification": {
+    "sha256": "1f4e3929ad5ddf4d1383d049d2fa8317f2befee4f8a73d6958df3300b39726e8",
+    "bytes": 2767
+  },
+  "artifact": {
+    "sha256": "3ff3f21168f836a82f5a63374147cf7c95ebf965af57567f76f3b61eba2cda13",
+    "bytes": 942138
+  }
+}

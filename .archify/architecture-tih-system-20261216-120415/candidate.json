@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TIH — Trade Intelligence Hub System",
+    "output": ".archify/architecture-tih-system-20261216-120415/tih-system.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": { "url": "https://localhost/quant-trading-engine.git", "link_mode": "local-only", "revision": "ca5560a1c22ff07905455c6118661b77d3249758" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "web-ui",
+      "type": "frontend",
+      "label": "Web UI",
+      "sublabel": "React + lightweight-charts",
+      "sources": [
+        { "path": "frontend/src/services/apiClient.ts", "line": 527, "end_line": 545 },
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 71, "end_line": 93 },
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 147, "end_line": 205 }
+      ]
+    },
+    {
+      "id": "core-api",
+      "type": "backend",
+      "label": "Core API",
+      "sublabel": "Spring Boot · :8080",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/TihCoreApplication.java", "line": 8, "end_line": 18 },
+        { "path": "backend-api/src/main/java/com/tih/core/ws/WebSocketConfig.java", "line": 24, "end_line": 27 },
+        { "path": "backend-api/src/main/java/com/tih/core/market/MarketDataController.java", "line": 42, "end_line": 62 }
+      ]
+    },
+    {
+      "id": "risk",
+      "type": "security",
+      "label": "Risk & Discipline Engine",
+      "sublabel": "questionnaire · kill switch · cooldown",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 136, "end_line": 208 },
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 216, "end_line": 350 },
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 358, "end_line": 375 }
+      ]
+    },
+    {
+      "id": "paper",
+      "type": "backend",
+      "label": "Paper Trading Ledger",
+      "sublabel": "simulated fills · BigDecimal",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 196, "end_line": 232 },
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 397, "end_line": 501 }
+      ]
+    },
+    {
+      "id": "quant-worker",
+      "type": "backend",
+      "label": "Quant Worker",
+      "sublabel": "FastAPI · :8090",
+      "sources": [
+        { "path": "python-worker/app/main.py", "line": 37, "end_line": 37 },
+        { "path": "python-worker/app/config.py", "line": 4, "end_line": 8 },
+        { "path": "backend-api/src/main/resources/application.yml", "line": 57, "end_line": 59 }
+      ]
+    },
+    {
+      "id": "binance",
+      "type": "external",
+      "label": "Binance Futures",
+      "sublabel": "REST + WebSocket streams",
+      "sources": [
+        { "path": "python-worker/app/market/binance_ws.py", "line": 15, "end_line": 27 },
+        { "path": "python-worker/app/market/binance_rest.py", "line": 44, "end_line": 55 }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "127.0.0.1:5432 · tih_db",
+      "sources": [
+        { "path": "backend-api/src/main/resources/application.yml", "line": 9, "end_line": 13 }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "127.0.0.1:6379 · pub/sub + risk keys",
+      "sources": [
+        { "path": "backend-api/src/main/resources/application.yml", "line": 28, "end_line": 33 },
+        { "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java", "line": 22, "end_line": 48 },
+        { "path": "python-worker/app/market/binance_ws.py", "line": 129, "end_line": 134 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Native Windows localhost runtime",
+      "wraps": ["core-api", "risk", "paper", "quant-worker", "postgres", "redis"]
+    }
+  ],
+  "connections": [
+    { "id": "ui-rest", "from": "web-ui", "to": "core-api", "label": "REST · JWT", "variant": "emphasis" },
+    { "id": "ui-ws", "from": "web-ui", "to": "core-api", "label": "WS /ws/market relay", "variant": "dashed" },
+    { "id": "api-paper", "from": "core-api", "to": "paper", "label": "paper orders" },
+    { "id": "paper-risk", "from": "paper", "to": "risk", "label": "validate exposure", "variant": "security" },
+    { "id": "api-worker", "from": "core-api", "to": "quant-worker", "label": "internal token HTTP" },
+    { "id": "worker-binance", "from": "quant-worker", "to": "binance", "label": "REST + WS streams", "variant": "emphasis" },
+    { "id": "api-postgres", "from": "core-api", "to": "postgres", "label": "JDBC · Flyway" },
+    { "id": "worker-postgres", "from": "quant-worker", "to": "postgres", "label": "upsert candles + funding" },
+    { "id": "worker-redis", "from": "quant-worker", "to": "redis", "label": "publish frames · tick cache", "variant": "emphasis" },
+    { "id": "api-redis", "from": "core-api", "to": "redis", "label": "subscribe · kill switch/cooldown" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Modular monolith + sidecar",
+      "items": [
+        "Spring Boot core-api owns auth, risk, paper ledger, market read API and WebSocket fan-out",
+        "Python worker owns market ingestion, backtesting and intelligence"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Local-first",
+      "items": [
+        "PostgreSQL and Redis run as native Windows services on localhost",
+        "Frontend dev origin is http://localhost:5173 (application.yml:56); Core API calls the worker with X-Internal-Token"
+      ]
+    }
+  ]
+}

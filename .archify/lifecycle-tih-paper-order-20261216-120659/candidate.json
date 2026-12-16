@@ -1,0 +1,218 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "TIH Paper Order & Position Lifecycle",
+    "output": ".archify/lifecycle-tih-paper-order-20261216-120659/paper-order-lifecycle.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "link_mode": "local-only",
+      "revision": "ca5560a1c22ff07905455c6118661b77d3249758"
+    }
+  },
+  "mainPath": [
+    "risk_gate",
+    "pending",
+    "filled",
+    "open",
+    "closed"
+  ],
+  "states": [
+    {
+      "id": "risk_gate",
+      "type": "decision",
+      "label": "Pre-trade Checks",
+      "sublabel": "price · margin · risk gate",
+      "tag": "guard",
+      "step": "01",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 162,
+          "end_line": 201
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 216,
+          "end_line": 232
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 240,
+          "end_line": 350
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Risk Rejected",
+      "sublabel": "throws pre-insert",
+      "tag": "terminal",
+      "step": "R",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 284,
+          "end_line": 305
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 458,
+          "end_line": 475
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Order PENDING",
+      "sublabel": "resting LIMIT/STOP",
+      "tag": "awaiting",
+      "step": "02",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 203,
+          "end_line": 232
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Order CANCELLED",
+      "sublabel": "PENDING only",
+      "tag": "terminal",
+      "step": "C",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 239,
+          "end_line": 247
+        }
+      ]
+    },
+    {
+      "id": "filled",
+      "type": "active",
+      "label": "Order FILLED",
+      "sublabel": "fill persisted",
+      "tag": "filled",
+      "step": "03",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 488,
+          "end_line": 495
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "type": "active",
+      "label": "Position OPEN",
+      "sublabel": "marked · SL/TP armed",
+      "tag": "running",
+      "step": "04",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 422,
+          "end_line": 448
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 362,
+          "end_line": 395
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "type": "success",
+      "label": "Position CLOSED",
+      "sublabel": "manual or SL/TP",
+      "tag": "terminal",
+      "step": "05",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 463,
+          "end_line": 500
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 376,
+          "end_line": 390
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "risk-rejected",
+      "from": "risk_gate",
+      "to": "rejected",
+      "label": "reject",
+      "variant": "security"
+    },
+    {
+      "id": "risk-pending",
+      "from": "risk_gate",
+      "to": "pending",
+      "label": "pass"
+    },
+    {
+      "id": "pending-filled",
+      "from": "pending",
+      "to": "filled",
+      "label": "fill"
+    },
+    {
+      "id": "pending-cancelled",
+      "from": "pending",
+      "to": "cancelled",
+      "label": "cancel"
+    },
+    {
+      "id": "filled-open",
+      "from": "filled",
+      "to": "open",
+      "label": "upsert"
+    },
+    {
+      "id": "open-closed",
+      "from": "open",
+      "to": "closed",
+      "label": "close"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Persisted statuses",
+      "items": [
+        "orders.status moves PENDING -> FILLED or CANCELLED; positions.status moves OPEN -> CLOSED",
+        "Risk rejection throws before insertOrder, so no rejected order row exists; audit event RISK_ORDER_REJECTED is recorded"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Close side effects",
+      "items": [
+        "Closing a position triggers consecutive-loss cooldown evaluation and auto-creates a journal draft",
+        "Partial reductions keep the position OPEN; an opposing fill larger than the position closes it and opens a flipped position"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Account-level risk state",
+      "items": [
+        "Kill switch and cooldown live on the account (Redis key plus DB mirror for kill switch) and gate new exposure; they are not order statuses"
+      ]
+    }
+  ]
+}

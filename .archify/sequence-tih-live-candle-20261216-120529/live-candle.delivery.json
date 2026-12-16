@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ab4cebbc-6a7d-40f7-9a32-548e75cc729e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+  "specification": {
+    "sha256": "7a4bfd136cf69c27bc4a213c1e161ffa86dcf9c849591abd26cabab180f5f86d",
+    "bytes": 5110
+  },
+  "artifact": {
+    "sha256": "fe47ecb318b7e7fa43c3560e03f546893f6496c46c30dcd180a253add2cf1ccc",
+    "bytes": 936255
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c98e5a8c-4751-4c4d-a47b-381d36e25dac",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-delivery-order-20261216-115728\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-delivery-order-20261216-115728\\delivery-order.html",
+  "specification": {
+    "sha256": "98aa185196e8a6d5abc7f7a6a14d0cbd079366b031c6d8fbfa290e8af0bf5d89",
+    "bytes": 2991
+  },
+  "artifact": {
+    "sha256": "6cefeda37da93b2866d07c72234d9c20b797ad0dd50fda9c76b14c3e5eb6f1bd",
+    "bytes": 945333
+  }
+}

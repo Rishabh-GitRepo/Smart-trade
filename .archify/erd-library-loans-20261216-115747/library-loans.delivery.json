@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "67bf5281-26ac-4aed-b439-f0ca420a22ae",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-library-loans-20261216-115747\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-library-loans-20261216-115747\\library-loans.html",
+  "specification": {
+    "sha256": "1248dc60a36b6bfe7e32692f18fcfb14ef32cef4f570cf58db65c775cfb41ed2",
+    "bytes": 2603
+  },
+  "artifact": {
+    "sha256": "750e19312e50bc821b37a5726c014cf571b352f1502f1fb059adf39291d7a419",
+    "bytes": 946017
+  }
+}

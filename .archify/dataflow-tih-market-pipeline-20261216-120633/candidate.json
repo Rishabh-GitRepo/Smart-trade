@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "TIH Market Data Flow",
+    "output": ".archify/dataflow-tih-market-pipeline-20261216-120633/market-pipeline.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": { "url": "https://localhost/quant-trading-engine.git", "link_mode": "local-only", "revision": "ca5560a1c22ff07905455c6118661b77d3249758" }
+  },
+  "stages": [
+    { "label": "Sources" },
+    { "label": "Ingest" },
+    { "label": "Store" },
+    { "label": "Relay & Read API" },
+    { "label": "Consume" }
+  ],
+  "nodes": [
+    {
+      "id": "binance-ws",
+      "type": "external",
+      "label": "Binance Futures WS",
+      "sublabel": "kline + markPrice streams",
+      "stage": 0,
+      "row": 0,
+      "tag": "live",
+      "sources": [
+        { "path": "python-worker/app/market/binance_ws.py", "line": 15, "end_line": 27 }
+      ]
+    },
+    {
+      "id": "binance-rest",
+      "type": "cloud",
+      "label": "Binance Futures REST",
+      "sublabel": "klines + funding rates",
+      "stage": 0,
+      "row": 2,
+      "tag": "history",
+      "sources": [
+        { "path": "python-worker/app/market/binance_rest.py", "line": 44, "end_line": 55 },
+        { "path": "python-worker/app/market/binance_rest.py", "line": 81, "end_line": 106 }
+      ]
+    },
+    {
+      "id": "streamer",
+      "type": "backend",
+      "label": "BinanceWsStreamer",
+      "sublabel": "parse · publish · persist closed",
+      "stage": 1,
+      "row": 0,
+      "tag": "python",
+      "sources": [
+        { "path": "python-worker/app/market/binance_ws.py", "line": 123, "end_line": 138 }
+      ]
+    },
+    {
+      "id": "rest-ingest",
+      "type": "backend",
+      "label": "REST Ingest & Gap Repair",
+      "sublabel": "internal API + reconnect backfill",
+      "stage": 1,
+      "row": 2,
+      "tag": "python",
+      "sources": [
+        { "path": "python-worker/app/main.py", "line": 119, "end_line": 164 },
+        { "path": "python-worker/app/market/binance_ws.py", "line": 140, "end_line": 152 }
+      ]
+    },
+    {
+      "id": "redis-bus",
+      "type": "messagebus",
+      "label": "Redis Pub/Sub + Tick Cache",
+      "sublabel": "tih:pubsub:candles:* · tih:tick:*",
+      "stage": 2,
+      "row": 0,
+      "tag": "live",
+      "sources": [
+        { "path": "python-worker/app/market/binance_ws.py", "line": 129, "end_line": 134 },
+        { "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java", "line": 46, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "candles · funding · gap logs",
+      "stage": 2,
+      "row": 2,
+      "tag": "durable",
+      "sources": [
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 24, "end_line": 38 },
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 43, "end_line": 51 },
+        { "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 53, "end_line": 65 }
+      ]
+    },
+    {
+      "id": "core-api",
+      "type": "backend",
+      "label": "Core API",
+      "sublabel": "REST reads + Redis relay",
+      "stage": 3,
+      "row": 0,
+      "tag": "relay & reads",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/market/MarketDataController.java", "line": 42, "end_line": 62 },
+        { "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java", "line": 22, "end_line": 47 }
+      ]
+    },
+    {
+      "id": "chart-ui",
+      "type": "frontend",
+      "label": "Chart UI",
+      "sublabel": "history REST + live /ws/market",
+      "stage": 4,
+      "row": 0,
+      "tag": "React",
+      "sources": [
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 71, "end_line": 93 },
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 147, "end_line": 205 }
+      ]
+    },
+    {
+      "id": "quant-backtester",
+      "type": "backend",
+      "label": "Quant Worker",
+      "sublabel": "backtester + regime analyzer",
+      "stage": 4,
+      "row": 2,
+      "tag": "research",
+      "sources": [
+        { "path": "python-worker/app/main.py", "line": 247, "end_line": 271 },
+        { "path": "python-worker/app/main.py", "line": 358, "end_line": 388 }
+      ]
+    }
+  ],
+  "flows": [
+    { "id": "ws-streamer", "from": "binance-ws", "to": "streamer", "label": "kline + markPrice frames", "variant": "emphasis" },
+    { "id": "rest-ingest", "from": "binance-rest", "to": "rest-ingest", "label": "fetch klines / funding", "variant": "default" },
+    { "id": "streamer-redis", "from": "streamer", "to": "redis-bus", "label": "publish events · set tick cache", "variant": "emphasis" },
+    { "id": "streamer-postgres", "from": "streamer", "to": "postgres", "label": "upsert closed candles", "variant": "emphasis" },
+    { "id": "rest-postgres", "from": "rest-ingest", "to": "postgres", "label": "upsert history · gap logs", "variant": "default" },
+    { "id": "redis-core", "from": "redis-bus", "to": "core-api", "label": "pattern subscribe", "variant": "emphasis" },
+    { "id": "postgres-core", "from": "postgres", "to": "core-api", "label": "candles · funding reads", "variant": "default" },
+    { "id": "core-chart", "from": "core-api", "to": "chart-ui", "label": "REST history + WS relay", "variant": "emphasis" },
+    { "id": "postgres-quant", "from": "postgres", "to": "quant-backtester", "label": "load_bars_from_postgres", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Live path",
+      "items": [
+        "Worker publishes every kline/markPrice frame to Redis and caches the latest tick; closed candles are upserted to PostgreSQL"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "History and research",
+      "items": [
+        "REST ingest and gap repair populate PostgreSQL; Core API serves authenticated candle/funding reads while Quant Worker loads bars directly from PostgreSQL"
+      ]
+    }
+  ]
+}

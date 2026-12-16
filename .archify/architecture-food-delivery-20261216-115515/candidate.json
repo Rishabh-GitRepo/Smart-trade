@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Food Delivery Platform",
+    "output": ".archify/architecture-food-delivery-20261216-115515/food-delivery.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "customer", "type": "external", "label": "Customer App", "sublabel": "iOS Â· Android" },
+    { "id": "gateway", "type": "cloud", "label": "API Gateway", "sublabel": "HTTPS" },
+    { "id": "order-svc", "type": "backend", "label": "Order Service", "sublabel": "orders Â· checkout" },
+    { "id": "restaurant-svc", "type": "backend", "label": "Restaurant Service", "sublabel": "menus Â· availability" },
+    { "id": "payment", "type": "security", "label": "Payment Provider", "sublabel": "card payments", "tag": "PCI-scoped" },
+    { "id": "orders-db", "type": "database", "label": "Orders DB", "sublabel": "PostgreSQL" },
+    { "id": "queue", "type": "messagebus", "label": "Order Events", "sublabel": "job queue" },
+    { "id": "kitchen", "type": "backend", "label": "Kitchen Display", "sublabel": "prep screens" },
+    { "id": "courier", "type": "external", "label": "Courier App", "sublabel": "GPS updates" },
+    { "id": "notify", "type": "backend", "label": "Notification Service", "sublabel": "push Â· SMS" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Delivery platform", "wraps": ["gateway", "order-svc", "restaurant-svc", "orders-db", "queue", "kitchen", "notify"] }
+  ],
+  "connections": [
+    { "id": "customer-to-gateway", "from": "customer", "to": "gateway", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "gateway-place-order", "from": "gateway", "to": "order-svc", "label": "place order" },
+    { "id": "gateway-browse-menu", "from": "gateway", "to": "restaurant-svc", "label": "browse menu" },
+    { "id": "order-check-menu", "from": "order-svc", "to": "restaurant-svc", "label": "check menu" },
+    { "id": "order-charge", "from": "order-svc", "to": "payment", "label": "charge card", "variant": "security" },
+    { "id": "order-store", "from": "order-svc", "to": "orders-db", "label": "SQL" },
+    { "id": "order-publish", "from": "order-svc", "to": "queue", "label": "publish event", "variant": "dashed" },
+    { "id": "queue-to-kitchen", "from": "queue", "to": "kitchen", "label": "new order", "variant": "dashed" },
+    { "id": "kitchen-ready", "from": "kitchen", "to": "courier", "label": "food ready", "variant": "dashed" },
+    { "id": "courier-location", "from": "courier", "to": "order-svc", "label": "GPS ping" },
+    { "id": "order-notify", "from": "order-svc", "to": "notify", "label": "status update", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Ordering path", "items": ["Customer orders through the API gateway", "Order Service stores the order and charges the card"] },
+    { "dot": "cyan", "title": "Fulfilment", "items": ["Kitchen receives new orders from the event queue", "Courier GPS pings feed live order status"] }
+  ]
+}
+

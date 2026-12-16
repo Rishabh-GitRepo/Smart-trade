@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b14c537a-9b29-4009-82a2-77dcaa8b8e09",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-repo-20261216-120818\\tih-repo.html",
+  "specification": {
+    "sha256": "5b009e1b783cdb801b80659ee86d140fac4dfb098e4e6e93e4ccd600638742ae",
+    "bytes": 3818
+  },
+  "artifact": {
+    "sha256": "1dff7cd0b1a6f684da78977bba70b0e4f2d5f37bcf41de05c52777a5e2b09b24",
+    "bytes": 947567
+  }
+}

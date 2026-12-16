@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b6f2aa55-2a81-43b1-9df7-76e82bea0eeb",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-tih-paper-order-20261216-120507\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-tih-paper-order-20261216-120507\\paper-order.html",
+  "specification": {
+    "sha256": "938cd369abaaf75d78eec872c58b0b6e01962f0e3444005ace882f47858b5db3",
+    "bytes": 5757
+  },
+  "artifact": {
+    "sha256": "c49d066fb5f86483eb1017ef38b946d026a592572aad7a12ba03c504f7e6113d",
+    "bytes": 941577
+  }
+}

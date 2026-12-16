@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "App Launch Morning",
+    "output": ".archify/timeline-app-launch-20261216-115846/app-launch.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Kolkata",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "lanes": [
+    { "id": "build", "label": "Build" },
+    { "id": "launch", "label": "Launch" },
+    { "id": "support", "label": "Support" }
+  ],
+  "events": [
+    { "id": "freeze", "at": "2026-12-16T09:00:00+05:30", "title": "Code freeze", "detail": "No new changes; release candidate is sealed.", "lane": "build", "kind": "change" },
+    { "id": "tests", "at": "2026-12-16T09:25:00+05:30", "title": "Final checks pass", "detail": "Smoke tests green on staging.", "lane": "build", "kind": "action" },
+    { "id": "launch", "at": "2026-12-16T10:00:00+05:30", "title": "Public launch", "detail": "New version goes live to all users.", "lane": "launch", "kind": "change" },
+    { "id": "reports", "at": "2026-12-16T10:12:00+05:30", "title": "Login reports", "detail": "Users report slow sign-in.", "lane": "support", "kind": "alert" },
+    { "id": "hotfix", "at": "2026-12-16T10:30:00+05:30", "title": "Hotfix shipped", "detail": "Sign-in cache raised; fix deployed.", "lane": "launch", "kind": "action" },
+    { "id": "stable", "at": "2026-12-16T11:00:00+05:30", "title": "Stable again", "detail": "Sign-in back to normal speed.", "lane": "support", "kind": "recovery" }
+  ]
+}

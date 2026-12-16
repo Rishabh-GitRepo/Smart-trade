@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "68775fd6-e235-4a37-a298-e8900f063105",
+  "status": "current",
+  "command": "deliver",
+  "type": "waterfall",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\waterfall-search-request-20261216-115907\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\waterfall-search-request-20261216-115907\\search-request.html",
+  "specification": {
+    "sha256": "516e3038844cd596c4158352e58627d78bcb2426b59c12dc7667d18f37ecf423",
+    "bytes": 1116
+  },
+  "artifact": {
+    "sha256": "4d500cdef31f0d7a3798d434b0de307d4b977f985115de7659cb542ca98bcf63",
+    "bytes": 933193
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "TIH Backend Service Types",
+    "output": ".archify/class-tih-backend-services-20261216-120856/backend-services.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "link_mode": "local-only",
+      "revision": "ca5560a1c22ff07905455c6118661b77d3249758"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "paper_exec",
+      "label": "PaperExecutionService",
+      "kind": "class",
+      "sublabel": "Paper orders, fills, SL/TP",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 32,
+          "end_line": 48
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 122,
+          "end_line": 122
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 308,
+          "end_line": 308
+        }
+      ],
+      "attributes": [
+        {
+          "name": "repository",
+          "type": "PaperRepository",
+          "visibility": "private"
+        },
+        {
+          "name": "redisTemplate",
+          "type": "StringRedisTemplate",
+          "visibility": "private"
+        },
+        {
+          "name": "objectMapper",
+          "type": "ObjectMapper",
+          "visibility": "private"
+        },
+        {
+          "name": "riskService",
+          "type": "RiskDisciplineService",
+          "visibility": "private"
+        },
+        {
+          "name": "journalService",
+          "type": "JournalAnalyticsService",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "placeOrder",
+          "parameters": "userId, req, idempotencyKey",
+          "returns": "PlaceOrderResult",
+          "visibility": "public"
+        },
+        {
+          "name": "onLiveMarketTick",
+          "parameters": "symbol, markPrice",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "label": "RiskDisciplineService",
+      "kind": "class",
+      "sublabel": "Questionnaire, limits, kill switch",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 30,
+          "end_line": 41
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 136,
+          "end_line": 137
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java",
+          "line": 216,
+          "end_line": 221
+        }
+      ],
+      "attributes": [
+        {
+          "name": "riskRepository",
+          "type": "RiskRepository",
+          "visibility": "private"
+        },
+        {
+          "name": "paperRepository",
+          "type": "PaperRepository",
+          "visibility": "private"
+        },
+        {
+          "name": "redisTemplate",
+          "type": "StringRedisTemplate",
+          "visibility": "private"
+        },
+        {
+          "name": "auditLogger",
+          "type": "RiskAuditLogger",
+          "visibility": "private"
+        },
+        {
+          "name": "objectMapper",
+          "type": "ObjectMapper",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "validateExposureOrder",
+          "parameters": "account, req, refPrice, …",
+          "returns": "void",
+          "visibility": "public"
+        },
+        {
+          "name": "submitQuestionnaire",
+          "parameters": "userId, req",
+          "returns": "PreTradeQuestionnaireDto",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "label": "JournalAnalyticsService",
+      "kind": "class",
+      "sublabel": "Auto-journal + portfolio analytics",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/journal/JournalAnalyticsService.java",
+          "line": 32,
+          "end_line": 53
+        }
+      ],
+      "attributes": [
+        {
+          "name": "journalRepository",
+          "type": "JournalRepository",
+          "visibility": "private"
+        },
+        {
+          "name": "paperRepository",
+          "type": "PaperRepository",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "autoCreateEntryForClosedPosition",
+          "parameters": "closedPos: PositionDto",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "paper_repo",
+      "label": "PaperRepository",
+      "kind": "class",
+      "sublabel": "JdbcTemplate persistence",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperRepository.java",
+          "line": 21,
+          "end_line": 35
+        }
+      ],
+      "attributes": [
+        {
+          "name": "jdbc",
+          "type": "NamedParameterJdbcTemplate",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "symbolExists",
+          "parameters": "exchange, symbol",
+          "returns": "boolean",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "redis_sub",
+      "label": "RedisMarketSubscriber",
+      "kind": "class",
+      "sublabel": "Tick -> WS broadcast + paper eval",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java",
+          "line": 17,
+          "end_line": 27
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java",
+          "line": 30,
+          "end_line": 46
+        }
+      ],
+      "methods": [
+        {
+          "name": "marketRedisListenerContainer",
+          "parameters": "factory, streamHandler, paperExec, mapper",
+          "returns": "RedisMessageListenerContainer",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "ws_handler",
+      "label": "MarketStreamHandler",
+      "kind": "class",
+      "sublabel": "Extends TextWebSocketHandler",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/MarketStreamHandler.java",
+          "line": 14,
+          "end_line": 18
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/MarketStreamHandler.java",
+          "line": 35,
+          "end_line": 51
+        }
+      ],
+      "attributes": [
+        {
+          "name": "sessions",
+          "type": "Set<WebSocketSession>",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "broadcast",
+          "parameters": "jsonPayload: String",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "paper-uses-risk",
+      "from": "paper_exec",
+      "to": "risk",
+      "kind": "dependency",
+      "label": "validates via"
+    },
+    {
+      "id": "paper-uses-journal",
+      "from": "paper_exec",
+      "to": "journal",
+      "kind": "dependency",
+      "label": "auto-journals via"
+    },
+    {
+      "id": "paper-uses-repo",
+      "from": "paper_exec",
+      "to": "paper_repo",
+      "kind": "association",
+      "label": "persists via"
+    },
+    {
+      "id": "sub-uses-paper",
+      "from": "redis_sub",
+      "to": "paper_exec",
+      "kind": "dependency",
+      "label": "tick eval"
+    },
+    {
+      "id": "sub-uses-handler",
+      "from": "redis_sub",
+      "to": "ws_handler",
+      "kind": "dependency",
+      "label": "broadcasts via"
+    }
+  ]
+}

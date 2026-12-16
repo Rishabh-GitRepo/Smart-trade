@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "de1fdf44-a5c5-470d-8e61-d2b0ccc5ab02",
+  "status": "current",
+  "command": "deliver",
+  "type": "class",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\backend-services.html",
+  "specification": {
+    "sha256": "27b29e089efbafc7471fbd9c1f5ef44f63b22f518a577661ef1fb3afbd4234a1",
+    "bytes": 8031
+  },
+  "artifact": {
+    "sha256": "178720f6de106295c3cd304cc4a239c68965bcd91ff551c2f9173fb5d002679f",
+    "bytes": 953487
+  }
+}

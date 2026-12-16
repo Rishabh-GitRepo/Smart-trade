@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d7db4cff-7e78-4ffe-b10b-96da5ef405d1",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-smart-home-20261216-115808\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-smart-home-20261216-115808\\smart-home.html",
+  "specification": {
+    "sha256": "b3c860650384d901a4b0a19f85076f5418ef22316e0d7e6e7adca630699ed3a3",
+    "bytes": 1109
+  },
+  "artifact": {
+    "sha256": "f1e5f3d074fe5eaed3bacaf19b5272b0205e825764bb471044ac70aeca8a16d6",
+    "bytes": 939993
+  }
+}

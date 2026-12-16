@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-paper-order-20261216-120659\\candidate.json",
+    "sha256": "bf59e4edd5459bc47652455f4881feb6f1f8e55dd9310e23db43ce1912c206a0",
+    "bytes": 6348
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-paper-order-20261216-120659\\paper-order-lifecycle.html",
+    "sha256": "4b6faa409bcf124908d41e581c579ce76ca481395a0ee05d9c078a974947a31c",
+    "bytes": 942250
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "lifecycle/too-wide",
+      "severity": "error",
+      "message": "The lifecycle is 2988px wide; at 9px text it stays readable on a desktop only up to 1395px. Transition labels or notes widen their main-path gaps.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/mainPath"
+      },
+      "evidence": {
+        "viewBoxWidth": 2988,
+        "budgetPx": 1395,
+        "spineFloorPx": 2988,
+        "mainPathStates": 6,
+        "lowerRowStates": 2,
+        "wideStepLabels": [
+          {
+            "from": "risk_gate",
+            "to": "pending",
+            "label": "risk passed",
+            "excessPx": 496,
+            "widthDriver": "note"
+          },
+          {
+            "from": "requested",
+            "to": "risk_gate",
+            "label": "validate exposure",
+            "excessPx": 409,
+            "widthDriver": "note"
+          },
+          {
+            "from": "filled",
+            "to": "open",
+            "label": "position inserted / increased",
+            "excessPx": 140,
+            "widthDriver": "label"
+          },
+          {
+            "from": "pending",
+            "to": "filled",
+            "label": "immediate fill or price tick",
+            "excessPx": 134,
+            "widthDriver": "label"
+          },
+          {
+            "from": "open",
+            "to": "closed",
+            "label": "manual close · SL/TP hit",
+            "excessPx": 110,
+            "widthDriver": "label"
+          }
+        ],
+        "spacingWideners": []
+      },
+      "supportedFixes": [
+        "review the width-driving main-path transition text: \"risk_gate\" -> \"pending\" note (+496px), \"requested\" -> \"risk_gate\" note (+409px), \"filled\" -> \"open\" label (+140px), \"pending\" -> \"filled\" label (+134px), \"open\" -> \"closed\" label (+110px); preserve every condition; shorten wording only, or move complete detail to a card explicitly associated with the same transition; shorter wording may not resolve other layout constraints",
+        "shorten state labels and sublabels",
+        "move secondary phases off mainPath or merge adjacent phases",
+        "split the lifecycle into two diagrams"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-paper-order-20261216-120659\\review-2\\paper-order-lifecycle.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-paper-order-20261216-120659\\review-2\\paper-order-lifecycle.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2410,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-paper-order-20261216-120659\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

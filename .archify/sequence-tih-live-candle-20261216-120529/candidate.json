@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "TIH Live Candle Tick Sequence",
+    "output": ".archify/sequence-tih-live-candle-20261216-120529/live-candle.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "link_mode": "local-only",
+      "revision": "ca5560a1c22ff07905455c6118661b77d3249758"
+    }
+  },
+  "participants": [
+    {
+      "id": "binance",
+      "type": "external",
+      "label": "Binance Futures",
+      "sublabel": "kline + markPrice streams",
+      "sources": [
+        {
+          "path": "python-worker/app/market/binance_ws.py",
+          "line": 15,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Python Worker",
+      "sublabel": "BinanceWsStreamer",
+      "sources": [
+        {
+          "path": "python-worker/app/market/binance_ws.py",
+          "line": 92,
+          "end_line": 138
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "messagebus",
+      "label": "Redis",
+      "sublabel": "pub/sub + tick cache",
+      "sources": [
+        {
+          "path": "python-worker/app/market/binance_ws.py",
+          "line": 72,
+          "end_line": 87
+        },
+        {
+          "path": "python-worker/app/market/binance_ws.py",
+          "line": 129,
+          "end_line": 134
+        }
+      ]
+    },
+    {
+      "id": "subscriber",
+      "type": "backend",
+      "label": "Core API Subscriber",
+      "sublabel": "RedisMarketSubscriber",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java",
+          "line": 22,
+          "end_line": 47
+        }
+      ]
+    },
+    {
+      "id": "ws-hub",
+      "type": "backend",
+      "label": "WS Hub",
+      "sublabel": "MarketStreamHandler",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/MarketStreamHandler.java",
+          "line": 14,
+          "end_line": 18
+        },
+        {
+          "path": "backend-api/src/main/java/com/tih/core/ws/MarketStreamHandler.java",
+          "line": 35,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "type": "frontend",
+      "label": "Web UI",
+      "sublabel": "useLiveMarketFeed",
+      "sources": [
+        {
+          "path": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "line": 147,
+          "end_line": 205
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "type": "backend",
+      "label": "Paper Engine",
+      "sublabel": "PaperExecutionService",
+      "sources": [
+        {
+          "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java",
+          "line": 307,
+          "end_line": 318
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "kline-frame",
+      "from": "binance",
+      "to": "worker",
+      "y": 170,
+      "label": "kline / markPrice frame",
+      "variant": "emphasis"
+    },
+    {
+      "id": "publish",
+      "from": "worker",
+      "to": "redis",
+      "y": 215,
+      "label": "PUBLISH tih:pubsub:candles:*",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cache",
+      "from": "worker",
+      "to": "redis",
+      "y": 250,
+      "label": "SET tick cache (TTL 60s)",
+      "variant": "dashed"
+    },
+    {
+      "id": "pubsub",
+      "from": "redis",
+      "to": "subscriber",
+      "y": 290,
+      "label": "pub/sub message",
+      "variant": "default"
+    },
+    {
+      "id": "broadcast",
+      "from": "subscriber",
+      "to": "ws-hub",
+      "y": 330,
+      "label": "broadcast(payload)",
+      "variant": "default"
+    },
+    {
+      "id": "ws-broadcast",
+      "from": "ws-hub",
+      "to": "frontend",
+      "y": 365,
+      "label": "WS /ws/market frame",
+      "variant": "emphasis"
+    },
+    {
+      "id": "paper-tick",
+      "from": "subscriber",
+      "to": "paper",
+      "y": 415,
+      "label": "onLiveMarketTick(symbol, price)",
+      "variant": "security"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "worker",
+      "from": 165,
+      "to": 255,
+      "type": "backend"
+    },
+    {
+      "participant": "subscriber",
+      "from": 285,
+      "to": 435,
+      "type": "backend"
+    },
+    {
+      "participant": "ws-hub",
+      "from": 325,
+      "to": 375,
+      "type": "backend"
+    },
+    {
+      "participant": "frontend",
+      "from": 360,
+      "to": 398,
+      "type": "frontend"
+    },
+    {
+      "participant": "paper",
+      "from": 410,
+      "to": 442,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One frame, two consumers",
+      "items": [
+        "RedisMarketSubscriber calls MarketStreamHandler.broadcast(payload), then PaperExecutionService.onLiveMarketTick(symbol, markPrice or close)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Persistence is separate",
+      "items": [
+        "Closed kline candles are upserted to PostgreSQL by the worker (binance_ws.py:135-136), not by the WebSocket hub"
+      ]
+    }
+  ]
+}

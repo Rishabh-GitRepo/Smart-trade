@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Delivery Order Lifecycle",
+    "output": ".archify/lifecycle-delivery-order-20261216-115728/delivery-order.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "mainPath": ["placed", "paid", "preparing", "picked_up", "delivered"],
+  "states": [
+    { "id": "placed", "type": "start", "label": "Placed", "sublabel": "order received", "tag": "new", "step": "01" },
+    { "id": "paid", "type": "decision", "label": "Paid", "sublabel": "charge approved", "tag": "gate", "step": "02" },
+    { "id": "preparing", "type": "active", "label": "Preparing", "sublabel": "kitchen working", "tag": "running", "step": "03" },
+    { "id": "picked_up", "type": "active", "label": "Picked Up", "sublabel": "courier has food", "tag": "en route", "step": "04" },
+    { "id": "delivered", "type": "success", "label": "Delivered", "sublabel": "handed over", "tag": "done", "step": "05" },
+    { "id": "cancelled", "type": "neutral", "label": "Cancelled", "sublabel": "customer withdrew", "tag": "terminal" },
+    { "id": "refunded", "type": "failure", "label": "Refunded", "sublabel": "charge reversed", "tag": "terminal" },
+    { "id": "delayed", "type": "waiting", "label": "Delayed", "sublabel": "traffic or wait", "tag": "waiting" },
+    { "id": "returned", "type": "failure", "label": "Returned", "sublabel": "door not answered", "tag": "terminal" }
+  ],
+  "transitions": [
+    { "id": "placed-paid", "from": "placed", "to": "paid", "label": "card approved" },
+    { "id": "paid-preparing", "from": "paid", "to": "preparing", "label": "send ticket" },
+    { "id": "preparing-picked", "from": "preparing", "to": "picked_up", "label": "food ready" },
+    { "id": "picked-delivered", "from": "picked_up", "to": "delivered", "label": "hand over" },
+    { "id": "placed-cancelled", "from": "placed", "to": "cancelled", "label": "cancel early" },
+    { "id": "paid-refunded", "from": "paid", "to": "refunded", "label": "restaurant closed", "variant": "security" },
+    { "id": "preparing-refunded", "from": "preparing", "to": "refunded", "label": "cannot fulfil", "variant": "security" },
+    { "id": "picked-delayed", "from": "picked_up", "to": "delayed", "label": "traffic jam", "variant": "dashed" },
+    { "id": "delayed-delivered", "from": "delayed", "to": "delivered", "label": "arrives late" },
+    { "id": "picked-returned", "from": "picked_up", "to": "returned", "label": "no answer", "variant": "dashed" },
+    { "id": "delayed-returned", "from": "delayed", "to": "returned", "label": "food cold", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Happy path", "items": ["Placed → Paid → Preparing → Picked Up → Delivered"] },
+    { "dot": "rose", "title": "Money back", "items": ["Orders that cannot be fulfilled after payment end as Refunded"] },
+    { "dot": "amber", "title": "Waiting", "items": ["A delayed courier can still deliver, or the food returns cold"] }
+  ]
+}

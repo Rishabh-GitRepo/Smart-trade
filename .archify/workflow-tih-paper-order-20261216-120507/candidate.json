@@ -1,0 +1,143 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "TIH Paper Order Workflow",
+    "output": ".archify/workflow-tih-paper-order-20261216-120507/paper-order.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": { "mode": "hidden" },
+    "repository": { "url": "https://localhost/quant-trading-engine.git", "link_mode": "local-only", "revision": "ca5560a1c22ff07905455c6118661b77d3249758" }
+  },
+  "lanes": [
+    { "id": "ui", "label": "Trader UI" },
+    { "id": "paper", "label": "Paper Execution" },
+    { "id": "risk", "label": "Risk & Discipline", "variant": "exception" },
+    { "id": "journal", "label": "Journal & Risk Side Effects" }
+  ],
+  "mainPath": ["questionnaire", "ticket", "exec", "riskcheck", "order", "fill", "journal"],
+  "nodes": [
+    {
+      "id": "questionnaire",
+      "lane": "ui",
+      "col": 0,
+      "type": "frontend",
+      "label": "Pre-Trade Questionnaire",
+      "sublabel": "thesis · SL/TP · R:R",
+      "sources": [
+        { "path": "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx", "line": 68, "end_line": 100 },
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 136, "end_line": 175 }
+      ]
+    },
+    {
+      "id": "ticket",
+      "lane": "ui",
+      "col": 1,
+      "type": "frontend",
+      "label": "Order Ticket",
+      "sublabel": "POST /api/paper/orders",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperTradingController.java", "line": 52, "end_line": 58 },
+        { "path": "frontend/src/hooks/usePaperTrading.ts", "line": 99, "end_line": 148 }
+      ]
+    },
+    {
+      "id": "exec",
+      "lane": "paper",
+      "col": 2,
+      "type": "backend",
+      "label": "PaperExecutionService",
+      "sublabel": "price · margin · placeOrder",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 162, "end_line": 201 }
+      ]
+    },
+    {
+      "id": "riskcheck",
+      "lane": "risk",
+      "col": 2,
+      "type": "security",
+      "label": "Risk Gate",
+      "sublabel": "kill · cooldown · session · R:R",
+      "tag": "backend-enforced",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 240, "end_line": 259 },
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 283, "end_line": 305 }
+      ]
+    },
+    {
+      "id": "rejected",
+      "lane": "risk",
+      "col": 3,
+      "type": "security",
+      "label": "Risk Rejected",
+      "sublabel": "throw before insertOrder",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 284, "end_line": 305 },
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 458, "end_line": 475 }
+      ]
+    },
+    {
+      "id": "order",
+      "lane": "paper",
+      "col": 3,
+      "type": "database",
+      "label": "PENDING Order",
+      "sublabel": "insert + link questionnaire",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 203, "end_line": 210 }
+      ]
+    },
+    {
+      "id": "fill",
+      "lane": "paper",
+      "col": 4,
+      "type": "database",
+      "label": "Fill + Position",
+      "sublabel": "FILLED · fees · slippage",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 488, "end_line": 495 }
+      ]
+    },
+    {
+      "id": "journal",
+      "lane": "journal",
+      "col": 5,
+      "type": "backend",
+      "label": "Close Side Effects",
+      "sublabel": "cooldown check + journal draft",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 496, "end_line": 500 },
+        { "path": "backend-api/src/main/java/com/tih/core/risk/RiskDisciplineService.java", "line": 358, "end_line": 368 },
+        { "path": "backend-api/src/main/java/com/tih/core/journal/JournalAnalyticsService.java", "line": 52, "end_line": 99 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "q-ticket", "from": "questionnaire", "to": "ticket", "label": "saved plan", "variant": "default" },
+    { "id": "ticket-exec", "from": "ticket", "to": "exec", "label": "submit order", "variant": "emphasis" },
+    { "id": "exec-risk", "from": "exec", "to": "riskcheck", "label": "validateExposureOrder", "variant": "emphasis" },
+    { "id": "risk-order", "from": "riskcheck", "to": "order", "label": "risk passed", "variant": "emphasis" },
+    { "id": "risk-rejected", "from": "riskcheck", "to": "rejected", "label": "rule breach", "variant": "security", "role": "error" },
+    { "id": "rejected-ticket", "from": "rejected", "to": "ticket", "label": "revise + retry", "variant": "dashed", "role": "return" },
+    { "id": "order-fill", "from": "order", "to": "fill", "label": "immediate or on tick", "variant": "emphasis" },
+    { "id": "fill-journal", "from": "fill", "to": "journal", "label": "on position close", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Backend-enforced gate",
+      "items": [
+        "RiskDisciplineService.validateExposureOrder is called inside PaperExecutionService.placeOrder before insertOrder; reduce-only exits bypass the gate"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "After fill",
+      "items": [
+        "MARKET or marketable orders fill inside placeOrder; resting LIMIT/STOP orders wait for price-tick evaluation",
+        "Crossing zero on close triggers cooldown evaluation and an auto-created journal draft"
+      ]
+    }
+  ]
+}

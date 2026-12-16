@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-market-pipeline-20261216-120633\\candidate.json",
+    "sha256": "9ea4e8c5de37af0f7d906e1c99aa0284b0f34e5053f7aebffa3437015b31eaf0",
+    "bytes": 6090
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-market-pipeline-20261216-120633\\market-pipeline.html",
+    "sha256": "038207a756a0ff227763d697ef1d6d7369c18bf191ba4b7ed90ed51fb2d0ad69",
+    "bytes": 940539
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "dataflow/node-sublabel-overflow",
+      "severity": "error",
+      "message": "Sublabel \"MarketDataController + RedisMarketSubscriber\" needs ~183px at the 6.9px legible minimum, but node \"core-api\" provides 160px — shorten the sublabel or increase node.width.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "core-api",
+        "path": "/nodes/6/sublabel"
+      },
+      "evidence": {
+        "widthPx": 168,
+        "requiredWidthPx": 191,
+        "verifiedRepair": {
+          "kind": "optional-card-backed-sublabel",
+          "scope": "complete-dataflow-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/nodes/6/sublabel"
+            },
+            {
+              "op": "add",
+              "path": "/cards/2",
+              "value": {
+                "dot": "slate",
+                "title": "Core API",
+                "items": [
+                  "MarketDataController + RedisMarketSubscriber"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If readers may find the full node detail in cards below the diagram, apply these edits together: remove /nodes/6/sublabel, add {\"dot\":\"slate\",\"title\":\"Core API\",\"items\":[\"MarketDataController + RedisMarketSubscriber\"]} at /cards/2."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-market-pipeline-20261216-120633\\review-2\\market-pipeline.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-market-pipeline-20261216-120633\\review-2\\market-pipeline.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2857,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-market-pipeline-20261216-120633\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

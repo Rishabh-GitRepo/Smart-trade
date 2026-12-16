@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2816ca2c-5871-4f17-a672-0cbaf5ae7371",
+  "status": "current",
+  "command": "deliver",
+  "type": "timeline",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\timeline-app-launch-20261216-115846\\app-launch.html",
+  "specification": {
+    "sha256": "57c8077564f5ff2e7adb5b5d5add75cc491c462f98da76ba79171f062f1ddc64",
+    "bytes": 1479
+  },
+  "artifact": {
+    "sha256": "913be630985be181635d64e0b331ba986b6be2f65aafa226a304d388289469a8",
+    "bytes": 935996
+  }
+}

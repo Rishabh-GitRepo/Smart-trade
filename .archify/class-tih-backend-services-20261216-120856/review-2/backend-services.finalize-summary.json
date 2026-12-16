@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "class",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\candidate.json",
+    "sha256": "b728d981e03c0bfef2d0c917b71492cc96206d7464da4957acf8f630be5626ec",
+    "bytes": 8022
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\backend-services.html",
+    "sha256": "4403fb70b523f9b74f54eb95c3c50d8358cd49b7dee4cc3b3d1d3241931889e6",
+    "bytes": 950716
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase class relationships[3] id \"risk-uses-repo\" \"risk\" -> \"paper_repo\" crosses relationships[5] id \"sub-uses-paper\" \"redis_sub\" -> \"paper_exec\" at [396, 378.5] (segments 1 and 1) — move the types so unrelated relationships use separate corridors.",
+      "subject": {
+        "diagramType": "class",
+        "collection": "relationships",
+        "index": 3,
+        "id": "risk-uses-repo",
+        "from": "risk",
+        "to": "paper_repo"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "class",
+          "collection": "relationships",
+          "index": 5,
+          "id": "sub-uses-paper",
+          "from": "redis_sub",
+          "to": "paper_exec"
+        },
+        "point": [
+          396,
+          378.5
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "move the types so unrelated relationships use separate corridors"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase class relationships[4] id \"journal-uses-repo\" \"journal\" -> \"paper_repo\" crosses relationships[5] id \"sub-uses-paper\" \"redis_sub\" -> \"paper_exec\" at [610, 410] (segments 2 and 0) — move the types so unrelated relationships use separate corridors.",
+      "subject": {
+        "diagramType": "class",
+        "collection": "relationships",
+        "index": 4,
+        "id": "journal-uses-repo",
+        "from": "journal",
+        "to": "paper_repo"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "class",
+          "collection": "relationships",
+          "index": 5,
+          "id": "sub-uses-paper",
+          "from": "redis_sub",
+          "to": "paper_exec"
+        },
+        "point": [
+          610,
+          410
+        ],
+        "segmentIndex": 2,
+        "otherSegmentIndex": 0
+      },
+      "supportedFixes": [
+        "move the types so unrelated relationships use separate corridors"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 2,
+    "shown": 2,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\review-2\\backend-services.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\review-2\\backend-services.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2580,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\class-tih-backend-services-20261216-120856\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

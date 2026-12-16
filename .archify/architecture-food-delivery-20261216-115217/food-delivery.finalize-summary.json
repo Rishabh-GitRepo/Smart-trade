@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\candidate.json",
+    "sha256": "ad761d70679377ac39cab658ab8f84427a13eca8c5bd68081928651df3e7774a",
+    "bytes": 3031
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.html"
+  },
+  "gates": {
+    "validate": "not-run",
+    "deliver": "fail",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "deliver",
+  "diagnostics": [
+    {
+      "code": "delivery/lock-invalid",
+      "severity": "error",
+      "message": "Could not start delivery for \"C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.html\": Unrecognized delivery lock at \"C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.delivery-lock.json\"; inspect the existing entry before retrying.",
+      "subject": {
+        "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.html",
+        "lock": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.delivery-lock.json"
+      },
+      "evidence": {
+        "reason": "Unrecognized delivery lock at \"C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.delivery-lock.json\"; inspect the existing entry before retrying."
+      },
+      "supportedFixes": [
+        "inspect and preserve the unrecognized lock entry, or choose another output path"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-food-delivery-20261216-115217\\food-delivery.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1815,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

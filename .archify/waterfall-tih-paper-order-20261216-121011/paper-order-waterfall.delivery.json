@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cdf50ada-9d2c-4cce-8f4d-0493846499f1",
+  "status": "current",
+  "command": "deliver",
+  "type": "waterfall",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\waterfall-tih-paper-order-20261216-121011\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\waterfall-tih-paper-order-20261216-121011\\paper-order-waterfall.html",
+  "specification": {
+    "sha256": "07a9b840a63c6862967396826003408771b7fe1cac91897ad1319c09e88af6b2",
+    "bytes": 3184
+  },
+  "artifact": {
+    "sha256": "ccd39d6812ef6c73a46a14e860c776d274fee35a05a0babae5e7d43ab92ae081",
+    "bytes": 939293
+  }
+}

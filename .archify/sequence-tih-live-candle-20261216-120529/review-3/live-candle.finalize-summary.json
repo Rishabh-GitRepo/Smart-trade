@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\candidate.json",
+    "sha256": "8e0aae1b221da37d1ed60e5dba4e0ffef1a01163caefb88c422b5d136e9cf079",
+    "bytes": 5315
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\live-candle.html",
+    "sha256": "558997e4664b976c5131dae3441b426868312bb4b8aba2b0e11cdff8f0846c88",
+    "bytes": 933861
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "sequence/note-overlap",
+      "severity": "error",
+      "message": "Note on message \"kline / markPrice frame\" wraps to 4 lines (down to y=225) and reaches message \"PUBLISH tih:pubsub:candles:*\" at y=215 — move \"PUBLISH tih:pubsub:candles:*\" and later messages down so it sits at y=247 or below, or shorten the note.",
+      "subject": {
+        "diagramType": "sequence",
+        "message": "kline / markPrice frame",
+        "path": "/messages/0/note",
+        "from": "binance",
+        "to": "worker"
+      },
+      "evidence": {
+        "lines": 4,
+        "note": {
+          "x": 143,
+          "y": 179.6,
+          "width": 105,
+          "height": 45.4
+        },
+        "blocker": {
+          "message": "PUBLISH tih:pubsub:candles:*",
+          "path": "/messages/1/y",
+          "y": 215,
+          "kind": "message label",
+          "bounds": {
+            "x": 240.4,
+            "y": 195,
+            "width": 196.8,
+            "height": 18
+          }
+        },
+        "requiredY": 247,
+        "verifiedRepair": {
+          "kind": "optional-vertical-schedule",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/1/y",
+              "value": 247
+            },
+            {
+              "op": "replace",
+              "path": "/messages/2/y",
+              "value": 275
+            },
+            {
+              "op": "replace",
+              "path": "/messages/6/y",
+              "value": 442
+            },
+            {
+              "op": "replace",
+              "path": "/activations/0/to",
+              "value": 277
+            },
+            {
+              "op": "replace",
+              "path": "/activations/1/from",
+              "value": 288
+            },
+            {
+              "op": "replace",
+              "path": "/activations/1/to",
+              "value": 442
+            },
+            {
+              "op": "replace",
+              "path": "/activations/2/to",
+              "value": 380
+            },
+            {
+              "op": "replace",
+              "path": "/activations/3/to",
+              "value": 416
+            },
+            {
+              "op": "replace",
+              "path": "/activations/4/from",
+              "value": 434
+            },
+            {
+              "op": "replace",
+              "path": "/activations/4/to",
+              "value": 449
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "if message and region y coordinates are flexible, run validate sequence <input> --json and apply all changes in evidence.verifiedRepair together to clear the crowding and preserve region membership"
+      ]
+    },
+    {
+      "code": "sequence/note-overlap",
+      "severity": "error",
+      "message": "Note on message \"WS /ws/market frame\" wraps to 4 lines (down to y=420) and reaches message \"onLiveMarketTick(symbol, price)\" at y=415 — move \"onLiveMarketTick(symbol, price)\" and later messages down so it sits at y=442 or below, or shorten the note.",
+      "subject": {
+        "diagramType": "sequence",
+        "message": "WS /ws/market frame",
+        "path": "/messages/5/note",
+        "from": "ws-hub",
+        "to": "frontend"
+      },
+      "evidence": {
+        "lines": 4,
+        "note": {
+          "x": 715.7,
+          "y": 374.6,
+          "width": 105,
+          "height": 45.4
+        },
+        "blocker": {
+          "message": "onLiveMarketTick(symbol, price)",
+          "path": "/messages/6/y",
+          "y": 415,
+          "kind": "message label",
+          "bounds": {
+            "x": 660,
+            "y": 395,
+            "width": 216.6,
+            "height": 18
+          }
+        },
+        "requiredY": 442
+      }
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 2,
+    "shown": 2,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\review-3\\live-candle.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\review-3\\live-candle.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2797,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\sequence-tih-live-candle-20261216-120529\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

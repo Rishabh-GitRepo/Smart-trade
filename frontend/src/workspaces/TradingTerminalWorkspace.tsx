@@ -63,7 +63,7 @@ export function TradingTerminalWorkspace({
   const liveFeed = useLiveMarketFeed(authSession, 'live');
   const paper = usePaperTrading(authSession, true);
   const [offlinePreviewBars] = useState(() => createSampleEngineRun().run.bars);
-  const isPreviewMode = !authSession && liveFeed.liveBars.length === 0;
+  const isPreviewMode = liveFeed.liveBars.length === 0;
   const chartBars = isPreviewMode ? offlinePreviewBars : liveFeed.liveBars;
 
   const [watchlistOpen, setWatchlistOpen] = useState(true);
@@ -164,7 +164,16 @@ export function TradingTerminalWorkspace({
         }
         rightSlot={
           <>
-            <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc]">
+            <span
+              title={
+                liveFeed.dataSource === 'backend'
+                  ? 'Authenticated Spring Boot + PostgreSQL stream'
+                  : liveFeed.dataSource === 'public_binance'
+                    ? 'Keyless Binance Futures public feed'
+                    : 'Offline preview data'
+              }
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc]"
+            >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   liveFeed.wsStatus === 'CONNECTED'
@@ -174,7 +183,11 @@ export function TradingTerminalWorkspace({
                       : 'bg-[#787b86]'
                 }`}
               />
-              {liveFeed.wsStatus === 'CONNECTED' ? 'Streaming' : liveFeed.wsStatus}
+              {liveFeed.dataSource === 'backend'
+                ? 'Backend Live'
+                : liveFeed.dataSource === 'public_binance'
+                  ? 'Public Binance'
+                  : 'Preview'}
             </span>
 
             {!isFullscreen && (
@@ -225,6 +238,8 @@ export function TradingTerminalWorkspace({
             loadingCandles={liveFeed.loadingCandles}
             onSelectMode={liveFeed.setFeedMode}
             onSelectSymbol={(sym) => liveFeed.selectLiveInstrument(sym)}
+            onAddSymbol={liveFeed.addWatchlistSymbol}
+            onRemoveSymbol={liveFeed.removeWatchlistSymbol}
             onRefreshCandles={() => void liveFeed.reloadCandles()}
             onClose={() => setWatchlistOpen(false)}
           />

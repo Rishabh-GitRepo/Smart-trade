@@ -1,0 +1,2726 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "startedAt": "2026-12-16T07:11:53.453Z",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\candidate.json",
+    "sha256": "46bc24d5b1de3bcae4115b5938709ccd8be59c06918aa626a6134ded70864e7c",
+    "bytes": 26009
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+    "sha256": "2c1fe0be59cb817d66ce2ef388b64d5b1478fe1ca42aec1be075b84bbe9657fe",
+    "bytes": 1090384
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\candidate.json",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "46bc24d5b1de3bcae4115b5938709ccd8be59c06918aa626a6134ded70864e7c",
+          "bytes": 26009
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 22,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "risk-account",
+                "from": "risk_profiles",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "risk-account",
+                "from": "risk_profiles",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                800.5,
+                616.9
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                800.5,
+                978
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "comments-position",
+                "from": "chart_comments",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                800.5,
+                792
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                800.5,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                632,
+                618
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                622,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "comments-position",
+                "from": "chart_comments",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                632,
+                792
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                450,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "positions-account",
+                "from": "positions",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                474,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "positions-account",
+                "from": "positions",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                474,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fills-account",
+                "from": "fills",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                426,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fills-account",
+                "from": "fills",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                426,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "snapshots-account",
+                "from": "account_snapshots",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "snapshots-account",
+                "from": "account_snapshots",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                622,
+                618
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "comments-account",
+                "from": "chart_comments",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 16,
+                "artifactIndex": 17
+              },
+              "point": [
+                803.8,
+                216.7
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                803.8,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "revisions-journal",
+                "from": "journal_revisions",
+                "to": "journal_entries",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                1149,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "comments-account",
+                "from": "chart_comments",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 16,
+                "artifactIndex": 17
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                808,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "users",
+              "owner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1914,
+              "scale": 0.48589341692789967,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 4.373040752351097,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2602,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\candidate.json",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "aa85f7b4-3a74-410a-9c2b-d0b10755132d",
+        "ok": true,
+        "command": "deliver",
+        "type": "erd",
+        "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\candidate.json",
+        "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+        "specification": {
+          "sha256": "46bc24d5b1de3bcae4115b5938709ccd8be59c06918aa626a6134ded70864e7c",
+          "bytes": 26009
+        },
+        "artifact": {
+          "sha256": "2c1fe0be59cb817d66ce2ef388b64d5b1478fe1ca42aec1be075b84bbe9657fe",
+          "bytes": 1090384
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 22,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "risk-account",
+                "from": "risk_profiles",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "risk-account",
+                "from": "risk_profiles",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                800.5,
+                616.9
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                800.5,
+                978
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "comments-position",
+                "from": "chart_comments",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                800.5,
+                792
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                800.5,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                632,
+                618
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                622,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "comments-position",
+                "from": "chart_comments",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                632,
+                792
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                450,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "positions-account",
+                "from": "positions",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                474,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "positions-account",
+                "from": "positions",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                474,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fills-account",
+                "from": "fills",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                426,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fills-account",
+                "from": "fills",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                426,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "snapshots-account",
+                "from": "account_snapshots",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "snapshots-account",
+                "from": "account_snapshots",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                622,
+                618
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "comments-account",
+                "from": "chart_comments",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 16,
+                "artifactIndex": 17
+              },
+              "point": [
+                803.8,
+                216.7
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                803.8,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "revisions-journal",
+                "from": "journal_revisions",
+                "to": "journal_entries",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                1149,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "comments-account",
+                "from": "chart_comments",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 16,
+                "artifactIndex": 17
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                808,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "users",
+              "owner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1914,
+              "scale": 0.48589341692789967,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 4.373040752351097,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://localhost/quant-trading-engine.git",
+          "revision": "ca5560a1c22ff07905455c6118661b77d3249758",
+          "references": 21,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 531,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+        "artifact": {
+          "sha256": "2c1fe0be59cb817d66ce2ef388b64d5b1478fe1ca42aec1be075b84bbe9657fe",
+          "bytes": 1090384
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": [
+              "[composition/proper-crossing] standard relationship id \"risk-account\" (\"risk_profiles\" -> \"trading_accounts\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [313, 429]",
+              "[composition/proper-crossing] standard relationship id \"risk-account\" (\"risk_profiles\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [313, 429]",
+              "[composition/proper-crossing] standard relationship id \"questionnaires-account\" (\"pre_trade_questionnaires\" -> \"trading_accounts\") crosses relationship id \"journal-position\" (\"journal_entries\" -> \"positions\") at [800.5, 616.9]",
+              "[composition/proper-crossing] standard relationship id \"questionnaires-account\" (\"pre_trade_questionnaires\" -> \"trading_accounts\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [800.5, 978]",
+              "[composition/proper-crossing] standard relationship id \"questionnaires-account\" (\"pre_trade_questionnaires\" -> \"trading_accounts\") crosses relationship id \"comments-position\" (\"chart_comments\" -> \"positions\") at [800.5, 792]",
+              "[composition/proper-crossing] standard relationship id \"questionnaires-account\" (\"pre_trade_questionnaires\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [800.5, 429]",
+              "[composition/proper-crossing] standard relationship id \"orders-account\" (\"orders\" -> \"trading_accounts\") crosses relationship id \"journal-position\" (\"journal_entries\" -> \"positions\") at [632, 618]",
+              "[composition/proper-crossing] standard relationship id \"orders-account\" (\"orders\" -> \"trading_accounts\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [622, 840]",
+              "[composition/proper-crossing] standard relationship id \"orders-account\" (\"orders\" -> \"trading_accounts\") crosses relationship id \"comments-position\" (\"chart_comments\" -> \"positions\") at [632, 792]",
+              "[composition/proper-crossing] standard relationship id \"orders-account\" (\"orders\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [450, 429]",
+              "[composition/proper-crossing] standard relationship id \"positions-account\" (\"positions\" -> \"trading_accounts\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [474, 429]",
+              "[composition/proper-crossing] standard relationship id \"positions-account\" (\"positions\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [474, 429]",
+              "[composition/proper-crossing] standard relationship id \"fills-account\" (\"fills\" -> \"trading_accounts\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [426, 429]",
+              "[composition/proper-crossing] standard relationship id \"fills-account\" (\"fills\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [426, 429]",
+              "[composition/proper-crossing] standard relationship id \"snapshots-account\" (\"account_snapshots\" -> \"trading_accounts\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [313, 429]",
+              "[composition/proper-crossing] standard relationship id \"snapshots-account\" (\"account_snapshots\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [313, 429]",
+              "[composition/proper-crossing] standard relationship id \"journal-position\" (\"journal_entries\" -> \"positions\") crosses relationship id \"comments-user\" (\"chart_comments\" -> \"users\") at [622, 618]",
+              "[composition/proper-crossing] standard relationship id \"journal-position\" (\"journal_entries\" -> \"positions\") crosses relationship id \"comments-account\" (\"chart_comments\" -> \"trading_accounts\") at [803.8, 216.7]",
+              "[composition/proper-crossing] standard relationship id \"journal-position\" (\"journal_entries\" -> \"positions\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [803.8, 429]",
+              "[composition/proper-crossing] standard relationship id \"revisions-journal\" (\"journal_revisions\" -> \"journal_entries\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [1149, 429]",
+              "[composition/proper-crossing] standard relationship id \"comments-account\" (\"chart_comments\" -> \"trading_accounts\") crosses relationship id \"experiments-user\" (\"backtest_experiments\" -> \"users\") at [808, 429]"
+            ]
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "standard",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 22
+          },
+          "metrics": {
+            "properCrossings": 21,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": null,
+            "desktopReadabilityIssues": 1,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 4.373040752351097,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 6,
+            "maxStretch": 1.739,
+            "routesOverSuggestedStretch": 1,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 108,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "risk-account",
+                  "from": "risk_profiles",
+                  "to": "trading_accounts",
+                  "label": "",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "bends": 3,
+                "stretch": 1.025
+              },
+              {
+                "relationship": {
+                  "id": "orders-account",
+                  "from": "orders",
+                  "to": "trading_accounts",
+                  "label": "",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "bends": 4,
+                "stretch": 1.739,
+                "directCorridorBlockers": [
+                  {
+                    "id": "positions",
+                    "label": "positions",
+                    "box": [
+                      337,
+                      452,
+                      250,
+                      356
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "fills-account",
+                  "from": "fills",
+                  "to": "trading_accounts",
+                  "label": "",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "bends": 3,
+                "stretch": 1.044,
+                "directCorridorBlockers": [
+                  {
+                    "id": "positions",
+                    "label": "positions",
+                    "box": [
+                      337,
+                      452,
+                      250,
+                      356
+                    ]
+                  },
+                  {
+                    "id": "orders",
+                    "label": "orders",
+                    "box": [
+                      337,
+                      864,
+                      250,
+                      396
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "fills-position",
+                  "from": "fills",
+                  "to": "positions",
+                  "label": "",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "bends": 3,
+                "stretch": 1.063,
+                "directCorridorBlockers": [
+                  {
+                    "id": "orders",
+                    "label": "orders",
+                    "box": [
+                      337,
+                      864,
+                      250,
+                      396
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "comments-user",
+                  "from": "chart_comments",
+                  "to": "users",
+                  "label": "",
+                  "collectionIndex": 15,
+                  "artifactIndex": 16
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "experiments-user",
+                  "from": "backtest_experiments",
+                  "to": "users",
+                  "label": "",
+                  "collectionIndex": 19,
+                  "artifactIndex": 20
+                },
+                "bends": 4,
+                "stretch": 1
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": false,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "users"
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 4.373040752351097,
+            "semanticTextCount": 549
+          },
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "risk-account",
+                "from": "risk_profiles",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "risk-account",
+                "from": "risk_profiles",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                800.5,
+                616.9
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                800.5,
+                978
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "comments-position",
+                "from": "chart_comments",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                800.5,
+                792
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "questionnaires-account",
+                "from": "pre_trade_questionnaires",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                800.5,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                632,
+                618
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                622,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "comments-position",
+                "from": "chart_comments",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                632,
+                792
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "orders-account",
+                "from": "orders",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 5,
+                "artifactIndex": 6
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                450,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "positions-account",
+                "from": "positions",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                474,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "positions-account",
+                "from": "positions",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                474,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fills-account",
+                "from": "fills",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                426,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fills-account",
+                "from": "fills",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                426,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "snapshots-account",
+                "from": "account_snapshots",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "snapshots-account",
+                "from": "account_snapshots",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                313,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "comments-user",
+                "from": "chart_comments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                622,
+                618
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "comments-account",
+                "from": "chart_comments",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 16,
+                "artifactIndex": 17
+              },
+              "point": [
+                803.8,
+                216.7
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "journal-position",
+                "from": "journal_entries",
+                "to": "positions",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                803.8,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "revisions-journal",
+                "from": "journal_revisions",
+                "to": "journal_entries",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                1149,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "comments-account",
+                "from": "chart_comments",
+                "to": "trading_accounts",
+                "label": "",
+                "collectionIndex": 16,
+                "artifactIndex": 17
+              },
+              "otherRelationship": {
+                "id": "experiments-user",
+                "from": "backtest_experiments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "point": [
+                808,
+                429
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "users",
+              "owner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1914,
+              "scale": 0.48589341692789967,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 4.373040752351097,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "aa85f7b4-3a74-410a-9c2b-d0b10755132d"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 7039,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\review-3"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "aa85f7b4-3a74-410a-9c2b-d0b10755132d",
+        "artifact": {
+          "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\tih-schema.html",
+          "sha256": "2c1fe0be59cb817d66ce2ef388b64d5b1478fe1ca42aec1be075b84bbe9657fe",
+          "bytes": 1090384
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1564,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1422,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 6.329153605015674,
+              "minimumProjectedNonEdgeTextPx": 6.329153605015674,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1799,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1536,
+              "diagramWidth": 1506,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1591,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.081504702194358,
+              "minimumProjectedNonEdgeTextPx": 7.081504702194358,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1893,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1625,
+              "diagramWidth": 1595,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1685,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1911,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1645,
+              "diagramWidth": 1595,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1685,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1564,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1422,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 6.329153605015674,
+              "minimumProjectedNonEdgeTextPx": 6.329153605015674,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1799,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1536,
+              "diagramWidth": 1506,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1591,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.081504702194358,
+              "minimumProjectedNonEdgeTextPx": 7.081504702194358,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1893,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1625,
+              "diagramWidth": 1595,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1685,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1911,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1645,
+              "diagramWidth": 1595,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1685,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1564,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1422,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 6.329153605015674,
+              "minimumProjectedNonEdgeTextPx": 6.329153605015674,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1799,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1536,
+              "diagramWidth": 1506,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1591,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.081504702194358,
+              "minimumProjectedNonEdgeTextPx": 7.081504702194358,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1893,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1625,
+              "diagramWidth": 1595,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1685,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1911,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1645,
+              "diagramWidth": 1595,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1685,
+                "cardsPx": 0,
+                "viewBoxHeight": 2022
+              },
+              "viewBoxWidth": 1914,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": null,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "users"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\review-3",
+          "receipt": "tih-schema.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\review-3\\tih-schema.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\review-3\\tih-schema.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-schema-20261216-120736\\review-3\\tih-schema.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ca5560a1c22ff07905455c6118661b77d3249758",
+    "count": 21
+  },
+  "finishedAt": "2026-12-16T07:12:05.398Z",
+  "durationMs": 11945,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}
