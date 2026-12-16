@@ -27,7 +27,7 @@ import {
 } from '../utils/marketStream';
 
 export type FeedMode = 'replay' | 'live';
-export type WsConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'RECONNECTING';
+export type WsConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'RECONNECTING' | 'STALE';
 export type MarketDataSource = 'backend' | 'public_binance' | 'preview';
 
 export interface WatchlistTicker {
@@ -54,6 +54,7 @@ export function useLiveMarketFeed(
 
   const selectedSymbolRef = useRef(selectedSymbol);
   const selectedTimeframeRef = useRef(selectedTimeframe);
+  const lastTickAtRef = useRef<number>(0);
   selectedSymbolRef.current = selectedSymbol;
   selectedTimeframeRef.current = selectedTimeframe;
 
@@ -219,6 +220,8 @@ export function useLiveMarketFeed(
 
     const handleEvent = (parsed: MarketWsEvent | null) => {
       if (!parsed || disposed) return;
+      lastTickAtRef.current = Date.now();
+      setWsStatus('CONNECTED');
 
       if (parsed.type === 'markPrice') {
         setTickers((prev) => ({
@@ -272,8 +275,13 @@ export function useLiveMarketFeed(
           socket?.close();
           return;
         }
+        const wasReconnect = attempt > 0;
         attempt = 0;
+        lastTickAtRef.current = Date.now();
         setWsStatus('CONNECTED');
+        if (wasReconnect) {
+          void loadHistoricalCandles();
+        }
       };
 
       socket.onmessage = (event) => {
@@ -299,8 +307,16 @@ export function useLiveMarketFeed(
 
     connect();
 
+    const staleTimer = window.setInterval(() => {
+      if (disposed || !lastTickAtRef.current) return;
+      if (Date.now() - lastTickAtRef.current > 15_000) {
+        setWsStatus((prev) => (prev === 'CONNECTED' ? 'STALE' : prev));
+      }
+    }, 3000);
+
     return () => {
       disposed = true;
+      window.clearInterval(staleTimer);
       if (reconnectTimer !== null) {
         window.clearTimeout(reconnectTimer);
       }

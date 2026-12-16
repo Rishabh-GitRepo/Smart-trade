@@ -18,6 +18,14 @@ async function ensureDir(dirPath: string): Promise<void> {
 async function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
   const dir = path.dirname(filePath);
   await ensureDir(dir);
+  try {
+    await fs.access(filePath);
+    const backupDir = path.join(dir, '.backups');
+    await ensureDir(backupDir);
+    await fs.copyFile(filePath, path.join(backupDir, `${path.basename(filePath)}.bak`));
+  } catch {
+    // First write — no previous file to back up yet.
+  }
   const tmpPath = `${filePath}.${Date.now()}.tmp`;
   await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
   await fs.rename(tmpPath, filePath);
@@ -53,6 +61,30 @@ function attachLocalApi(
 
     if (pathname === '/local-api/health') {
       sendJson(res, 200, { status: 'UP', mode: 'node-local', dataDir });
+      return;
+    }
+
+    if (pathname === '/local-api/backup' && req.method === 'GET') {
+      void (async () => {
+        try {
+          await ensureDir(dataDir);
+          const buckets: Record<string, unknown> = {};
+          for (const bucket of ALLOWED_BUCKETS) {
+            try {
+              const raw = await fs.readFile(path.join(dataDir, `${bucket}.json`), 'utf8');
+              buckets[bucket] = JSON.parse(raw);
+            } catch {
+              buckets[bucket] = null;
+            }
+          }
+          sendJson(res, 200, {
+            exportedAtIso: new Date().toISOString(),
+            buckets,
+          });
+        } catch (err) {
+          sendJson(res, 500, { error: err instanceof Error ? err.message : 'Backup failed' });
+        }
+      })();
       return;
     }
 

@@ -229,8 +229,17 @@ export function TradingChartCanvas({
   const [hovered, setHovered] = useState<HoveredSnapshot | null>(null);
   const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
 
+  const barByTime = useMemo(() => {
+    const map = new Map<number, CandleBar>();
+    for (const bar of bars) {
+      map.set(bar.time, bar);
+    }
+    return map;
+  }, [bars]);
+
   const latestRef = useRef({
     bars,
+    barByTime,
     trades,
     indicators,
     commentMode,
@@ -242,6 +251,7 @@ export function TradingChartCanvas({
   });
   latestRef.current = {
     bars,
+    barByTime,
     trades,
     indicators,
     commentMode,
@@ -413,7 +423,7 @@ export function TradingChartCanvas({
         return;
       }
       const ts = Number(param.time);
-      const found = latestRef.current.bars.find((b) => b.time === ts);
+      const found = latestRef.current.barByTime.get(ts);
       if (found) {
         setHovered(found);
       }
@@ -440,7 +450,7 @@ export function TradingChartCanvas({
       if (!param.time) return;
       const ts = Number(param.time);
       const {
-        bars: curBars,
+        barByTime: curBarMap,
         trades: curTrades,
         commentMode: isCommentMode,
         activeTool: curTool,
@@ -450,7 +460,7 @@ export function TradingChartCanvas({
         onPendingAnchorChange: notifyPending,
       } = latestRef.current;
 
-      const bar = curBars.find((b) => b.time === ts);
+      const bar = curBarMap.get(ts);
       const matchingTrade = curTrades.find(
         (t) => t.entryTime === ts || t.exitTime === ts,
       );

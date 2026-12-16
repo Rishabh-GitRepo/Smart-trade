@@ -69,10 +69,15 @@ function SecondaryPaneCell({
 }: SecondaryPaneCellProps) {
   const [bars, setBars] = useState<CandleBar[]>(fallbackPreviewBars);
   const [isLive, setIsLive] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     let disposed = false;
     let socket: WebSocket | null = null;
+    setLoading(true);
+    setError(null);
 
     const init = async () => {
       try {
@@ -80,11 +85,17 @@ function SecondaryPaneCell({
         if (!disposed && res.bars.length > 0) {
           setBars(normalizeAndSortBars(res.bars));
           setIsLive(true);
+          setError(null);
         }
-      } catch {
+      } catch (err) {
         if (!disposed) {
           setBars(fallbackPreviewBars);
           setIsLive(false);
+          setError(err instanceof Error ? err.message : 'Stream offline');
+        }
+      } finally {
+        if (!disposed) {
+          setLoading(false);
         }
       }
 
@@ -115,7 +126,7 @@ function SecondaryPaneCell({
         socket.close(1000, 'Secondary pane cleanup');
       }
     };
-  }, [pane.symbol, pane.timeframe, fallbackPreviewBars]);
+  }, [pane.symbol, pane.timeframe, fallbackPreviewBars, retryToken]);
 
   const bundle = useMemo(() => buildIndicatorBundle(bars, indicatorConfig), [bars, indicatorConfig]);
   const extra = useMemo(
@@ -131,8 +142,22 @@ function SecondaryPaneCell({
         isActive ? 'border-[#2962ff]' : 'border-[#2a2e39]'
       }`}
     >
-      <div className="pointer-events-none absolute top-2 right-3 z-20 rounded bg-[#131722]/85 border border-[#2a2e39] px-1.5 py-0.5 text-[10px] font-mono text-[#9598a1]">
-        Pane {paneIndex + 1} · {isLive ? 'Binance Live' : 'Preview'}
+      <div className="absolute top-2 right-3 z-20 flex items-center gap-1.5 rounded bg-[#131722]/90 border border-[#2a2e39] px-1.5 py-0.5 text-[10px] font-mono text-[#9598a1]">
+        <span>
+          Pane {paneIndex + 1} · {loading ? 'Loading...' : isLive ? 'Binance Live' : 'Preview'}
+        </span>
+        {error && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setRetryToken((n) => n + 1);
+            }}
+            className="text-[#7aa2ff] hover:text-white underline font-sans"
+          >
+            Retry
+          </button>
+        )}
       </div>
       <TradingChartCanvas
         bars={bars}

@@ -60,10 +60,12 @@ export function WatchlistSidebar({
 
   const wsBadge =
     wsStatus === 'CONNECTED'
-      ? { label: 'WS Live', cls: 'text-[#089981] border-[#089981]/35 bg-[#089981]/10', Icon: Wifi }
-      : wsStatus === 'CONNECTING' || wsStatus === 'RECONNECTING'
-        ? { label: wsStatus === 'CONNECTING' ? 'Connecting' : 'Retry', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10', Icon: Radio }
-        : { label: 'WS Idle', cls: 'text-[#9598a1] border-[#2a2e39] bg-[#1e222d]', Icon: WifiOff };
+      ? { label: 'Connected', cls: 'text-[#089981] border-[#089981]/35 bg-[#089981]/10', Icon: Wifi }
+      : wsStatus === 'STALE'
+        ? { label: 'Stale', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10', Icon: Radio }
+        : wsStatus === 'CONNECTING' || wsStatus === 'RECONNECTING'
+          ? { label: wsStatus === 'CONNECTING' ? 'Connecting' : 'Retry', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10', Icon: Radio }
+          : { label: 'Disconnected', cls: 'text-[#9598a1] border-[#2a2e39] bg-[#1e222d]', Icon: WifiOff };
   const WsIcon = wsBadge.Icon;
 
   const handleAdd = () => {

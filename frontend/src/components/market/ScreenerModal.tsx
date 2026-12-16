@@ -230,10 +230,24 @@ export function ScreenerModal({
         {/* Table */}
         <div className="flex-1 overflow-auto">
           {error && (
-            <div className="m-4 rounded border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
-              {error}
+            <div className="m-4 rounded border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200 flex items-center justify-between gap-2">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={() => void loadRows()}
+                className="px-2.5 py-1 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-white font-medium shrink-0"
+              >
+                Retry
+              </button>
             </div>
           )}
+
+          {loading && rows.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[#9598a1] flex items-center justify-center gap-2">
+              <RefreshCw className="w-4 h-4 animate-spin text-[#2962ff]" />
+              <span>Scanning live Binance public markets...</span>
+            </div>
+          ) : null}
 
           <table className="w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 bg-[#1e222d] border-b border-[#2a2e39] text-[10px] uppercase tracking-wider text-[#9598a1]">

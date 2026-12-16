@@ -317,10 +317,10 @@ export function TradingTerminalWorkspace({
             <span
               title={
                 liveFeed.dataSource === 'backend'
-                  ? 'Authenticated Spring Boot + PostgreSQL stream'
+                  ? `Backend stream (${liveFeed.wsStatus})`
                   : liveFeed.dataSource === 'public_binance'
-                    ? 'Keyless Binance Futures public feed'
-                    : 'Offline preview data'
+                    ? `Public Binance stream (${liveFeed.wsStatus})`
+                    : `Offline preview data (${liveFeed.wsStatus})`
               }
               className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc]"
             >
@@ -328,16 +328,22 @@ export function TradingTerminalWorkspace({
                 className={`w-1.5 h-1.5 rounded-full ${
                   liveFeed.wsStatus === 'CONNECTED'
                     ? 'bg-[#089981]'
-                    : liveFeed.wsStatus === 'CONNECTING' || liveFeed.wsStatus === 'RECONNECTING'
-                      ? 'bg-amber-400 animate-pulse'
-                      : 'bg-[#787b86]'
+                    : liveFeed.wsStatus === 'STALE'
+                      ? 'bg-amber-400'
+                      : liveFeed.wsStatus === 'CONNECTING' || liveFeed.wsStatus === 'RECONNECTING'
+                        ? 'bg-amber-400 animate-pulse'
+                        : 'bg-[#787b86]'
                 }`}
               />
-              {liveFeed.dataSource === 'backend'
-                ? 'Backend Live'
-                : liveFeed.dataSource === 'public_binance'
-                  ? 'Public Binance'
-                  : 'Preview'}
+              {liveFeed.wsStatus === 'STALE'
+                ? 'Stale'
+                : liveFeed.dataSource === 'backend'
+                  ? 'Backend Live'
+                  : liveFeed.dataSource === 'public_binance'
+                    ? liveFeed.wsStatus === 'CONNECTED'
+                      ? 'Connected'
+                      : 'Public Binance'
+                    : 'Preview'}
             </span>
 
             {!isFullscreen && (

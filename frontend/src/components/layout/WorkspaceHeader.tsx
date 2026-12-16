@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   CandlestickChart,
   Cpu,
+  HardDriveDownload,
   Maximize2,
   Minimize2,
   Moon,
@@ -55,6 +56,31 @@ export function WorkspaceHeader({
   leftSlot,
   rightSlot,
 }: WorkspaceHeaderProps) {
+  const handleBackupExport = async () => {
+    let payload: unknown = null;
+    try {
+      const res = await fetch('/local-api/backup');
+      if (res.ok) payload = await res.json();
+    } catch {
+      // Static build fallback from browser storage.
+    }
+    if (!payload && typeof localStorage !== 'undefined') {
+      const storageDump: Record<string, string | null> = {};
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('tih')) storageDump[k] = localStorage.getItem(k);
+      }
+      payload = { exportedAtIso: new Date().toISOString(), localStorage: storageDump };
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tih-data-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <header className="min-h-11 shrink-0 border-b border-[#2a2e39] bg-[#131722] px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5 select-none relative z-30">
       {/* Left: Workspace Switcher + Instrument + Timeframe + Chart Style + Indicators */}
@@ -144,9 +170,18 @@ export function WorkspaceHeader({
         </button>
       </div>
 
-      {/* Right: Workspace-Specific Tools + Fullscreen + Theme + Health/Auth */}
+      {/* Right: Workspace-Specific Tools + Backup + Theme + Fullscreen + Auth */}
       <div className="flex items-center gap-1.5 shrink-0">
         {rightSlot}
+
+        <button
+          type="button"
+          onClick={() => void handleBackupExport()}
+          title="Export local data/ backup JSON"
+          className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[#9598a1] hover:text-white transition"
+        >
+          <HardDriveDownload className="w-3.5 h-3.5" />
+        </button>
 
         <button
           type="button"
