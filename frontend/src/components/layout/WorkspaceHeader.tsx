@@ -205,24 +205,26 @@ export function WorkspaceHeader({
           {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
         </button>
 
-        <button
-          type="button"
-          onClick={onOpenAuth}
-          title={`Backend: ${backendHealth.status} (DB: ${backendHealth.database ?? 'N/A'}, Redis: ${backendHealth.redis ?? 'N/A'})`}
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
-        >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              backendHealth.status === 'UP'
-                ? 'bg-[#089981]'
-                : backendHealth.status === 'DEGRADED'
-                  ? 'bg-amber-400'
-                  : 'bg-[#787b86]'
-            }`}
-          />
-          <ShieldCheck className="w-3.5 h-3.5 text-[#2962ff]" />
-          <span>{authSession ? authSession.user.displayName : 'Sign In'}</span>
-        </button>
+        {(backendHealth.status !== 'OFFLINE' || authSession) && (
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            title={`Backend: ${backendHealth.status} (DB: ${backendHealth.database ?? 'N/A'}, Redis: ${backendHealth.redis ?? 'N/A'})`}
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                backendHealth.status === 'UP'
+                  ? 'bg-[#089981]'
+                  : backendHealth.status === 'DEGRADED'
+                    ? 'bg-amber-400'
+                    : 'bg-[#787b86]'
+              }`}
+            />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2962ff]" />
+            <span>{authSession ? authSession.user.displayName : 'Sign In'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

@@ -280,6 +280,7 @@ export function TradingChartCanvas({
     const isLight = chartTheme === 'light';
     const chart = createChart(el, {
       layout: {
+        attributionLogo: false,
         background: { type: ColorType.Solid, color: isLight ? '#ffffff' : '#131722' },
         textColor: isLight ? '#131722' : '#9598a1',
         fontSize: 11,

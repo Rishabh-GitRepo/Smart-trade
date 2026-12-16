@@ -235,9 +235,14 @@ export function StrategyEngineWorkspace({
           <>
             <button
               type="button"
+              disabled={backendHealth.status === 'OFFLINE' && !authSession}
               onClick={() => setQuantLabOpen(true)}
-              title="Open Event-Driven Backtester, Walk-Forward, Purged CV & PBO Quant Lab"
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+              title={
+                backendHealth.status === 'OFFLINE' && !authSession
+                  ? 'Quant Lab (Requires Java/Python backend — Coming soon standalone)'
+                  : 'Open Event-Driven Backtester, Walk-Forward, Purged CV & PBO Quant Lab'
+              }
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
               <FlaskConical className="w-3.5 h-3.5 text-[#089981]" />
               <span>Quant Lab</span>

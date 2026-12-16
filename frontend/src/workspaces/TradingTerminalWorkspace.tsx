@@ -17,7 +17,6 @@ import { RiskSettingsModal } from '../components/risk/RiskSettingsModal';
 import { useLiveMarketFeed } from '../hooks/useLiveMarketFeed';
 import { usePaperTrading } from '../hooks/usePaperTrading';
 import type { AuthSession, BackendHealth, JournalEntry } from '../services/apiClient';
-import { createSampleEngineRun } from '../services/sampleEngineRun';
 import {
   applyPanePatch,
   DEFAULT_MULTI_CHART_STATE,
@@ -93,9 +92,9 @@ export function TradingTerminalWorkspace({
   isFullscreen,
   onToggleFullscreen,
 }: TradingTerminalWorkspaceProps) {
+  const backendAvailable = backendHealth.status !== 'OFFLINE' || Boolean(authSession);
   const liveFeed = useLiveMarketFeed(authSession, 'live');
-  const paper = usePaperTrading(authSession, true);
-  const [offlinePreviewBars] = useState(() => createSampleEngineRun().run.bars);
+  const paper = usePaperTrading(authSession, backendAvailable);
   const [multiChart, setMultiChart] = useState<MultiChartWorkspaceState>(
     DEFAULT_MULTI_CHART_STATE,
   );
@@ -105,8 +104,7 @@ export function TradingTerminalWorkspace({
   const [alertsLoaded, setAlertsLoaded] = useState(false);
   const [alertsStore, setAlertsStore] = useState<AlertsStoreState>({ alerts: [], logs: [] });
   const [alertToast, setAlertToast] = useState<AlertTriggerLog | null>(null);
-  const isPreviewMode = liveFeed.liveBars.length === 0;
-  const chartBars = isPreviewMode ? offlinePreviewBars : liveFeed.liveBars;
+  const chartBars = liveFeed.liveBars;
 
   useEffect(() => {
     void loadAlertsStore().then((loaded) => {
@@ -346,7 +344,7 @@ export function TradingTerminalWorkspace({
                     : 'Preview'}
             </span>
 
-            {!isFullscreen && (
+            {!isFullscreen && backendAvailable && (
               <button
                 type="button"
                 onClick={() => setOrderTicketOpen((v) => !v)}
@@ -368,7 +366,7 @@ export function TradingTerminalWorkspace({
       {liveFeed.marketError && (
         <div className="bg-amber-500/12 border-b border-amber-500/35 px-4 py-1 text-xs text-amber-200 flex items-center justify-between gap-2 shrink-0">
           <span>{liveFeed.marketError}</span>
-          {!authSession && (
+          {!authSession && backendAvailable && (
             <button
               type="button"
               onClick={onOpenAuth}
@@ -429,7 +427,7 @@ export function TradingTerminalWorkspace({
             activePaneIndex={multiChart.activePaneIndex}
             onSelectPane={(idx) => setMultiChart((prev) => ({ ...prev, activePaneIndex: idx }))}
             primaryBars={chartBars}
-            fallbackPreviewBars={offlinePreviewBars}
+            fallbackPreviewBars={[]}
             primaryOverlays={computedOverlays}
             indicatorConfig={indicatorConfig}
             extraIndicators={extraIndicators}
@@ -447,7 +445,7 @@ export function TradingTerminalWorkspace({
           />
         </div>
 
-        {!isFullscreen && orderTicketOpen && (
+        {!isFullscreen && backendAvailable && orderTicketOpen && (
           <PaperOrderTicket
             symbol={liveFeed.selectedSymbol}
             currentPrice={
@@ -476,8 +474,8 @@ export function TradingTerminalWorkspace({
         )}
       </div>
 
-      {/* Collapsible Bottom Order, Position, Journal, Analytics & Intelligence Dock */}
-      {!isFullscreen && (
+      {/* Collapsible Bottom Order, Position, Journal, Analytics & Intelligence Dock (Backend-dependent) */}
+      {!isFullscreen && backendAvailable && (
         <CollapsibleBottomDock
           title="Trading Account, Orders & Market Intelligence"
           open={bottomOpen}

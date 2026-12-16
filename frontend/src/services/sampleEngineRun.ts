@@ -54,9 +54,9 @@ export function createSampleEngineRun(): {
   run: EngineRun;
   starterComments: ChartComment[];
 } {
-  const startTime = Math.floor(Date.UTC(2026, 9, 1, 0, 0, 0) / 1000);
   const stepSec = 15 * 60;
   const totalBars = 180;
+  const startTime = Math.floor(Date.UTC(2025, 9, 1, 0, 0, 0) / 1000);
   const initialCapital = 100_000;
 
   // Deterministic seeded pseudo-market path with realistic bodies, pullbacks, wicks, and impulses.
