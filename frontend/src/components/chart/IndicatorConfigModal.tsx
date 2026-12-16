@@ -80,6 +80,16 @@ export function IndicatorConfigModal({
     }
   }, [tab]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   const filteredCatalog = useMemo(() => {
     const q = query.trim().toLowerCase();
     return INDICATOR_CATALOG.filter((item) => {

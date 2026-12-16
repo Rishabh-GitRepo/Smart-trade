@@ -1232,7 +1232,7 @@ export function TradingChartCanvas({
 
   return (
     <div
-      className={`relative flex-1 min-h-[280px] select-none ${
+      className={`relative flex-1 min-w-0 min-h-[280px] overflow-hidden select-none ${
         isLight ? 'bg-white' : 'bg-[#131722]'
       }`}
     >

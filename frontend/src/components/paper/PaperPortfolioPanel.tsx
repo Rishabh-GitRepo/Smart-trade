@@ -67,7 +67,7 @@ export function PaperPortfolioPanel({
   }, 0);
 
   return (
-    <section className="h-56 bg-[#131722] flex flex-col">
+    <section className="h-full bg-[#131722] flex flex-col">
       {/* Header Tabs */}
       <div className="px-3 py-1.5 border-b border-[#1e2536] flex flex-wrap items-center justify-between gap-2 bg-[#0f131b]">
         <div className="flex items-center gap-1.5 text-xs">
