@@ -126,7 +126,39 @@ export function saveDrawings(scopeKey: string, drawings: ChartDrawing[]): void {
     } else {
       window.localStorage.setItem(key, JSON.stringify(drawings));
     }
+    syncAllDrawingsToLocalDataFile();
   } catch {
     // Ignore storage quota issues safely.
   }
+}
+
+export function collectScopedDrawings(): Record<string, ChartDrawing[]> {
+  const result: Record<string, ChartDrawing[]> = {};
+  if (typeof window === 'undefined' || !window.localStorage) return result;
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith('tih:drawings:v1:')) {
+        const raw = window.localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          result[k.slice('tih:drawings:v1:'.length)] = parsed.filter(isValidDrawing);
+        }
+      }
+    }
+  } catch {
+    // Ignore storage iteration issues.
+  }
+  return result;
+}
+
+function syncAllDrawingsToLocalDataFile(): void {
+  if (typeof fetch !== 'function') return;
+  const payload = collectScopedDrawings();
+  void fetch('/local-api/data/drawings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).catch(() => undefined);
 }

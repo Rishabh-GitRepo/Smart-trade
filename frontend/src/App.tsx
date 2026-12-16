@@ -56,6 +56,27 @@ export function App() {
   );
   const [chartStyle, setChartStyle] = useState<ChartSeriesStyle>(() => loadChartStyle());
   const [chartTheme, setChartTheme] = useState<ChartTheme>(() => loadChartTheme());
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
+
+  useEffect(() => {
+    void fetch('/local-api/data/preferences')
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          saved: {
+            chartStyle?: ChartSeriesStyle;
+            chartTheme?: ChartTheme;
+            extraIndicators?: ActiveIndicatorInstance[];
+          } | null,
+        ) => {
+          if (saved?.chartStyle) setChartStyle(saved.chartStyle);
+          if (saved?.chartTheme) setChartTheme(saved.chartTheme);
+          if (Array.isArray(saved?.extraIndicators)) setExtraIndicators(saved.extraIndicators);
+        },
+      )
+      .catch(() => undefined)
+      .finally(() => setPrefsLoaded(true));
+  }, []);
 
   useEffect(() => {
     saveIndicatorConfig(indicatorConfig);
@@ -76,6 +97,20 @@ export function App() {
   useEffect(() => {
     saveChartTheme(chartTheme);
   }, [chartTheme]);
+
+  useEffect(() => {
+    if (!prefsLoaded) return;
+    void fetch('/local-api/data/preferences', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chartStyle,
+        chartTheme,
+        indicatorConfig,
+        extraIndicators,
+      }),
+    }).catch(() => undefined);
+  }, [prefsLoaded, chartStyle, chartTheme, indicatorConfig, extraIndicators]);
 
   useEffect(() => {
     let active = true;

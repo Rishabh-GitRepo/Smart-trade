@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { PanelLeft, PanelRight, Search } from 'lucide-react';
+import { Bell, BellRing, PanelLeft, PanelRight, Search, X } from 'lucide-react';
 import { DrawingToolbar } from '../components/chart/DrawingToolbar';
 import { ChartLayoutSelector } from '../components/chart/ChartLayoutSelector';
 import { MultiChartGrid } from '../components/chart/MultiChartGrid';
@@ -31,6 +31,13 @@ import {
   type ActiveIndicatorInstance,
 } from '../utils/indicatorCatalog';
 import {
+  evaluateAlertsOnBars,
+  loadAlertsStore,
+  saveAlertsStore,
+  type AlertsStoreState,
+  type AlertTriggerLog,
+} from '../utils/alertsEngine';
+import {
   drawingScopeKey,
   loadDrawings,
   saveDrawings,
@@ -44,6 +51,12 @@ import { buildIndicatorBundle } from '../utils/indicators';
 const ScreenerModal = lazy(() =>
   import('../components/market/ScreenerModal').then((m) => ({
     default: m.ScreenerModal,
+  })),
+);
+
+const AlertsModal = lazy(() =>
+  import('../components/market/AlertsModal').then((m) => ({
+    default: m.AlertsModal,
   })),
 );
 
@@ -88,8 +101,38 @@ export function TradingTerminalWorkspace({
   );
   const [chartsLoaded, setChartsLoaded] = useState(false);
   const [screenerOpen, setScreenerOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [alertsLoaded, setAlertsLoaded] = useState(false);
+  const [alertsStore, setAlertsStore] = useState<AlertsStoreState>({ alerts: [], logs: [] });
+  const [alertToast, setAlertToast] = useState<AlertTriggerLog | null>(null);
   const isPreviewMode = liveFeed.liveBars.length === 0;
   const chartBars = isPreviewMode ? offlinePreviewBars : liveFeed.liveBars;
+
+  useEffect(() => {
+    void loadAlertsStore().then((loaded) => {
+      setAlertsStore(loaded);
+      setAlertsLoaded(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (alertsLoaded) {
+      void saveAlertsStore(alertsStore);
+    }
+  }, [alertsStore, alertsLoaded]);
+
+  useEffect(() => {
+    if (!alertsLoaded || chartBars.length < 2) return;
+    const { nextState, newlyFired } = evaluateAlertsOnBars(
+      alertsStore,
+      liveFeed.selectedSymbol,
+      chartBars,
+    );
+    if (newlyFired.length > 0) {
+      setAlertsStore(nextState);
+      setAlertToast(newlyFired[0]);
+    }
+  }, [chartBars, liveFeed.selectedSymbol, alertsLoaded]);
 
   useEffect(() => {
     void loadMultiChartState().then((loaded) => {
@@ -254,6 +297,21 @@ export function TradingTerminalWorkspace({
             >
               <Search className="w-3.5 h-3.5 text-[#089981]" />
               <span className="hidden sm:inline">Screener</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAlertsOpen(true)}
+              title="Local Price & RSI Alerts"
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-[#1e222d] hover:bg-[#2a2e39] border border-[#2a2e39] text-[11px] font-medium text-[#d1d4dc] transition"
+            >
+              <Bell className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden sm:inline">Alerts</span>
+              {alertsStore.alerts.filter((a) => a.active).length > 0 && (
+                <span className="rounded-full bg-[#2962ff] px-1.5 text-[10px] font-mono text-white">
+                  {alertsStore.alerts.filter((a) => a.active).length}
+                </span>
+              )}
             </button>
 
             <span
@@ -494,6 +552,41 @@ export function TradingTerminalWorkspace({
             onClose={() => setScreenerOpen(false)}
           />
         </Suspense>
+      )}
+
+      {alertsOpen && (
+        <Suspense fallback={null}>
+          <AlertsModal
+            symbol={activePane.symbol}
+            currentPrice={
+              liveFeed.tickers[activePane.symbol]?.price ??
+              chartBars[chartBars.length - 1]?.close
+            }
+            store={alertsStore}
+            onChangeStore={setAlertsStore}
+            onSelectSymbol={(sym) => handlePaneInstrumentChange({ symbol: sym })}
+            onClose={() => setAlertsOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {alertToast && (
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2.5 rounded-lg border border-amber-400/50 bg-[#1e222d] px-3.5 py-2.5 text-xs shadow-2xl">
+          <BellRing className="w-4 h-4 text-amber-400 shrink-0" />
+          <div>
+            <div className="font-semibold text-white">
+              Alert Triggered: {alertToast.symbol}
+            </div>
+            <div className="text-[11px] text-amber-200">{alertToast.note}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAlertToast(null)}
+            className="p-1 text-[#9598a1] hover:text-white"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
       )}
     </div>
   );
