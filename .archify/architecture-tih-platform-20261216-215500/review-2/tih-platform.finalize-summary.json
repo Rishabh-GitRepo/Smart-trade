@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\candidate.json",
+    "sha256": "c3b931ea57d3a2788a9824b8c70856a1fc89c2fb82032e29cde88acf420b7067",
+    "bytes": 6573
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\tih-platform.html",
+    "sha256": "d4e368c20ee3e21e05bd787173413726bfb9e8beb652554e766b850a1acf186a",
+    "bytes": 959708
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\review-2\\tih-platform.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\review-2\\tih-platform.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\review-2\\tih-platform.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+    "count": 14
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "start",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView",
+        "--ir",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\candidate.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7296,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

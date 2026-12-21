@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Paper Order & Live WebSocket Stream Lifecycle",
+    "output": ".archify/lifecycle-tih-order-and-feed-20261216-215500/tih-lifecycle.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+      "link_mode": "local-only"
+    }
+  },
+  "mainPath": ["draft_ticket", "risk_check", "pending_order", "filled_open", "closed_journal"],
+  "states": [
+    {
+      "id": "draft_ticket",
+      "type": "start",
+      "label": "Order Drafted",
+      "sublabel": "Client ticket + checklist",
+      "step": "01",
+      "sources": [{ "path": "frontend/src/components/paper/PaperOrderTicket.tsx", "line": 59, "end_line": 109, "label": "Order draft state" }]
+    },
+    {
+      "id": "risk_check",
+      "type": "decision",
+      "label": "Server Risk Gate",
+      "sublabel": "Margin, exposure, kill switch",
+      "step": "02",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 168, "end_line": 202, "label": "Validation gate" }]
+    },
+    {
+      "id": "pending_order",
+      "type": "waiting",
+      "label": "PENDING Order",
+      "sublabel": "Resting LIMIT / STOP",
+      "step": "03",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 204, "end_line": 220, "label": "Pending insert" }]
+    },
+    {
+      "id": "filled_open",
+      "type": "active",
+      "label": "OPEN Position",
+      "sublabel": "Marked to live ticks (SL/TP)",
+      "step": "04",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 222, "end_line": 236, "label": "Immediate or triggered fill" }]
+    },
+    {
+      "id": "closed_journal",
+      "type": "success",
+      "label": "CLOSED & Journaled",
+      "sublabel": "Realized P&L + journal row",
+      "step": "05",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 250, "end_line": 262, "label": "Close position" }]
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Rejected",
+      "sublabel": "400/403/409 error or rule",
+      "tag": "terminal",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 154, "end_line": 188, "label": "Rejection errors" }]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "CANCELLED",
+      "sublabel": "User cancelled PENDING",
+      "tag": "terminal",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 240, "end_line": 248, "label": "Cancel order" }]
+    }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "draft_ticket", "to": "risk_check", "label": "send", "variant": "emphasis" },
+    { "id": "t2", "from": "risk_check", "to": "pending_order", "label": "rest", "variant": "default" },
+    { "id": "t3", "from": "pending_order", "to": "filled_open", "label": "fill", "variant": "emphasis" },
+    { "id": "t4", "from": "risk_check", "to": "filled_open", "label": "market", "variant": "emphasis" },
+    { "id": "t5", "from": "filled_open", "to": "closed_journal", "label": "close", "variant": "emphasis" },
+    { "id": "t6", "from": "risk_check", "to": "rejected", "label": "rule failed", "variant": "security" },
+    { "id": "t7", "from": "pending_order", "to": "cancelled", "label": "cancel", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Execution Lifecycle & Transition Conditions",
+      "items": [
+        "send: Order ticket submits idempotency key, qty, and SL/TP to risk_check",
+        "rest -> fill: LIMIT and STOP orders rest in PENDING until live mark price crosses trigger",
+        "market -> fill: MARKET orders fill immediately into OPEN Position on passing risk gates",
+        "close: Manual close or SL/TP execution moves OPEN Position to CLOSED & Journaled"
+      ]
+    }
+  ]
+}

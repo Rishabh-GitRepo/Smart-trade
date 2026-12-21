@@ -1,0 +1,3527 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://localhost/quant-trading-engine.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "snapshotId": "2971420094989996c9b1761aea5a700ab472e9ad2949e254c379f65845d237a7"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 25,
+    "info": 23,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "configDigest": "d397e2218ca2e4e99d58638cbd078e3ff3f853b160fd02e61013868859f6e58d",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "tsProjects": [
+      {
+        "config": null,
+        "optionsDigest": "9167281fd736d5b33fbf5d47ebaf96e43bc05c1e45b269faf80a3020c23a13fd",
+        "files": [
+          "3d/tih-building/vendor/OrbitControls.js",
+          "3d/tih-building/vendor/three.min.js",
+          "3d/tih-building/vendor/three.module.js",
+          "frontend/localDataPlugin.ts",
+          "frontend/vite.config.ts"
+        ],
+        "members": [
+          "3d/tih-building/vendor/OrbitControls.js",
+          "3d/tih-building/vendor/three.min.js",
+          "3d/tih-building/vendor/three.module.js",
+          "frontend/localDataPlugin.ts",
+          "frontend/vite.config.ts"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      },
+      {
+        "config": "frontend/tsconfig.json",
+        "optionsDigest": "eca12470458063e3a8df609a3602b15848568117321606c4439ec47c1cd76dcd",
+        "selectionDigest": "f3a7a6f7089b2ba142b04e38e73af1346eb2c93dce599e80327d6ef5e3d7e93e",
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/ChartStyleSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/EquityCurveChart.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/chart/drawingPrimitive.ts",
+          "frontend/src/components/chart/ictPrimitives.ts",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+          "frontend/src/components/layout/CollapsibleBottomDock.tsx",
+          "frontend/src/components/layout/SplitResizer.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/MarketIntelligenceView.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx",
+          "frontend/src/hooks/useDrawingTools.ts",
+          "frontend/src/hooks/useEngineData.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/hooks/usePaperTrading.ts",
+          "frontend/src/hooks/useReplayController.ts",
+          "frontend/src/main.tsx",
+          "frontend/src/services/apiClient.test.ts",
+          "frontend/src/services/apiClient.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/engineAdapter.test.ts",
+          "frontend/src/services/engineAdapter.ts",
+          "frontend/src/services/publicMarketFeed.test.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.test.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/services/sampleEngineRun.ts",
+          "frontend/src/types/engine.ts",
+          "frontend/src/utils/alertsEngine.test.ts",
+          "frontend/src/utils/alertsEngine.ts",
+          "frontend/src/utils/chartLayouts.test.ts",
+          "frontend/src/utils/chartLayouts.ts",
+          "frontend/src/utils/chartSeries.test.ts",
+          "frontend/src/utils/chartSeries.ts",
+          "frontend/src/utils/drawings.test.ts",
+          "frontend/src/utils/drawings.ts",
+          "frontend/src/utils/formatters.ts",
+          "frontend/src/utils/indicatorCatalog.test.ts",
+          "frontend/src/utils/indicatorCatalog.ts",
+          "frontend/src/utils/indicators.test.ts",
+          "frontend/src/utils/indicators.ts",
+          "frontend/src/utils/marketStream.test.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/utils/metrics.test.ts",
+          "frontend/src/utils/metrics.ts",
+          "frontend/src/utils/panelSizes.test.ts",
+          "frontend/src/utils/panelSizes.ts",
+          "frontend/src/utils/paperSizing.test.ts",
+          "frontend/src/utils/paperSizing.ts",
+          "frontend/src/utils/taMath.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "members": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/ChartStyleSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/EquityCurveChart.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/chart/drawingPrimitive.ts",
+          "frontend/src/components/chart/ictPrimitives.ts",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+          "frontend/src/components/layout/CollapsibleBottomDock.tsx",
+          "frontend/src/components/layout/SplitResizer.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/MarketIntelligenceView.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx",
+          "frontend/src/hooks/useDrawingTools.ts",
+          "frontend/src/hooks/useEngineData.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/hooks/usePaperTrading.ts",
+          "frontend/src/hooks/useReplayController.ts",
+          "frontend/src/main.tsx",
+          "frontend/src/services/apiClient.test.ts",
+          "frontend/src/services/apiClient.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/engineAdapter.test.ts",
+          "frontend/src/services/engineAdapter.ts",
+          "frontend/src/services/publicMarketFeed.test.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.test.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/services/sampleEngineRun.ts",
+          "frontend/src/types/engine.ts",
+          "frontend/src/utils/alertsEngine.test.ts",
+          "frontend/src/utils/alertsEngine.ts",
+          "frontend/src/utils/chartLayouts.test.ts",
+          "frontend/src/utils/chartLayouts.ts",
+          "frontend/src/utils/chartSeries.test.ts",
+          "frontend/src/utils/chartSeries.ts",
+          "frontend/src/utils/drawings.test.ts",
+          "frontend/src/utils/drawings.ts",
+          "frontend/src/utils/formatters.ts",
+          "frontend/src/utils/indicatorCatalog.test.ts",
+          "frontend/src/utils/indicatorCatalog.ts",
+          "frontend/src/utils/indicators.test.ts",
+          "frontend/src/utils/indicators.ts",
+          "frontend/src/utils/marketStream.test.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/utils/metrics.test.ts",
+          "frontend/src/utils/metrics.ts",
+          "frontend/src/utils/panelSizes.test.ts",
+          "frontend/src/utils/panelSizes.ts",
+          "frontend/src/utils/paperSizing.test.ts",
+          "frontend/src/utils/paperSizing.ts",
+          "frontend/src/utils/taMath.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      }
+    ],
+    "tsSdks": [
+      {
+        "version": "5.9.3",
+        "source": "bundled",
+        "status": "fallback",
+        "packagePath": null
+      }
+    ],
+    "coverage": {
+      "files": 59,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-c7ca5e8331b4",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "attachLocalApi in frontend/localDataPlugin.ts has cyclomatic complexity 48 (163 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/localDataPlugin.ts",
+        "function": "attachLocalApi",
+        "line": 59,
+        "endLine": 221
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 48,
+        "nesting": 5,
+        "deepestLine": 116,
+        "length": 163
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/localDataPlugin.ts"
+        ],
+        "lines": [
+          59,
+          221
+        ],
+        "sha256": "9fd9d848fa32323752f7b5818eccb1f4ab004af6e9110006565ca3535bb7271d"
+      }
+    },
+    {
+      "id": "COMP-58b7caf7fe8f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "IndicatorConfigModal in frontend/src/components/chart/IndicatorConfigModal.tsx has cyclomatic complexity 34 (656 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/IndicatorConfigModal.tsx",
+        "function": "IndicatorConfigModal",
+        "line": 43,
+        "endLine": 698
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 34,
+        "nesting": 1,
+        "deepestLine": 78,
+        "length": 656
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/IndicatorConfigModal.tsx"
+        ],
+        "lines": [
+          43,
+          698
+        ],
+        "sha256": "e0ace7987c1bd5167b1690b8009ae6f9512abb910ad12c632ecdab37976c6ab2"
+      }
+    },
+    {
+      "id": "COMP-fff409be2d63",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "TradingChartCanvas in frontend/src/components/chart/TradingChartCanvas.tsx has cyclomatic complexity 162 (1283 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+        "function": "TradingChartCanvas",
+        "line": 210,
+        "endLine": 1492
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 162,
+        "nesting": 3,
+        "deepestLine": 420,
+        "length": 1283
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/TradingChartCanvas.tsx"
+        ],
+        "lines": [
+          210,
+          1492
+        ],
+        "sha256": "e0f32a76c2f0c8d3aa751fe5d7efab12e016a578b452035180014c5b0922e334"
+      }
+    },
+    {
+      "id": "COMP-f5f272c5b64a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "TradingChartCanvas.<locals>.handleClick in frontend/src/components/chart/TradingChartCanvas.tsx has cyclomatic complexity 16 (112 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+        "function": "TradingChartCanvas.<locals>.handleClick",
+        "line": 714,
+        "endLine": 825
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 3,
+        "deepestLine": 766,
+        "length": 112
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/TradingChartCanvas.tsx"
+        ],
+        "lines": [
+          714,
+          825
+        ],
+        "sha256": "6541072a355716c669b996e5648a25d71ae349fc16c5d1e60b546cd7d630c62a"
+      }
+    },
+    {
+      "id": "COMP-37d510d8a920",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "DrawingsPaneRenderer.draw in frontend/src/components/chart/drawingPrimitive.ts has cyclomatic complexity 49 (171 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/drawingPrimitive.ts",
+        "function": "DrawingsPaneRenderer.draw",
+        "line": 155,
+        "endLine": 325
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 49,
+        "nesting": 4,
+        "deepestLine": 258,
+        "length": 171
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/drawingPrimitive.ts"
+        ],
+        "lines": [
+          155,
+          325
+        ],
+        "sha256": "06dc255843df0838115631d251f7bbf033b63aa2e0cc23ff29ae60533c1ded97"
+      }
+    },
+    {
+      "id": "COMP-a5f8a1bfdc69",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "DrawingsPrimitive.computeHandles in frontend/src/components/chart/drawingPrimitive.ts has cyclomatic complexity 16 (36 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/drawingPrimitive.ts",
+        "function": "DrawingsPrimitive.computeHandles",
+        "line": 392,
+        "endLine": 427
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 3,
+        "deepestLine": 402,
+        "length": 36
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/drawingPrimitive.ts"
+        ],
+        "lines": [
+          392,
+          427
+        ],
+        "sha256": "ab50490df04798c54e53ab9a3bc80b9d2ee1f5039a288a275103ec269dd9c29e"
+      }
+    },
+    {
+      "id": "COMP-e172ee28ad15",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "DrawingsPrimitive.computeShapes in frontend/src/components/chart/drawingPrimitive.ts has cyclomatic complexity 45 and nesting depth 6 (205 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/drawingPrimitive.ts",
+        "function": "DrawingsPrimitive.computeShapes",
+        "line": 484,
+        "endLine": 688
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 45,
+        "nesting": 6,
+        "deepestLine": 661,
+        "length": 205
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/drawingPrimitive.ts"
+        ],
+        "lines": [
+          484,
+          688
+        ],
+        "sha256": "8fdb0316303581200ee761619fc90e5a4292eff6af62fe60732c2180f6d957a5"
+      }
+    },
+    {
+      "id": "COMP-d3e6a150fdff",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "DrawingsPrimitive.hitTestDrawing in frontend/src/components/chart/drawingPrimitive.ts has cyclomatic complexity 21 (39 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/chart/drawingPrimitive.ts",
+        "function": "DrawingsPrimitive.hitTestDrawing",
+        "line": 444,
+        "endLine": 482
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 4,
+        "deepestLine": 457,
+        "length": 39
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/chart/drawingPrimitive.ts"
+        ],
+        "lines": [
+          444,
+          482
+        ],
+        "sha256": "80bf84bc780976940049dc9a1005d5fcd45e2dcd6e1bd454012cdcefa0a1e158"
+      }
+    },
+    {
+      "id": "COMP-cb9862f0d791",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "TradeReasonDrawer in frontend/src/components/inspector/TradeReasonDrawer.tsx has cyclomatic complexity 21 (273 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+        "function": "TradeReasonDrawer",
+        "line": 33,
+        "endLine": 305
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 1,
+        "deepestLine": 45,
+        "length": 273
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx"
+        ],
+        "lines": [
+          33,
+          305
+        ],
+        "sha256": "a13b7f0f73d82fdd27861f256403758df82e2e86c3018be2253661e6980698b7"
+      }
+    },
+    {
+      "id": "COMP-e796da3494c2",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "JournalEntryModal in frontend/src/components/journal/JournalEntryModal.tsx has cyclomatic complexity 15 (227 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/journal/JournalEntryModal.tsx",
+        "function": "JournalEntryModal",
+        "line": 23,
+        "endLine": 249
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 0,
+        "deepestLine": 23,
+        "length": 227
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/journal/JournalEntryModal.tsx"
+        ],
+        "lines": [
+          23,
+          249
+        ],
+        "sha256": "ff7ae7a982d14e5170929fca54a86dcdd1fcc33b91cb00527f0bd5456f5bda47"
+      }
+    },
+    {
+      "id": "COMP-460182fedc56",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "PortfolioAnalyticsView in frontend/src/components/journal/PortfolioAnalyticsView.tsx has cyclomatic complexity 17 (150 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+        "function": "PortfolioAnalyticsView",
+        "line": 7,
+        "endLine": 156
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 1,
+        "deepestLine": 8,
+        "length": 150
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/journal/PortfolioAnalyticsView.tsx"
+        ],
+        "lines": [
+          7,
+          156
+        ],
+        "sha256": "d9a734340fb0939fe60665da2e9e474bc93a1bcf1d6277301f916a2c75e7d79c"
+      }
+    },
+    {
+      "id": "COMP-323ee31938aa",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "StrategyTesterPanel in frontend/src/components/layout/StrategyTesterPanel.tsx has cyclomatic complexity 27 (315 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/layout/StrategyTesterPanel.tsx",
+        "function": "StrategyTesterPanel",
+        "line": 41,
+        "endLine": 355
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 27,
+        "nesting": 0,
+        "deepestLine": 41,
+        "length": 315
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/layout/StrategyTesterPanel.tsx"
+        ],
+        "lines": [
+          41,
+          355
+        ],
+        "sha256": "09de8197d04415bad2788e796134fc511f5c22ff47e3001ed2c96c6ee8f08e63"
+      }
+    },
+    {
+      "id": "COMP-075528da1fa1",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "TopToolbar in frontend/src/components/layout/TopToolbar.tsx has cyclomatic complexity 26 (322 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/layout/TopToolbar.tsx",
+        "function": "TopToolbar",
+        "line": 62,
+        "endLine": 383
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 26,
+        "nesting": 1,
+        "deepestLine": 304,
+        "length": 322
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/layout/TopToolbar.tsx"
+        ],
+        "lines": [
+          62,
+          383
+        ],
+        "sha256": "04f2fdec31f933d2d80b8582d176ca1a3caa731ed477967fed4f50349e4e9ea2"
+      }
+    },
+    {
+      "id": "COMP-9c28955fe272",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "WorkspaceHeader in frontend/src/components/layout/WorkspaceHeader.tsx has cyclomatic complexity 18 (193 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/layout/WorkspaceHeader.tsx",
+        "function": "WorkspaceHeader",
+        "line": 40,
+        "endLine": 232
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 0,
+        "deepestLine": 40,
+        "length": 193
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/layout/WorkspaceHeader.tsx"
+        ],
+        "lines": [
+          40,
+          232
+        ],
+        "sha256": "eebfda7b99491311a4ddf8e9aa1f9d56799870580f0aaad9f3e1e1e2d5ae5ac5"
+      }
+    },
+    {
+      "id": "COMP-3ab8a81829f0",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "ScreenerModal in frontend/src/components/market/ScreenerModal.tsx has cyclomatic complexity 22 (333 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/market/ScreenerModal.tsx",
+        "function": "ScreenerModal",
+        "line": 48,
+        "endLine": 380
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 0,
+        "deepestLine": 48,
+        "length": 333
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/market/ScreenerModal.tsx"
+        ],
+        "lines": [
+          48,
+          380
+        ],
+        "sha256": "749bab249c5943201ac9c3cd5765c8f727ffe397693ce104df66202304f02860"
+      }
+    },
+    {
+      "id": "COMP-841a2994b81c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "WatchlistSidebar in frontend/src/components/market/WatchlistSidebar.tsx has cyclomatic complexity 31 (228 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/market/WatchlistSidebar.tsx",
+        "function": "WatchlistSidebar",
+        "line": 25,
+        "endLine": 252
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 31,
+        "nesting": 1,
+        "deepestLine": 47,
+        "length": 228
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/market/WatchlistSidebar.tsx"
+        ],
+        "lines": [
+          25,
+          252
+        ],
+        "sha256": "2d0139c63a4e2f4441743cf9438d777a522c27d86a0484f28a56ec94082a6504"
+      }
+    },
+    {
+      "id": "COMP-9ea42c937267",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "PaperOrderTicket in frontend/src/components/paper/PaperOrderTicket.tsx has cyclomatic complexity 84 (506 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/paper/PaperOrderTicket.tsx",
+        "function": "PaperOrderTicket",
+        "line": 45,
+        "endLine": 550
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 84,
+        "nesting": 1,
+        "deepestLine": 74,
+        "length": 506
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/paper/PaperOrderTicket.tsx"
+        ],
+        "lines": [
+          45,
+          550
+        ],
+        "sha256": "5c9fe5fb4db130b368265fbc213f4b8e68175541ea395f28770868fade755b69"
+      }
+    },
+    {
+      "id": "COMP-291aeb3f915a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "PaperPortfolioPanel in frontend/src/components/paper/PaperPortfolioPanel.tsx has cyclomatic complexity 50 (414 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+        "function": "PaperPortfolioPanel",
+        "line": 45,
+        "endLine": 458
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 50,
+        "nesting": 0,
+        "deepestLine": 45,
+        "length": 414
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx"
+        ],
+        "lines": [
+          45,
+          458
+        ],
+        "sha256": "7b84aea712d32d391774ecd63f981e6d7f92a4679094309037f8f0ab80d88b71"
+      }
+    },
+    {
+      "id": "COMP-aa4d4a558db5",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "QuantLabModal in frontend/src/components/quant/QuantLabModal.tsx has cyclomatic complexity 28 (390 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/quant/QuantLabModal.tsx",
+        "function": "QuantLabModal",
+        "line": 21,
+        "endLine": 410
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 28,
+        "nesting": 1,
+        "deepestLine": 43,
+        "length": 390
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/quant/QuantLabModal.tsx"
+        ],
+        "lines": [
+          21,
+          410
+        ],
+        "sha256": "8ea99a2e90c346df48cc0105e81080c04281ad59c04933e92e4fa8581fa9e1dd"
+      }
+    },
+    {
+      "id": "COMP-d5a02b06596f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "PreTradeQuestionnaireModal in frontend/src/components/risk/PreTradeQuestionnaireModal.tsx has cyclomatic complexity 25 (233 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+        "function": "PreTradeQuestionnaireModal",
+        "line": 27,
+        "endLine": 259
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 1,
+        "deepestLine": 58,
+        "length": 233
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx"
+        ],
+        "lines": [
+          27,
+          259
+        ],
+        "sha256": "05092f2bc40e51b461e7c447735106dcb74f2a277d100ef920eef9c9795e1d40"
+      }
+    },
+    {
+      "id": "COMP-95f7f33bc2fc",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "useLiveMarketFeed in frontend/src/hooks/useLiveMarketFeed.ts has cyclomatic complexity 55 (464 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+        "function": "useLiveMarketFeed",
+        "line": 42,
+        "endLine": 505
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 55,
+        "nesting": 3,
+        "deepestLine": 186,
+        "length": 464
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/hooks/useLiveMarketFeed.ts"
+        ],
+        "lines": [
+          42,
+          505
+        ],
+        "sha256": "6bf5021b58644dc712d6240a670e0f5cc79bedad11c784265e151e386e7f7b6f"
+      }
+    },
+    {
+      "id": "COMP-3731baeaddac",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "usePaperTrading in frontend/src/hooks/usePaperTrading.ts has cyclomatic complexity 59 (266 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/hooks/usePaperTrading.ts",
+        "function": "usePaperTrading",
+        "line": 36,
+        "endLine": 301
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 59,
+        "nesting": 2,
+        "deepestLine": 58,
+        "length": 266
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/hooks/usePaperTrading.ts"
+        ],
+        "lines": [
+          36,
+          301
+        ],
+        "sha256": "bbff3fc1fd58afb7e880205de5f4dc0c1f684cd42ea3cae7251d38ac49b05bed"
+      }
+    },
+    {
+      "id": "COMP-cfbd757a7654",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "normalizeTrade in frontend/src/services/engineAdapter.ts has cyclomatic complexity 45 (60 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/engineAdapter.ts",
+        "function": "normalizeTrade",
+        "line": 56,
+        "endLine": 115
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 45,
+        "nesting": 0,
+        "deepestLine": 56,
+        "length": 60
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/engineAdapter.ts"
+        ],
+        "lines": [
+          56,
+          115
+        ],
+        "sha256": "c90f1d1f65a258a0c5e0a3a623ac35f36eb531dcb6cb59eedaa90d4830261518"
+      }
+    },
+    {
+      "id": "COMP-02524e9d5418",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parseEngineJson in frontend/src/services/engineAdapter.ts has cyclomatic complexity 35 (70 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/engineAdapter.ts",
+        "function": "parseEngineJson",
+        "line": 189,
+        "endLine": 258
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 35,
+        "nesting": 1,
+        "deepestLine": 192,
+        "length": 70
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/engineAdapter.ts"
+        ],
+        "lines": [
+          189,
+          258
+        ],
+        "sha256": "f8fe39592b9bb727320b85145b2b64ed0ed0de7230d8fa570b6b7162af02bde8"
+      }
+    },
+    {
+      "id": "COMP-f75b663503c0",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "fetchPublicWatchlistTickers in frontend/src/services/publicMarketFeed.ts has cyclomatic complexity 17 and nesting depth 5 (62 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/publicMarketFeed.ts",
+        "function": "fetchPublicWatchlistTickers",
+        "line": 256,
+        "endLine": 317
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 5,
+        "deepestLine": 277,
+        "length": 62
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/publicMarketFeed.ts"
+        ],
+        "lines": [
+          256,
+          317
+        ],
+        "sha256": "6f52f79af4c8c225818dd2601de32e21b9b33060424c6cb4c8e8199f4088f3c6"
+      }
+    },
+    {
+      "id": "COMP-8b57e5128f37",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parseBinanceCombinedWsFrame in frontend/src/services/publicMarketFeed.ts has cyclomatic complexity 18 (52 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/publicMarketFeed.ts",
+        "function": "parseBinanceCombinedWsFrame",
+        "line": 152,
+        "endLine": 203
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 3,
+        "deepestLine": 160,
+        "length": 52
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/publicMarketFeed.ts"
+        ],
+        "lines": [
+          152,
+          203
+        ],
+        "sha256": "a1524588e02396f19ef368f43d50ab8f880c787a5364553a48a9c9a7e8391cea"
+      }
+    },
+    {
+      "id": "COMP-974cab16dc9f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "applyScreenerFilter in frontend/src/services/publicScreener.ts has cyclomatic complexity 20 (30 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/publicScreener.ts",
+        "function": "applyScreenerFilter",
+        "line": 239,
+        "endLine": 268
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 1,
+        "deepestLine": 248,
+        "length": 30
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/publicScreener.ts"
+        ],
+        "lines": [
+          239,
+          268
+        ],
+        "sha256": "9826fee954bb8392449e741dda14323cfb84b48607e75f23539e0a68fe854418"
+      }
+    },
+    {
+      "id": "COMP-e2b7c9857e01",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "computeScreenerRating in frontend/src/services/publicScreener.ts has cyclomatic complexity 16 (29 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/publicScreener.ts",
+        "function": "computeScreenerRating",
+        "line": 68,
+        "endLine": 96
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 2,
+        "deepestLine": 87,
+        "length": 29
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/publicScreener.ts"
+        ],
+        "lines": [
+          68,
+          96
+        ],
+        "sha256": "f5e20054f4221d7de4ef609326b821416fd6d715639643629647971acdb869c2"
+      }
+    },
+    {
+      "id": "COMP-4df3bba60f3b",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parseBinanceScreenerTickers in frontend/src/services/publicScreener.ts has cyclomatic complexity 20 (68 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/services/publicScreener.ts",
+        "function": "parseBinanceScreenerTickers",
+        "line": 98,
+        "endLine": 165
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 3,
+        "deepestLine": 109,
+        "length": 68
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/publicScreener.ts"
+        ],
+        "lines": [
+          98,
+          165
+        ],
+        "sha256": "00bc14e6699e388152a59f89493a7626e8eb4e78bb11f821d028c204def2daf3"
+      }
+    },
+    {
+      "id": "COMP-4366889078de",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "evaluateAlertsOnBars in frontend/src/utils/alertsEngine.ts has cyclomatic complexity 31 (103 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/alertsEngine.ts",
+        "function": "evaluateAlertsOnBars",
+        "line": 53,
+        "endLine": 155
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 31,
+        "nesting": 2,
+        "deepestLine": 103,
+        "length": 103
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/alertsEngine.ts"
+        ],
+        "lines": [
+          53,
+          155
+        ],
+        "sha256": "c675aabedfe2e06fc7d9153e4d4079e62a7e96128744b5ce49261cf60f6d6e6c"
+      }
+    },
+    {
+      "id": "COMP-20ed8d744a38",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "applyPanePatch in frontend/src/utils/chartLayouts.ts has cyclomatic complexity 15 (28 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/chartLayouts.ts",
+        "function": "applyPanePatch",
+        "line": 71,
+        "endLine": 98
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 82,
+        "length": 28
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/chartLayouts.ts"
+        ],
+        "lines": [
+          71,
+          98
+        ],
+        "sha256": "e4152f29aa04d8dc9ea373b60fb431d9f9c98ccfc1398ead909fdbcda3e43029"
+      }
+    },
+    {
+      "id": "COMP-b42a1ef6e6a5",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "isValidDrawing in frontend/src/utils/drawings.ts has cyclomatic complexity 19 (35 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/drawings.ts",
+        "function": "isValidDrawing",
+        "line": 112,
+        "endLine": 146
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 1,
+        "deepestLine": 113,
+        "length": 35
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/drawings.ts"
+        ],
+        "lines": [
+          112,
+          146
+        ],
+        "sha256": "8c1e429fdbad2ad5c9ca019894ac4cdf9d7634781ba8322c727133953c71381e"
+      }
+    },
+    {
+      "id": "COMP-1c8bd266553c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "buildCatalogIndicatorSeries in frontend/src/utils/indicatorCatalog.ts has cyclomatic complexity 17 (44 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/indicatorCatalog.ts",
+        "function": "buildCatalogIndicatorSeries",
+        "line": 1120,
+        "endLine": 1163
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 2,
+        "deepestLine": 1128,
+        "length": 44
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/indicatorCatalog.ts"
+        ],
+        "lines": [
+          1120,
+          1163
+        ],
+        "sha256": "446ee044371679dbb1577cf60688f9bddfa646dfcd53c5d122c8458bb10e6078"
+      }
+    },
+    {
+      "id": "COMP-39663e732b0a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "computeSingleSeriesValues in frontend/src/utils/indicatorCatalog.ts has cyclomatic complexity 312 (801 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/indicatorCatalog.ts",
+        "function": "computeSingleSeriesValues",
+        "line": 318,
+        "endLine": 1118
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 312,
+        "nesting": 5,
+        "deepestLine": 532,
+        "length": 801
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/indicatorCatalog.ts"
+        ],
+        "lines": [
+          318,
+          1118
+        ],
+        "sha256": "4ca7fc930350416c285b1525784363f75daefd817eb5c8f25ebac99ec3f82f3f"
+      }
+    },
+    {
+      "id": "COMP-9c506f452bec",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "evaluateSafeCustomFormula.<locals>.parseFactor in frontend/src/utils/indicatorCatalog.ts has cyclomatic complexity 23 (58 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/indicatorCatalog.ts",
+        "function": "evaluateSafeCustomFormula.<locals>.parseFactor",
+        "line": 251,
+        "endLine": 308
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 4,
+        "deepestLine": 276,
+        "length": 58
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/indicatorCatalog.ts"
+        ],
+        "lines": [
+          251,
+          308
+        ],
+        "sha256": "d1f52407ae55f455f24fabd3f5ecd9aeb042a0683c25cdff7133522a29da9510"
+      }
+    },
+    {
+      "id": "COMP-3609d55810af",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parseMarketWsMessage in frontend/src/utils/marketStream.ts has cyclomatic complexity 27 (67 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/marketStream.ts",
+        "function": "parseMarketWsMessage",
+        "line": 161,
+        "endLine": 227
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 27,
+        "nesting": 2,
+        "deepestLine": 179,
+        "length": 67
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/marketStream.ts"
+        ],
+        "lines": [
+          161,
+          227
+        ],
+        "sha256": "b72056506522a912a777cf2900f24d43b64b4499fa9a798a2b8a5c32b7816d14"
+      }
+    },
+    {
+      "id": "COMP-823ebc50278f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "calculateRiskBasedSizing in frontend/src/utils/paperSizing.ts has cyclomatic complexity 16 (44 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/utils/paperSizing.ts",
+        "function": "calculateRiskBasedSizing",
+        "line": 19,
+        "endLine": 62
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 2,
+        "deepestLine": 49,
+        "length": 44
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/paperSizing.ts"
+        ],
+        "lines": [
+          19,
+          62
+        ],
+        "sha256": "f8fc00bc85d833641357adaad00f4e90530d91f70a0db770662cbfa8bbbbfd0a"
+      }
+    },
+    {
+      "id": "COMP-f74465a8d881",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "StrategyEngineWorkspace in frontend/src/workspaces/StrategyEngineWorkspace.tsx has cyclomatic complexity 26 (487 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+        "function": "StrategyEngineWorkspace",
+        "line": 68,
+        "endLine": 554
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 26,
+        "nesting": 1,
+        "deepestLine": 274,
+        "length": 487
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx"
+        ],
+        "lines": [
+          68,
+          554
+        ],
+        "sha256": "ed9b7707e73572b5129ad9bbbd7616e0b8f90da77fa51f431620092e1c17e2a2"
+      }
+    },
+    {
+      "id": "COMP-ab1ab3e72976",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "TradingTerminalWorkspace in frontend/src/workspaces/TradingTerminalWorkspace.tsx has cyclomatic complexity 52 (622 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+        "function": "TradingTerminalWorkspace",
+        "line": 82,
+        "endLine": 703
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 52,
+        "nesting": 1,
+        "deepestLine": 120,
+        "length": 622
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "lines": [
+          82,
+          703
+        ],
+        "sha256": "7dd672681120ec20b4dde9a2540f6b56db2c5a4d027dedb1c0dadd6821bb1431"
+      }
+    },
+    {
+      "id": "COUP-dd66a8fd9468",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "frontend/src/components: it holds 53% of the analyzed source lines (9629 of 18077, in 29 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "frontend-src-components"
+      },
+      "evidence": {
+        "reasons": [
+          "size"
+        ],
+        "size": {
+          "loc": 9629,
+          "totalLoc": 18077,
+          "files": 29,
+          "share": 0.53
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "list the reasons this module changes; parts that change for different reasons are candidates to separate",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/ChartStyleSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/EquityCurveChart.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/chart/drawingPrimitive.ts",
+          "frontend/src/components/chart/ictPrimitives.ts",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+          "frontend/src/components/layout/CollapsibleBottomDock.tsx",
+          "frontend/src/components/layout/SplitResizer.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/MarketIntelligenceView.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx"
+        ],
+        "sha256": "bdaf3fd64677921301a2112bd10091e0876acb2b5c51f767800bf34532859c25"
+      }
+    },
+    {
+      "id": "COUP-ff7a3046d0ce",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "frontend/src/services: 5 of the other 7 modules depend on it directly or through other modules (71%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "frontend-src-services"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 5,
+          "direct": 5,
+          "dependencies": 2,
+          "modules": 7,
+          "share": 0.71,
+          "sample": [
+            "frontend-src",
+            "frontend-src-components",
+            "frontend-src-hooks",
+            "frontend-src-utils",
+            "frontend-src-workspaces"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/apiClient.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/engineAdapter.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/services/sampleEngineRun.ts"
+        ],
+        "sha256": "b07c7155906a9a76a6ed4e4d530d9e229a4b1d4592953f808aedbc9ab1919875"
+      }
+    },
+    {
+      "id": "COUP-b903794e4b4a",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "frontend/src/types: 6 of the other 7 modules depend on it directly or through other modules (86%). It depends on no other module, the usual shape of a shared kernel: keep it small and stable.",
+      "subject": {
+        "module": "frontend-src-types"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 6,
+          "direct": 5,
+          "dependencies": 0,
+          "modules": 7,
+          "share": 0.86,
+          "sample": [
+            "frontend-src",
+            "frontend-src-components",
+            "frontend-src-hooks",
+            "frontend-src-services",
+            "frontend-src-utils",
+            "frontend-src-workspaces"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/types/engine.ts"
+        ],
+        "sha256": "b726e9f3287d58df3a8ce44ad84b4395777735c0454c23c8ad0b951e0727e186"
+      }
+    },
+    {
+      "id": "COUP-5aaa7d34e50c",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "frontend/src/utils: 5 of the other 7 modules depend on it directly or through other modules (71%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "frontend-src-utils"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 5,
+          "direct": 5,
+          "dependencies": 2,
+          "modules": 7,
+          "share": 0.71,
+          "sample": [
+            "frontend-src",
+            "frontend-src-components",
+            "frontend-src-hooks",
+            "frontend-src-services",
+            "frontend-src-workspaces"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/utils/alertsEngine.ts",
+          "frontend/src/utils/chartLayouts.ts",
+          "frontend/src/utils/chartSeries.ts",
+          "frontend/src/utils/drawings.ts",
+          "frontend/src/utils/formatters.ts",
+          "frontend/src/utils/indicatorCatalog.ts",
+          "frontend/src/utils/indicators.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/utils/metrics.ts",
+          "frontend/src/utils/panelSizes.ts",
+          "frontend/src/utils/paperSizing.ts",
+          "frontend/src/utils/taMath.ts"
+        ],
+        "sha256": "d29f82f03852ee4a979cb392bd694b0edd3f9472bd8f952c2bef363b31c965eb"
+      }
+    },
+    {
+      "id": "COUP-5ed0137162f1",
+      "code": "coupling/cycle",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "2 modules form a package-level dependency component containing deferred, conditional, or type-only edges: frontend/src/services → frontend/src/utils → frontend/src/services. This grouping does not establish initialization behavior; it may also contain module-scope subcycles.",
+      "subject": {
+        "modules": [
+          "frontend-src-services",
+          "frontend-src-utils"
+        ]
+      },
+      "evidence": {
+        "kind": "mixed",
+        "path": [
+          "frontend-src-services",
+          "frontend-src-utils"
+        ],
+        "edges": [
+          {
+            "from": "frontend-src-services",
+            "to": "frontend-src-utils",
+            "weight": 4,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "frontend-src-utils",
+            "to": "frontend-src-services",
+            "weight": 1,
+            "lazy": 0,
+            "deferred": true
+          }
+        ],
+        "closingLazyImports": [],
+        "imports": [
+          {
+            "file": "frontend/src/services/commentStorage.ts",
+            "line": 2,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/services/publicMarketFeed.ts",
+            "line": 3,
+            "to": "frontend/src/utils/marketStream.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/utils/marketStream.ts",
+            "line": 1,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          }
+        ],
+        "totalImports": 5,
+        "threshold": null
+      },
+      "supportedFixes": [
+        "move the shared piece both sides need into a new leaf module",
+        "invert one edge by passing the dependency in as a parameter",
+        "if one direction is a single import, check whether it is a convenience re-export that can be dropped"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/services/apiClient.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/engineAdapter.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/services/sampleEngineRun.ts",
+          "frontend/src/utils/alertsEngine.ts",
+          "frontend/src/utils/chartLayouts.ts",
+          "frontend/src/utils/chartSeries.ts",
+          "frontend/src/utils/drawings.ts",
+          "frontend/src/utils/formatters.ts",
+          "frontend/src/utils/indicatorCatalog.ts",
+          "frontend/src/utils/indicators.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/utils/metrics.ts",
+          "frontend/src/utils/panelSizes.ts",
+          "frontend/src/utils/paperSizing.ts",
+          "frontend/src/utils/taMath.ts"
+        ],
+        "sha256": "5e8788391e25143bc30f652a76bd3d680f42a06a2f61b9c44c2c75bbe8289ebc"
+      }
+    },
+    {
+      "id": "COUP-cd0ce8776ee9",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "frontend/src/components has no entry file: 2 modules import 22 of its 29 files directly (27 imports).",
+      "subject": {
+        "module": "frontend-src-components"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/layout/CollapsibleBottomDock.tsx",
+          "frontend/src/components/layout/SplitResizer.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx"
+        ],
+        "moduleFiles": 29,
+        "consumers": [
+          "frontend-src",
+          "frontend-src-workspaces"
+        ],
+        "viaEntry": 0,
+        "totalImports": 27,
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "imports": [
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 2,
+            "to": "frontend/src/components/auth/AuthStatusModal.tsx"
+          },
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 3,
+            "to": "frontend/src/components/chart/IndicatorConfigModal.tsx"
+          },
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 4,
+            "to": "frontend/src/components/layout/WorkspaceHeader.tsx",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 12,
+            "to": "frontend/src/components/chart/DrawingToolbar.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 13,
+            "to": "frontend/src/components/chart/TradingChartCanvas.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 14,
+            "to": "frontend/src/components/inspector/CommentComposerModal.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 15,
+            "to": "frontend/src/components/inspector/TradeReasonDrawer.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 16,
+            "to": "frontend/src/components/layout/CollapsibleBottomDock.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 17,
+            "to": "frontend/src/components/layout/SplitResizer.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 18,
+            "to": "frontend/src/components/layout/StrategyTesterPanel.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 19,
+            "to": "frontend/src/components/layout/WorkspaceHeader.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 23,
+            "to": "frontend/src/components/replay/FloatingReplayBar.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 48,
+            "to": "frontend/src/components/quant/QuantLabModal.tsx",
+            "lazy": true
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 3,
+            "to": "frontend/src/components/chart/DrawingToolbar.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 4,
+            "to": "frontend/src/components/chart/ChartLayoutSelector.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 5,
+            "to": "frontend/src/components/chart/MultiChartGrid.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 6,
+            "to": "frontend/src/components/journal/JournalEntryModal.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 7,
+            "to": "frontend/src/components/layout/CollapsibleBottomDock.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 8,
+            "to": "frontend/src/components/layout/SplitResizer.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 9,
+            "to": "frontend/src/components/layout/WorkspaceHeader.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 13,
+            "to": "frontend/src/components/market/WatchlistSidebar.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 14,
+            "to": "frontend/src/components/paper/PaperOrderTicket.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 15,
+            "to": "frontend/src/components/paper/PaperPortfolioPanel.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 16,
+            "to": "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 17,
+            "to": "frontend/src/components/risk/RiskSettingsModal.tsx"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 54,
+            "to": "frontend/src/components/market/ScreenerModal.tsx",
+            "lazy": true
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 60,
+            "to": "frontend/src/components/market/AlertsModal.tsx",
+            "lazy": true
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to frontend/src/components that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/layout/CollapsibleBottomDock.tsx",
+          "frontend/src/components/layout/SplitResizer.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "sha256": "bac5cd3ccb10be41f95a3f51dd303012b9b439125890854f36a69ffb9cf62515"
+      }
+    },
+    {
+      "id": "COUP-69b2f07aaa92",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "frontend/src/hooks has no entry file: 2 modules import 5 of its 5 files directly (8 imports).",
+      "subject": {
+        "module": "frontend-src-hooks"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "frontend/src/hooks/useDrawingTools.ts",
+          "frontend/src/hooks/useEngineData.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/hooks/usePaperTrading.ts",
+          "frontend/src/hooks/useReplayController.ts"
+        ],
+        "moduleFiles": 5,
+        "consumers": [
+          "frontend-src-components",
+          "frontend-src-workspaces"
+        ],
+        "viaEntry": 0,
+        "totalImports": 8,
+        "files": [
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "imports": [
+          {
+            "file": "frontend/src/components/layout/TopToolbar.tsx",
+            "line": 21,
+            "to": "frontend/src/hooks/useLiveMarketFeed.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/market/WatchlistSidebar.tsx",
+            "line": 4,
+            "to": "frontend/src/hooks/useLiveMarketFeed.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 24,
+            "to": "frontend/src/hooks/useDrawingTools.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 25,
+            "to": "frontend/src/hooks/useEngineData.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 26,
+            "to": "frontend/src/hooks/useReplayController.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 18,
+            "to": "frontend/src/hooks/useDrawingTools.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 19,
+            "to": "frontend/src/hooks/useLiveMarketFeed.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 20,
+            "to": "frontend/src/hooks/usePaperTrading.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to frontend/src/hooks that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/hooks/useDrawingTools.ts",
+          "frontend/src/hooks/useEngineData.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/hooks/usePaperTrading.ts",
+          "frontend/src/hooks/useReplayController.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "sha256": "2f748221db3623fbcaaefe1ad5003e08f53f4aa19af352222b135dca42f56612"
+      }
+    },
+    {
+      "id": "COUP-8b1e9353dcfe",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "frontend/src/services has no entry file: 5 modules import 6 of its 6 files directly (29 imports).",
+      "subject": {
+        "module": "frontend-src-services"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "frontend/src/services/apiClient.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/engineAdapter.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/services/sampleEngineRun.ts"
+        ],
+        "moduleFiles": 6,
+        "consumers": [
+          "frontend-src",
+          "frontend-src-components",
+          "frontend-src-hooks",
+          "frontend-src-utils",
+          "frontend-src-workspaces"
+        ],
+        "viaEntry": 0,
+        "totalImports": 29,
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/MarketIntelligenceView.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx",
+          "frontend/src/hooks/useEngineData.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/hooks/usePaperTrading.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "imports": [
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 5,
+            "to": "frontend/src/services/apiClient.ts"
+          },
+          {
+            "file": "frontend/src/components/auth/AuthStatusModal.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 2,
+            "to": "frontend/src/services/publicMarketFeed.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 8,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+            "line": 56,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/inspector/CommentComposerModal.tsx",
+            "line": 3,
+            "to": "frontend/src/services/commentStorage.ts"
+          },
+          {
+            "file": "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+            "line": 12,
+            "to": "frontend/src/services/commentStorage.ts"
+          },
+          {
+            "file": "frontend/src/components/journal/JournalEntryModal.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+            "line": 1,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/layout/TopToolbar.tsx",
+            "line": 22,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/layout/WorkspaceHeader.tsx",
+            "line": 13,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/market/ScreenerModal.tsx",
+            "line": 11,
+            "to": "frontend/src/services/publicScreener.ts"
+          },
+          {
+            "file": "frontend/src/components/market/WatchlistSidebar.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/paper/PaperOrderTicket.tsx",
+            "line": 11,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/quant/MarketIntelligenceView.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts"
+          },
+          {
+            "file": "frontend/src/components/quant/QuantLabModal.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts"
+          },
+          {
+            "file": "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/risk/RiskSettingsModal.tsx",
+            "line": 3,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/hooks/useEngineData.ts",
+            "line": 2,
+            "to": "frontend/src/services/commentStorage.ts"
+          },
+          {
+            "file": "frontend/src/hooks/useEngineData.ts",
+            "line": 3,
+            "to": "frontend/src/services/engineAdapter.ts"
+          },
+          {
+            "file": "frontend/src/hooks/useEngineData.ts",
+            "line": 4,
+            "to": "frontend/src/services/sampleEngineRun.ts"
+          },
+          {
+            "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+            "line": 2,
+            "to": "frontend/src/services/apiClient.ts"
+          },
+          {
+            "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+            "line": 9,
+            "to": "frontend/src/services/publicMarketFeed.ts"
+          },
+          {
+            "file": "frontend/src/hooks/usePaperTrading.ts",
+            "line": 2,
+            "to": "frontend/src/services/apiClient.ts"
+          },
+          {
+            "file": "frontend/src/utils/marketStream.ts",
+            "line": 1,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 27,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 28,
+            "to": "frontend/src/services/commentStorage.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 21,
+            "to": "frontend/src/services/apiClient.ts",
+            "typeOnly": true
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to frontend/src/services that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/auth/AuthStatusModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/journal/PortfolioAnalyticsView.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/quant/MarketIntelligenceView.tsx",
+          "frontend/src/components/quant/QuantLabModal.tsx",
+          "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx",
+          "frontend/src/components/risk/RiskSettingsModal.tsx",
+          "frontend/src/hooks/useEngineData.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/hooks/usePaperTrading.ts",
+          "frontend/src/services/apiClient.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/engineAdapter.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/services/sampleEngineRun.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "sha256": "d95d22f4b1b8be75fb2c0eeda47e470bc3a1769f20fdff50c180a6bf41e76a4a"
+      }
+    },
+    {
+      "id": "COUP-f278e10438ac",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "frontend/src/utils has no entry file: 5 modules import 12 of its 12 files directly (61 imports).",
+      "subject": {
+        "module": "frontend-src-utils"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "frontend/src/utils/alertsEngine.ts",
+          "frontend/src/utils/chartLayouts.ts",
+          "frontend/src/utils/chartSeries.ts",
+          "frontend/src/utils/drawings.ts",
+          "frontend/src/utils/formatters.ts",
+          "frontend/src/utils/indicatorCatalog.ts",
+          "frontend/src/utils/indicators.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/utils/metrics.ts",
+          "frontend/src/utils/panelSizes.ts",
+          "frontend/src/utils/paperSizing.ts",
+          "frontend/src/utils/taMath.ts"
+        ],
+        "moduleFiles": 12,
+        "consumers": [
+          "frontend-src",
+          "frontend-src-components",
+          "frontend-src-hooks",
+          "frontend-src-services",
+          "frontend-src-workspaces"
+        ],
+        "viaEntry": 0,
+        "totalImports": 61,
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/ChartStyleSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/EquityCurveChart.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/chart/drawingPrimitive.ts",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/hooks/useDrawingTools.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "imports": [
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 10,
+            "to": "frontend/src/utils/chartSeries.ts"
+          },
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 18,
+            "to": "frontend/src/utils/indicatorCatalog.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/App.tsx",
+            "line": 19,
+            "to": "frontend/src/utils/indicators.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/ChartLayoutSelector.tsx",
+            "line": 10,
+            "to": "frontend/src/utils/chartLayouts.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/ChartStyleSelector.tsx",
+            "line": 16,
+            "to": "frontend/src/utils/chartSeries.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/DrawingToolbar.tsx",
+            "line": 12,
+            "to": "frontend/src/utils/drawings.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/chart/EquityCurveChart.tsx",
+            "line": 11,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/IndicatorConfigModal.tsx",
+            "line": 13,
+            "to": "frontend/src/utils/indicatorCatalog.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/IndicatorConfigModal.tsx",
+            "line": 21,
+            "to": "frontend/src/utils/indicators.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 16,
+            "to": "frontend/src/utils/chartLayouts.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 17,
+            "to": "frontend/src/utils/chartSeries.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 18,
+            "to": "frontend/src/utils/drawings.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 19,
+            "to": "frontend/src/utils/indicatorCatalog.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 20,
+            "to": "frontend/src/utils/indicatorCatalog.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 21,
+            "to": "frontend/src/utils/indicators.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+            "line": 22,
+            "to": "frontend/src/utils/marketStream.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+            "line": 33,
+            "to": "frontend/src/utils/chartSeries.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+            "line": 42,
+            "to": "frontend/src/utils/marketStream.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+            "line": 57,
+            "to": "frontend/src/utils/drawings.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+            "line": 65,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/drawingPrimitive.ts",
+            "line": 9,
+            "to": "frontend/src/utils/drawings.ts"
+          },
+          {
+            "file": "frontend/src/components/chart/drawingPrimitive.ts",
+            "line": 15,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/inspector/CommentComposerModal.tsx",
+            "line": 5,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+            "line": 14,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/journal/JournalEntryModal.tsx",
+            "line": 4,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/layout/StrategyTesterPanel.tsx",
+            "line": 17,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/layout/TopToolbar.tsx",
+            "line": 24,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/layout/TopToolbar.tsx",
+            "line": 25,
+            "to": "frontend/src/utils/marketStream.ts"
+          },
+          {
+            "file": "frontend/src/components/layout/WorkspaceHeader.tsx",
+            "line": 14,
+            "to": "frontend/src/utils/chartSeries.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/layout/WorkspaceHeader.tsx",
+            "line": 15,
+            "to": "frontend/src/utils/marketStream.ts"
+          },
+          {
+            "file": "frontend/src/components/market/AlertsModal.tsx",
+            "line": 3,
+            "to": "frontend/src/utils/alertsEngine.ts"
+          },
+          {
+            "file": "frontend/src/components/market/AlertsModal.tsx",
+            "line": 11,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/market/ScreenerModal.tsx",
+            "line": 22,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/market/ScreenerModal.tsx",
+            "line": 23,
+            "to": "frontend/src/utils/marketStream.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/components/market/WatchlistSidebar.tsx",
+            "line": 5,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/paper/PaperOrderTicket.tsx",
+            "line": 17,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/paper/PaperOrderTicket.tsx",
+            "line": 18,
+            "to": "frontend/src/utils/paperSizing.ts"
+          },
+          {
+            "file": "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+            "line": 8,
+            "to": "frontend/src/utils/paperSizing.ts"
+          },
+          {
+            "file": "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+            "line": 9,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/components/replay/FloatingReplayBar.tsx",
+            "line": 12,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/hooks/useDrawingTools.ts",
+            "line": 2,
+            "to": "frontend/src/utils/drawings.ts"
+          },
+          {
+            "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+            "line": 20,
+            "to": "frontend/src/utils/marketStream.ts"
+          },
+          {
+            "file": "frontend/src/services/commentStorage.ts",
+            "line": 2,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/services/publicMarketFeed.ts",
+            "line": 3,
+            "to": "frontend/src/utils/marketStream.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/services/publicScreener.ts",
+            "line": 2,
+            "to": "frontend/src/utils/taMath.ts"
+          },
+          {
+            "file": "frontend/src/services/publicScreener.ts",
+            "line": 3,
+            "to": "frontend/src/utils/marketStream.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 29,
+            "to": "frontend/src/utils/chartSeries.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 30,
+            "to": "frontend/src/utils/drawings.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 32,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 33,
+            "to": "frontend/src/utils/panelSizes.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 40,
+            "to": "frontend/src/utils/indicatorCatalog.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 44,
+            "to": "frontend/src/utils/indicators.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "line": 45,
+            "to": "frontend/src/utils/metrics.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 22,
+            "to": "frontend/src/utils/chartLayouts.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 29,
+            "to": "frontend/src/utils/chartSeries.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 30,
+            "to": "frontend/src/utils/indicatorCatalog.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 34,
+            "to": "frontend/src/utils/alertsEngine.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 41,
+            "to": "frontend/src/utils/drawings.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 42,
+            "to": "frontend/src/utils/formatters.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 43,
+            "to": "frontend/src/utils/panelSizes.ts"
+          },
+          {
+            "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+            "line": 51,
+            "to": "frontend/src/utils/indicators.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to frontend/src/utils that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "frontend/src/components/chart/ChartStyleSelector.tsx",
+          "frontend/src/components/chart/DrawingToolbar.tsx",
+          "frontend/src/components/chart/EquityCurveChart.tsx",
+          "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "frontend/src/components/chart/MultiChartGrid.tsx",
+          "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "frontend/src/components/chart/drawingPrimitive.ts",
+          "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "frontend/src/components/inspector/TradeReasonDrawer.tsx",
+          "frontend/src/components/journal/JournalEntryModal.tsx",
+          "frontend/src/components/layout/StrategyTesterPanel.tsx",
+          "frontend/src/components/layout/TopToolbar.tsx",
+          "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "frontend/src/components/market/AlertsModal.tsx",
+          "frontend/src/components/market/ScreenerModal.tsx",
+          "frontend/src/components/market/WatchlistSidebar.tsx",
+          "frontend/src/components/paper/PaperOrderTicket.tsx",
+          "frontend/src/components/paper/PaperPortfolioPanel.tsx",
+          "frontend/src/components/replay/FloatingReplayBar.tsx",
+          "frontend/src/hooks/useDrawingTools.ts",
+          "frontend/src/hooks/useLiveMarketFeed.ts",
+          "frontend/src/services/commentStorage.ts",
+          "frontend/src/services/publicMarketFeed.ts",
+          "frontend/src/services/publicScreener.ts",
+          "frontend/src/utils/alertsEngine.ts",
+          "frontend/src/utils/chartLayouts.ts",
+          "frontend/src/utils/chartSeries.ts",
+          "frontend/src/utils/drawings.ts",
+          "frontend/src/utils/formatters.ts",
+          "frontend/src/utils/indicatorCatalog.ts",
+          "frontend/src/utils/indicators.ts",
+          "frontend/src/utils/marketStream.ts",
+          "frontend/src/utils/metrics.ts",
+          "frontend/src/utils/panelSizes.ts",
+          "frontend/src/utils/paperSizing.ts",
+          "frontend/src/utils/taMath.ts",
+          "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+        ],
+        "sha256": "3318ead93208597b86f3d4d5b675aa66537a34aa2eb28c34dcca0d922a9d0955"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "98e67430-67a8-4504-a693-79fd91527dc7",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-database-20261216-215500\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\erd-tih-database-20261216-215500\\tih-database.html",
+  "specification": {
+    "sha256": "0eecc59301d3944de5b7030e75d8ae6a9c4333ceb9b7a6f8d2e282ca01653fa3",
+    "bytes": 23841
+  },
+  "artifact": {
+    "sha256": "bbd959b791beceedfecfff9520e2fc6f7897ccaa99370a80fc9193bab585f1c9",
+    "bytes": 1094117
+  }
+}

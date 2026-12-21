@@ -1,0 +1,836 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://localhost/quant-trading-engine.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "snapshotId": "2971420094989996c9b1761aea5a700ab472e9ad2949e254c379f65845d237a7"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": [],
+    "typescript": "nested-source-roots-v2"
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 17
+  },
+  "modules": [
+    {
+      "id": "frontend",
+      "label": "frontend",
+      "path": "frontend",
+      "files": 2,
+      "loc": 257,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "frontend/localDataPlugin.ts",
+        "frontend/vite.config.ts"
+      ]
+    },
+    {
+      "id": "frontend-src",
+      "label": "frontend/src",
+      "path": "frontend/src",
+      "files": 2,
+      "loc": 206,
+      "fanIn": 0,
+      "fanOut": 4,
+      "instability": 1,
+      "entry": [
+        "frontend/src/main.tsx",
+        "frontend/src/App.tsx"
+      ]
+    },
+    {
+      "id": "frontend-src-components",
+      "label": "frontend/src/components",
+      "path": "frontend/src/components",
+      "files": 29,
+      "loc": 9629,
+      "fanIn": 2,
+      "fanOut": 4,
+      "instability": 0.667,
+      "entry": [
+        "frontend/src/components/layout/WorkspaceHeader.tsx",
+        "frontend/src/components/chart/DrawingToolbar.tsx",
+        "frontend/src/components/layout/CollapsibleBottomDock.tsx"
+      ]
+    },
+    {
+      "id": "frontend-src-hooks",
+      "label": "frontend/src/hooks",
+      "path": "frontend/src/hooks",
+      "files": 5,
+      "loc": 1117,
+      "fanIn": 2,
+      "fanOut": 3,
+      "instability": 0.6,
+      "entry": [
+        "frontend/src/hooks/useLiveMarketFeed.ts",
+        "frontend/src/hooks/useDrawingTools.ts",
+        "frontend/src/hooks/useEngineData.ts"
+      ]
+    },
+    {
+      "id": "frontend-src-services",
+      "label": "frontend/src/services",
+      "path": "frontend/src/services",
+      "files": 6,
+      "loc": 2265,
+      "fanIn": 5,
+      "fanOut": 2,
+      "instability": 0.286,
+      "entry": [
+        "frontend/src/services/apiClient.ts",
+        "frontend/src/services/commentStorage.ts",
+        "frontend/src/services/publicMarketFeed.ts"
+      ]
+    },
+    {
+      "id": "frontend-src-types",
+      "label": "frontend/src/types",
+      "path": "frontend/src/types",
+      "files": 1,
+      "loc": 163,
+      "fanIn": 5,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "frontend/src/types/engine.ts"
+      ]
+    },
+    {
+      "id": "frontend-src-utils",
+      "label": "frontend/src/utils",
+      "path": "frontend/src/utils",
+      "files": 12,
+      "loc": 3183,
+      "fanIn": 5,
+      "fanOut": 2,
+      "instability": 0.286,
+      "entry": [
+        "frontend/src/utils/formatters.ts",
+        "frontend/src/utils/marketStream.ts",
+        "frontend/src/utils/chartSeries.ts"
+      ]
+    },
+    {
+      "id": "frontend-src-workspaces",
+      "label": "frontend/src/workspaces",
+      "path": "frontend/src/workspaces",
+      "files": 2,
+      "loc": 1257,
+      "fanIn": 1,
+      "fanOut": 5,
+      "instability": 0.833,
+      "entry": [
+        "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+        "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+      ]
+    }
+  ],
+  "fileModules": {
+    "frontend/localDataPlugin.ts": "frontend",
+    "frontend/src/App.tsx": "frontend-src",
+    "frontend/src/components/auth/AuthStatusModal.tsx": "frontend-src-components",
+    "frontend/src/components/chart/ChartLayoutSelector.tsx": "frontend-src-components",
+    "frontend/src/components/chart/ChartStyleSelector.tsx": "frontend-src-components",
+    "frontend/src/components/chart/DrawingToolbar.tsx": "frontend-src-components",
+    "frontend/src/components/chart/EquityCurveChart.tsx": "frontend-src-components",
+    "frontend/src/components/chart/IndicatorConfigModal.tsx": "frontend-src-components",
+    "frontend/src/components/chart/MultiChartGrid.tsx": "frontend-src-components",
+    "frontend/src/components/chart/TradingChartCanvas.tsx": "frontend-src-components",
+    "frontend/src/components/chart/drawingPrimitive.ts": "frontend-src-components",
+    "frontend/src/components/chart/ictPrimitives.ts": "frontend-src-components",
+    "frontend/src/components/inspector/CommentComposerModal.tsx": "frontend-src-components",
+    "frontend/src/components/inspector/TradeReasonDrawer.tsx": "frontend-src-components",
+    "frontend/src/components/journal/JournalEntryModal.tsx": "frontend-src-components",
+    "frontend/src/components/journal/PortfolioAnalyticsView.tsx": "frontend-src-components",
+    "frontend/src/components/layout/CollapsibleBottomDock.tsx": "frontend-src-components",
+    "frontend/src/components/layout/SplitResizer.tsx": "frontend-src-components",
+    "frontend/src/components/layout/StrategyTesterPanel.tsx": "frontend-src-components",
+    "frontend/src/components/layout/TopToolbar.tsx": "frontend-src-components",
+    "frontend/src/components/layout/WorkspaceHeader.tsx": "frontend-src-components",
+    "frontend/src/components/market/AlertsModal.tsx": "frontend-src-components",
+    "frontend/src/components/market/ScreenerModal.tsx": "frontend-src-components",
+    "frontend/src/components/market/WatchlistSidebar.tsx": "frontend-src-components",
+    "frontend/src/components/paper/PaperOrderTicket.tsx": "frontend-src-components",
+    "frontend/src/components/paper/PaperPortfolioPanel.tsx": "frontend-src-components",
+    "frontend/src/components/quant/MarketIntelligenceView.tsx": "frontend-src-components",
+    "frontend/src/components/quant/QuantLabModal.tsx": "frontend-src-components",
+    "frontend/src/components/replay/FloatingReplayBar.tsx": "frontend-src-components",
+    "frontend/src/components/risk/PreTradeQuestionnaireModal.tsx": "frontend-src-components",
+    "frontend/src/components/risk/RiskSettingsModal.tsx": "frontend-src-components",
+    "frontend/src/hooks/useDrawingTools.ts": "frontend-src-hooks",
+    "frontend/src/hooks/useEngineData.ts": "frontend-src-hooks",
+    "frontend/src/hooks/useLiveMarketFeed.ts": "frontend-src-hooks",
+    "frontend/src/hooks/usePaperTrading.ts": "frontend-src-hooks",
+    "frontend/src/hooks/useReplayController.ts": "frontend-src-hooks",
+    "frontend/src/main.tsx": "frontend-src",
+    "frontend/src/services/apiClient.ts": "frontend-src-services",
+    "frontend/src/services/commentStorage.ts": "frontend-src-services",
+    "frontend/src/services/engineAdapter.ts": "frontend-src-services",
+    "frontend/src/services/publicMarketFeed.ts": "frontend-src-services",
+    "frontend/src/services/publicScreener.ts": "frontend-src-services",
+    "frontend/src/services/sampleEngineRun.ts": "frontend-src-services",
+    "frontend/src/types/engine.ts": "frontend-src-types",
+    "frontend/src/utils/alertsEngine.ts": "frontend-src-utils",
+    "frontend/src/utils/chartLayouts.ts": "frontend-src-utils",
+    "frontend/src/utils/chartSeries.ts": "frontend-src-utils",
+    "frontend/src/utils/drawings.ts": "frontend-src-utils",
+    "frontend/src/utils/formatters.ts": "frontend-src-utils",
+    "frontend/src/utils/indicatorCatalog.ts": "frontend-src-utils",
+    "frontend/src/utils/indicators.ts": "frontend-src-utils",
+    "frontend/src/utils/marketStream.ts": "frontend-src-utils",
+    "frontend/src/utils/metrics.ts": "frontend-src-utils",
+    "frontend/src/utils/panelSizes.ts": "frontend-src-utils",
+    "frontend/src/utils/paperSizing.ts": "frontend-src-utils",
+    "frontend/src/utils/taMath.ts": "frontend-src-utils",
+    "frontend/src/workspaces/StrategyEngineWorkspace.tsx": "frontend-src-workspaces",
+    "frontend/src/workspaces/TradingTerminalWorkspace.tsx": "frontend-src-workspaces",
+    "frontend/vite.config.ts": "frontend"
+  },
+  "edges": [
+    {
+      "from": "frontend-src",
+      "to": "frontend-src-components",
+      "weight": 3,
+      "kinds": {
+        "eager": 2,
+        "static": 3,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 2,
+          "to": "frontend/src/components/auth/AuthStatusModal.tsx"
+        },
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 3,
+          "to": "frontend/src/components/chart/IndicatorConfigModal.tsx"
+        },
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 4,
+          "to": "frontend/src/components/layout/WorkspaceHeader.tsx",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src",
+      "to": "frontend-src-services",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 5,
+          "to": "frontend/src/services/apiClient.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src",
+      "to": "frontend-src-utils",
+      "weight": 3,
+      "kinds": {
+        "eager": 2,
+        "static": 3,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 10,
+          "to": "frontend/src/utils/chartSeries.ts"
+        },
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 18,
+          "to": "frontend/src/utils/indicatorCatalog.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 19,
+          "to": "frontend/src/utils/indicators.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src",
+      "to": "frontend-src-workspaces",
+      "weight": 2,
+      "kinds": {
+        "dynamic": 2,
+        "eager": 0,
+        "lazy": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 35,
+          "to": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "frontend/src/App.tsx",
+          "line": 41,
+          "to": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-components",
+      "to": "frontend-src-hooks",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/components/layout/TopToolbar.tsx",
+          "line": 21,
+          "to": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/market/WatchlistSidebar.tsx",
+          "line": 4,
+          "to": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-components",
+      "to": "frontend-src-services",
+      "weight": 18,
+      "kinds": {
+        "eager": 7,
+        "static": 18,
+        "typeOnly": 11
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/components/auth/AuthStatusModal.tsx",
+          "line": 3,
+          "to": "frontend/src/services/apiClient.ts"
+        },
+        {
+          "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+          "line": 2,
+          "to": "frontend/src/services/publicMarketFeed.ts"
+        },
+        {
+          "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+          "line": 8,
+          "to": "frontend/src/services/apiClient.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "line": 56,
+          "to": "frontend/src/services/apiClient.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/inspector/CommentComposerModal.tsx",
+          "line": 3,
+          "to": "frontend/src/services/commentStorage.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-components",
+      "to": "frontend-src-types",
+      "weight": 10,
+      "kinds": {
+        "eager": 0,
+        "static": 10,
+        "typeOnly": 10
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/components/chart/EquityCurveChart.tsx",
+          "line": 10,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "line": 12,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/chart/MultiChartGrid.tsx",
+          "line": 9,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/chart/TradingChartCanvas.tsx",
+          "line": 47,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/chart/ictPrimitives.ts",
+          "line": 9,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-components",
+      "to": "frontend-src-utils",
+      "weight": 37,
+      "kinds": {
+        "eager": 30,
+        "static": 37,
+        "typeOnly": 7
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/components/chart/ChartLayoutSelector.tsx",
+          "line": 10,
+          "to": "frontend/src/utils/chartLayouts.ts"
+        },
+        {
+          "file": "frontend/src/components/chart/ChartStyleSelector.tsx",
+          "line": 16,
+          "to": "frontend/src/utils/chartSeries.ts"
+        },
+        {
+          "file": "frontend/src/components/chart/DrawingToolbar.tsx",
+          "line": 12,
+          "to": "frontend/src/utils/drawings.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/components/chart/EquityCurveChart.tsx",
+          "line": 11,
+          "to": "frontend/src/utils/formatters.ts"
+        },
+        {
+          "file": "frontend/src/components/chart/IndicatorConfigModal.tsx",
+          "line": 13,
+          "to": "frontend/src/utils/indicatorCatalog.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-hooks",
+      "to": "frontend-src-services",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/hooks/useEngineData.ts",
+          "line": 2,
+          "to": "frontend/src/services/commentStorage.ts"
+        },
+        {
+          "file": "frontend/src/hooks/useEngineData.ts",
+          "line": 3,
+          "to": "frontend/src/services/engineAdapter.ts"
+        },
+        {
+          "file": "frontend/src/hooks/useEngineData.ts",
+          "line": 4,
+          "to": "frontend/src/services/sampleEngineRun.ts"
+        },
+        {
+          "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "line": 2,
+          "to": "frontend/src/services/apiClient.ts"
+        },
+        {
+          "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "line": 9,
+          "to": "frontend/src/services/publicMarketFeed.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-hooks",
+      "to": "frontend-src-types",
+      "weight": 3,
+      "kinds": {
+        "eager": 0,
+        "static": 3,
+        "typeOnly": 3
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/hooks/useEngineData.ts",
+          "line": 5,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "line": 19,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/hooks/useReplayController.ts",
+          "line": 2,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-hooks",
+      "to": "frontend-src-utils",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/hooks/useDrawingTools.ts",
+          "line": 2,
+          "to": "frontend/src/utils/drawings.ts"
+        },
+        {
+          "file": "frontend/src/hooks/useLiveMarketFeed.ts",
+          "line": 20,
+          "to": "frontend/src/utils/marketStream.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-services",
+      "to": "frontend-src-types",
+      "weight": 4,
+      "kinds": {
+        "eager": 0,
+        "static": 4,
+        "typeOnly": 4
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/services/commentStorage.ts",
+          "line": 1,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/services/engineAdapter.ts",
+          "line": 1,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/services/publicMarketFeed.ts",
+          "line": 2,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/services/sampleEngineRun.ts",
+          "line": 1,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-services",
+      "to": "frontend-src-utils",
+      "weight": 4,
+      "kinds": {
+        "eager": 2,
+        "static": 4,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/services/commentStorage.ts",
+          "line": 2,
+          "to": "frontend/src/utils/formatters.ts"
+        },
+        {
+          "file": "frontend/src/services/publicMarketFeed.ts",
+          "line": 3,
+          "to": "frontend/src/utils/marketStream.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/services/publicScreener.ts",
+          "line": 2,
+          "to": "frontend/src/utils/taMath.ts"
+        },
+        {
+          "file": "frontend/src/services/publicScreener.ts",
+          "line": 3,
+          "to": "frontend/src/utils/marketStream.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-utils",
+      "to": "frontend-src-services",
+      "weight": 1,
+      "kinds": {
+        "eager": 0,
+        "static": 1,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/utils/marketStream.ts",
+          "line": 1,
+          "to": "frontend/src/services/apiClient.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-utils",
+      "to": "frontend-src-types",
+      "weight": 7,
+      "kinds": {
+        "eager": 0,
+        "static": 7,
+        "typeOnly": 7
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/utils/alertsEngine.ts",
+          "line": 1,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/utils/chartSeries.ts",
+          "line": 2,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/utils/indicatorCatalog.ts",
+          "line": 1,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/utils/indicators.ts",
+          "line": 1,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/utils/marketStream.ts",
+          "line": 2,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-workspaces",
+      "to": "frontend-src-components",
+      "weight": 24,
+      "kinds": {
+        "dynamic": 3,
+        "eager": 21,
+        "lazy": 3,
+        "static": 21
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 12,
+          "to": "frontend/src/components/chart/DrawingToolbar.tsx"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 13,
+          "to": "frontend/src/components/chart/TradingChartCanvas.tsx"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 14,
+          "to": "frontend/src/components/inspector/CommentComposerModal.tsx"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 15,
+          "to": "frontend/src/components/inspector/TradeReasonDrawer.tsx"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 16,
+          "to": "frontend/src/components/layout/CollapsibleBottomDock.tsx"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-workspaces",
+      "to": "frontend-src-hooks",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 24,
+          "to": "frontend/src/hooks/useDrawingTools.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 25,
+          "to": "frontend/src/hooks/useEngineData.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 26,
+          "to": "frontend/src/hooks/useReplayController.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+          "line": 18,
+          "to": "frontend/src/hooks/useDrawingTools.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+          "line": 19,
+          "to": "frontend/src/hooks/useLiveMarketFeed.ts"
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-workspaces",
+      "to": "frontend-src-services",
+      "weight": 3,
+      "kinds": {
+        "eager": 1,
+        "static": 3,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 27,
+          "to": "frontend/src/services/apiClient.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 28,
+          "to": "frontend/src/services/commentStorage.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+          "line": 21,
+          "to": "frontend/src/services/apiClient.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-workspaces",
+      "to": "frontend-src-types",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 31,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/workspaces/TradingTerminalWorkspace.tsx",
+          "line": 50,
+          "to": "frontend/src/types/engine.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "frontend-src-workspaces",
+      "to": "frontend-src-utils",
+      "weight": 15,
+      "kinds": {
+        "eager": 13,
+        "static": 15,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 29,
+          "to": "frontend/src/utils/chartSeries.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 30,
+          "to": "frontend/src/utils/drawings.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 32,
+          "to": "frontend/src/utils/formatters.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 33,
+          "to": "frontend/src/utils/panelSizes.ts"
+        },
+        {
+          "file": "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+          "line": 40,
+          "to": "frontend/src/utils/indicatorCatalog.ts"
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 85,
+    "outside": 0,
+    "unknown": 1,
+    "opaque": 0
+  }
+}

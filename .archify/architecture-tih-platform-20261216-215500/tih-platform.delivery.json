@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "51124f9e-85e1-4511-b5ef-dcf44695bd5c",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\tih-platform.html",
+  "specification": {
+    "sha256": "c3b931ea57d3a2788a9824b8c70856a1fc89c2fb82032e29cde88acf420b7067",
+    "bytes": 6573
+  },
+  "artifact": {
+    "sha256": "d4e368c20ee3e21e05bd787173413726bfb9e8beb652554e766b850a1acf186a",
+    "bytes": 959708
+  }
+}

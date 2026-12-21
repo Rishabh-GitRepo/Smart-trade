@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\candidate.json",
+    "sha256": "df5541b0aae64e1792269b4ec99cfae45b1fe2c67d6d5bba16431e32e069a334",
+    "bytes": 5937
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\tih-dataflow.html",
+    "sha256": "7a1d56814342f3ad18e1e8d07c8afe1eaed30739a1c6105bcb797ccb25f49fab",
+    "bytes": 948387
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\tih-dataflow.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\tih-dataflow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\tih-dataflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+    "count": 11
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6472,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 5,
+      "routesOverSuggestedBends": 4,
+      "routesOverSuggestedStretch": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "f4",
+            "from": "worker_ingest",
+            "to": "pg_db",
+            "label": "closed candles",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "f8",
+            "from": "indicator_math",
+            "to": "chart_view",
+            "label": "series + FVG boxes",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            629.5,
+            113
+          ]
+        },
+        {
+          "left": {
+            "id": "f5",
+            "from": "redis_bus",
+            "to": "risk_exec",
+            "label": "SL/TP mark ticks",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "id": "f6",
+            "from": "pg_db",
+            "to": "feed_hook",
+            "label": "DB candles + meta",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            530,
+            219
+          ]
+        },
+        {
+          "left": {
+            "id": "f5",
+            "from": "redis_bus",
+            "to": "risk_exec",
+            "label": "SL/TP mark ticks",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "id": "f8",
+            "from": "indicator_math",
+            "to": "chart_view",
+            "label": "series + FVG boxes",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            629.5,
+            227
+          ]
+        },
+        {
+          "left": {
+            "id": "f6",
+            "from": "pg_db",
+            "to": "feed_hook",
+            "label": "DB candles + meta",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "f8",
+            "from": "indicator_math",
+            "to": "chart_view",
+            "label": "series + FVG boxes",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            629.5,
+            219
+          ]
+        },
+        {
+          "left": {
+            "id": "f10",
+            "from": "local_disk",
+            "to": "chart_view",
+            "label": "scoped drawings",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "f13",
+            "from": "pg_db",
+            "to": "quant_reports",
+            "label": "metrics &amp; history",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            844.5,
+            157
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "f4",
+            "from": "worker_ingest",
+            "to": "pg_db",
+            "label": "closed candles",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 4,
+          "stretch": 1.182,
+          "directCorridorBlockers": [
+            {
+              "id": "redis_bus",
+              "label": "Redis Pub/Sub",
+              "box": [
+                474,
+                128,
+                112,
+                58
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "f5",
+            "from": "redis_bus",
+            "to": "risk_exec",
+            "label": "SL/TP mark ticks",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 4,
+          "stretch": 2.494,
+          "directCorridorBlockers": [
+            {
+              "id": "indicator_math",
+              "label": "Indicators Engine",
+              "box": [
+                474,
+                242,
+                112,
+                58
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "f6",
+            "from": "pg_db",
+            "to": "feed_hook",
+            "label": "DB candles + meta",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 4,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "f8",
+            "from": "indicator_math",
+            "to": "chart_view",
+            "label": "series + FVG boxes",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 4,
+          "stretch": 1.288
+        },
+        {
+          "relationship": {
+            "id": "f9",
+            "from": "trader_input",
+            "to": "local_disk",
+            "label": "drawings &amp; alerts",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 2,
+          "stretch": 1.428,
+          "directCorridorBlockers": [
+            {
+              "id": "feed_hook",
+              "label": "useLiveMarketFeed",
+              "box": [
+                259,
+                242,
+                112,
+                58
+              ]
+            },
+            {
+              "id": "indicator_math",
+              "label": "Indicators Engine",
+              "box": [
+                474,
+                242,
+                112,
+                58
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

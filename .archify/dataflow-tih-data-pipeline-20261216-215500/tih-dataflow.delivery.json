@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cc078837-77f5-4881-8c6d-e21bf7cdb745",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\dataflow-tih-data-pipeline-20261216-215500\\tih-dataflow.html",
+  "specification": {
+    "sha256": "df5541b0aae64e1792269b4ec99cfae45b1fe2c67d6d5bba16431e32e069a334",
+    "bytes": 5937
+  },
+  "artifact": {
+    "sha256": "7a1d56814342f3ad18e1e8d07c8afe1eaed30739a1c6105bcb797ccb25f49fab",
+    "bytes": 948387
+  }
+}

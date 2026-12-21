@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\candidate.json",
+    "sha256": "3ddad3d185e6c8421dc16359b48bcd238bdf969706d38bd90f895b355fe0e246",
+    "bytes": 6352
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\tih-platform.html",
+    "sha256": "1ab10a0f0012ce7f09d662481904f7ce4fa864ce79ba824b5af48b814fc8c3d3",
+    "bytes": 959902
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\tih-platform.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\tih-platform.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\tih-platform.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+    "count": 14
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\susha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "start",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView",
+        "--ir",
+        "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\architecture-tih-platform-20261216-215500\\candidate.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13622,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 3
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "ui-binance",
+            "from": "frontend",
+            "to": "binance_public",
+            "label": "Keyless REST + WSS",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "api-postgres",
+            "from": "backend_api",
+            "to": "postgres",
+            "label": "JDBC / SQL",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            630,
+            520
+          ]
+        },
+        {
+          "left": {
+            "id": "ui-binance",
+            "from": "frontend",
+            "to": "binance_public",
+            "label": "Keyless REST + WSS",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "api-worker",
+            "from": "backend_api",
+            "to": "python_worker",
+            "label": "POST /internal/quant/* (Token)",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            630,
+            540
+          ]
+        },
+        {
+          "left": {
+            "id": "ui-binance",
+            "from": "frontend",
+            "to": "binance_public",
+            "label": "Keyless REST + WSS",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "redis-api",
+            "from": "redis",
+            "to": "backend_api",
+            "label": "Candle Pub/Sub",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            630,
+            660
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "frontend → binance_public crosses backend_api → postgres: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "frontend → binance_public crosses backend_api → python_worker: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "frontend → binance_public crosses redis → backend_api: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

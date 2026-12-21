@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Trade Intelligence Hub — Market, Order & Persistence Data Flow",
+    "output": ".archify/dataflow-tih-data-pipeline-20261216-215500/tih-dataflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+      "link_mode": "local-only"
+    }
+  },
+  "stages": [
+    { "label": "Sources" },
+    { "label": "Ingest" },
+    { "label": "Process" },
+    { "label": "Store" },
+    { "label": "Consume" }
+  ],
+  "nodes": [
+    {
+      "id": "binance_ext",
+      "type": "cloud",
+      "label": "Binance APIs",
+      "sublabel": "fapi + api + vision",
+      "stage": 0,
+      "sources": [{ "path": "frontend/src/services/publicMarketFeed.ts", "line": 111, "end_line": 245, "label": "Binance REST" }]
+    },
+    {
+      "id": "trader_input",
+      "type": "external",
+      "label": "Trader Actions",
+      "sublabel": "Drawings & Orders",
+      "stage": 0,
+      "sources": [{ "path": "frontend/src/components/chart/DrawingToolbar.tsx", "line": 25, "end_line": 40, "label": "Toolbar actions" }]
+    },
+    {
+      "id": "worker_ingest",
+      "type": "backend",
+      "label": "Worker Ingest",
+      "sublabel": "REST + WS stream",
+      "stage": 1,
+      "sources": [{ "path": "python-worker/app/market/binance_ws.py", "line": 30, "end_line": 70, "label": "Stream parser" }]
+    },
+    {
+      "id": "feed_hook",
+      "type": "frontend",
+      "label": "useLiveMarketFeed",
+      "sublabel": "DB vs live selector",
+      "stage": 1,
+      "sources": [{ "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 167, "end_line": 245, "label": "Dual candle load" }]
+    },
+    {
+      "id": "redis_bus",
+      "type": "messagebus",
+      "label": "Redis Pub/Sub",
+      "sublabel": "tih:pubsub:candles:*",
+      "stage": 2,
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java", "line": 30, "end_line": 48, "label": "Frame broadcast" }]
+    },
+    {
+      "id": "indicator_math",
+      "type": "frontend",
+      "label": "Indicators Engine",
+      "sublabel": "EMA, RSI, FVG, Catalog",
+      "stage": 2,
+      "sources": [{ "path": "frontend/src/App.tsx", "line": 18, "end_line": 56, "label": "Indicator config" }]
+    },
+    {
+      "id": "risk_exec",
+      "type": "security",
+      "label": "Risk & Order Gate",
+      "sublabel": "Idempotent execution",
+      "stage": 2,
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 144, "end_line": 229, "label": "Order check & fill" }]
+    },
+    {
+      "id": "pg_db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Candles, Orders, Runs",
+      "stage": 3,
+      "sources": [{ "path": "backend-api/src/main/resources/db/migration/V2__market_data.sql", "line": 24, "end_line": 51, "label": "Market tables" }]
+    },
+    {
+      "id": "local_disk",
+      "type": "database",
+      "label": "data/*.json",
+      "sublabel": "Atomic JSON + .backups",
+      "stage": 3,
+      "sources": [{ "path": "frontend/localDataPlugin.ts", "line": 18, "end_line": 56, "label": "Atomic writes" }]
+    },
+    {
+      "id": "chart_view",
+      "type": "frontend",
+      "label": "TradingChartCanvas",
+      "sublabel": "OHLCV, Overlays, Handles",
+      "stage": 4,
+      "sources": [{ "path": "frontend/src/components/chart/TradingChartCanvas.tsx", "line": 282, "end_line": 342, "label": "Chart surface" }]
+    },
+    {
+      "id": "quant_reports",
+      "type": "backend",
+      "label": "Quant & Journal UI",
+      "sublabel": "Backtest & Equity Views",
+      "stage": 4,
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/quant/QuantController.java", "line": 45, "end_line": 67, "label": "Backtest JSON" }]
+    }
+  ],
+  "flows": [
+    { "id": "f1", "from": "binance_ext", "to": "feed_hook", "label": "OHLCV + WSS ticks", "variant": "emphasis" },
+    { "id": "f2", "from": "binance_ext", "to": "worker_ingest", "label": "Perp klines + mark", "variant": "dashed" },
+    { "id": "f3", "from": "worker_ingest", "to": "redis_bus", "label": "kline JSON frames", "variant": "dashed" },
+    { "id": "f4", "from": "worker_ingest", "to": "pg_db", "label": "closed candles", "variant": "default" },
+    { "id": "f5", "from": "redis_bus", "to": "risk_exec", "label": "SL/TP mark ticks", "variant": "default" },
+    { "id": "f6", "from": "pg_db", "to": "feed_hook", "label": "DB candles + meta", "variant": "default" },
+    { "id": "f7", "from": "feed_hook", "to": "indicator_math", "label": "sorted CandleBars", "variant": "emphasis" },
+    { "id": "f8", "from": "indicator_math", "to": "chart_view", "label": "series + FVG boxes", "variant": "emphasis" },
+    { "id": "f9", "from": "trader_input", "to": "local_disk", "label": "drawings & alerts", "variant": "default" },
+    { "id": "f10", "from": "local_disk", "to": "chart_view", "label": "scoped drawings", "variant": "default" },
+    { "id": "f11", "from": "trader_input", "to": "risk_exec", "label": "JWT order request", "variant": "security" },
+    { "id": "f12", "from": "risk_exec", "to": "pg_db", "label": "orders + fills", "variant": "security" },
+    { "id": "f13", "from": "pg_db", "to": "quant_reports", "label": "metrics & history", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Market Lineage",
+      "items": [
+        "Browser receives 1,000 live OHLCV candles from Binance REST + WebSocket",
+        "Python worker also ingests into Postgres and broadcasts frames via Redis"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Order & Local Boundaries",
+      "items": [
+        "JWT-protected orders flow through RiskDisciplineService before DB commit",
+        "Drawings, alerts, and layouts serialize atomically into data/*.json"
+      ]
+    }
+  ]
+}

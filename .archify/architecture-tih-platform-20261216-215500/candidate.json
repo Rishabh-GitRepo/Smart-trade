@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Trade Intelligence Hub — System Architecture",
+    "output": ".archify/architecture-tih-platform-20261216-215500/tih-platform.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "trader",
+      "type": "external",
+      "label": "Trader Browser",
+      "sublabel": "Terminal & Engine UI",
+      "pos": [290, 20],
+      "sources": [
+        { "path": "frontend/src/App.tsx", "line": 34, "end_line": 60, "label": "App workspaces" }
+      ]
+    },
+    {
+      "id": "frontend",
+      "type": "frontend",
+      "label": "React + Vite SPA",
+      "sublabel": "Lightweight Charts :5173/:5174",
+      "tag": "TS + Tailwind",
+      "pos": [290, 150],
+      "sources": [
+        { "path": "frontend/vite.config.ts", "line": 6, "end_line": 23, "label": "Vite proxy & plugin" },
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 130, "end_line": 245, "label": "Dual feed loader" }
+      ]
+    },
+    {
+      "id": "local_plugin",
+      "type": "backend",
+      "label": "Vite Local Data Plugin",
+      "sublabel": "/local-api/data/* + /custom-indicators",
+      "pos": [40, 340],
+      "sources": [
+        { "path": "frontend/localDataPlugin.ts", "line": 6, "end_line": 60, "label": "Atomic JSON API" }
+      ]
+    },
+    {
+      "id": "local_files",
+      "type": "database",
+      "label": "Local JSON Folders",
+      "sublabel": "data/*.json + custom-indicators/",
+      "pos": [40, 510],
+      "sources": [
+        { "path": "frontend/localDataPlugin.ts", "line": 52, "end_line": 56, "label": "Local storage dirs" }
+      ]
+    },
+    {
+      "id": "backend_api",
+      "type": "backend",
+      "label": "Spring Boot API",
+      "sublabel": "Java 21 Core :8080",
+      "tag": "JWT + Flyway",
+      "pos": [340, 340],
+      "sources": [
+        { "path": "backend-api/src/main/resources/application.yml", "line": 1, "end_line": 28, "label": "Server & Flyway" },
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 122, "end_line": 237, "label": "Paper order service" }
+      ]
+    },
+    {
+      "id": "python_worker",
+      "type": "backend",
+      "label": "Python Quant Worker",
+      "sublabel": "FastAPI Backtest & Ingest :8090",
+      "pos": [860, 340],
+      "sources": [
+        { "path": "python-worker/app/main.py", "line": 37, "end_line": 103, "label": "FastAPI worker" },
+        { "path": "backend-api/src/main/java/com/tih/core/quant/QuantController.java", "line": 50, "end_line": 67, "label": "Worker HTTP call" }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL + Flyway",
+      "sublabel": "tih_db :5432 (V1–V7)",
+      "pos": [590, 260],
+      "sources": [
+        { "path": "backend-api/src/main/resources/application.yml", "line": 10, "end_line": 28, "label": "Postgres config" },
+        { "path": "backend-api/src/main/resources/db/migration/V3__paper_trading.sql", "line": 2, "end_line": 98, "label": "Trading tables" }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "messagebus",
+      "label": "Redis / Memurai",
+      "sublabel": "Pub/Sub tih:pubsub:candles:* :6379",
+      "pos": [590, 450],
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/ws/RedisMarketSubscriber.java", "line": 23, "end_line": 48, "label": "Redis subscriber" }
+      ]
+    },
+    {
+      "id": "binance_public",
+      "type": "cloud",
+      "label": "Binance Market APIs",
+      "sublabel": "fapi / api / vision REST + WSS",
+      "pos": [610, 20],
+      "sources": [
+        { "path": "frontend/src/services/publicMarketFeed.ts", "line": 111, "end_line": 245, "label": "Keyless REST + WS" },
+        { "path": "python-worker/app/market/binance_ws.py", "line": 15, "end_line": 70, "label": "Backend WS stream" }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Local Host Runtime (No Docker Required)",
+      "wraps": ["frontend", "local_plugin", "local_files", "backend_api", "python_worker", "postgres", "redis"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Optional Authenticated Services",
+      "wraps": ["backend_api", "python_worker", "postgres", "redis"]
+    }
+  ],
+  "connections": [
+    { "id": "user-ui", "from": "trader", "to": "frontend", "label": "HTTP + Interactions", "variant": "emphasis" },
+    { "id": "ui-local-api", "from": "frontend", "to": "local_plugin", "label": "GET/PUT /local-api/*", "variant": "default" },
+    { "id": "local-disk", "from": "local_plugin", "to": "local_files", "label": "Atomic JSON R/W", "variant": "default" },
+    { "id": "ui-binance", "from": "frontend", "to": "binance_public", "label": "Keyless REST + WSS", "variant": "emphasis" },
+    { "id": "ui-backend", "from": "frontend", "to": "backend_api", "label": "/api/* + /ws/market (JWT)", "variant": "security" },
+    { "id": "api-postgres", "from": "backend_api", "to": "postgres", "label": "JDBC / SQL", "variant": "default" },
+    { "id": "api-worker", "from": "backend_api", "to": "python_worker", "label": "POST /internal/quant/* (Token)", "variant": "security" },
+    { "id": "redis-api", "from": "redis", "to": "backend_api", "label": "Candle Pub/Sub", "variant": "dashed" },
+    { "id": "worker-binance", "from": "python_worker", "to": "binance_public", "label": "Ingest + Backfill", "variant": "dashed" },
+    { "id": "worker-redis", "from": "python_worker", "to": "redis", "label": "Publish Frames", "variant": "dashed" },
+    { "id": "worker-postgres", "from": "python_worker", "to": "postgres", "label": "Upsert Bars & Runs", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Standalone Browser Path",
+      "items": [
+        "Runs keyless with React + Vite + Lightweight Charts",
+        "Reads public Binance Futures, Spot, and Vision REST/WSS",
+        "Persists drawings, alerts, and charts locally via localDataPlugin"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Authenticated Engine & Quant",
+      "items": [
+        "Spring Boot (:8080) handles JWT auth, paper orders, and risk rules",
+        "Python Worker (:8090) runs FastAPI backtests and Binance backfill",
+        "Postgres (Flyway V1–V7) and Redis (:6379) power backend state and ticks"
+      ]
+    }
+  ]
+}

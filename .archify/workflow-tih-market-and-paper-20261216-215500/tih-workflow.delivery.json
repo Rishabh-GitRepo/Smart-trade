@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c278d5c7-509b-4576-9a60-44a81127ad3a",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-tih-market-and-paper-20261216-215500\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\workflow-tih-market-and-paper-20261216-215500\\tih-workflow.html",
+  "specification": {
+    "sha256": "eb81bec89590485d61e1132e24dcc631f922d17a1493089fe18babd4660a1331",
+    "bytes": 6010
+  },
+  "artifact": {
+    "sha256": "c188cb990fc36f8cc832de3e951bb19bd2e856847ca7e1d8c0c3da6653e6e0b7",
+    "bytes": 946919
+  }
+}

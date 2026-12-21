@@ -1,0 +1,158 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Market History Load & Authenticated Paper Order Workflow",
+    "output": ".archify/workflow-tih-market-and-paper-20261216-215500/tih-workflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+      "link_mode": "local-only"
+    }
+  },
+  "lanes": [
+    { "id": "client", "label": "Frontend Terminal" },
+    { "id": "feed", "label": "Market Feed & Backfill" },
+    { "id": "risk", "label": "Backend Risk & Validation", "variant": "exception" },
+    { "id": "ledger", "label": "Persistence & Ledger" }
+  ],
+  "phases": [
+    { "id": "load", "label": "1. Market Load", "fromCol": 0, "toCol": 2 },
+    { "id": "check", "label": "2. Risk & Idempotency", "fromCol": 3, "toCol": 4, "variant": "emphasis" },
+    { "id": "settle", "label": "3. Execute & Persist", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["mount_ui", "fetch_dual", "render_chart", "submit_order", "risk_gate", "settle_order"],
+  "nodes": [
+    {
+      "id": "mount_ui",
+      "lane": "client",
+      "col": 0,
+      "type": "frontend",
+      "label": "Chart Mount",
+      "sublabel": "Auto-load BTCUSDT 15m",
+      "sources": [
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 248, "end_line": 254, "label": "Mount effect" }
+      ]
+    },
+    {
+      "id": "fetch_dual",
+      "lane": "feed",
+      "col": 1,
+      "type": "cloud",
+      "label": "Compare DB vs Binance",
+      "sublabel": "1,000 bars + fresh check",
+      "sources": [
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 167, "end_line": 245, "label": "Stale DB fallback" }
+      ]
+    },
+    {
+      "id": "pan_backfill",
+      "lane": "feed",
+      "col": 2,
+      "type": "cloud",
+      "label": "Pan-Left Pagination",
+      "sublabel": "endTime older 1k batch",
+      "sources": [
+        { "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 246, "end_line": 310, "label": "loadMoreHistory" },
+        { "path": "frontend/src/services/publicMarketFeed.ts", "line": 205, "end_line": 245, "label": "endTimeMs REST" }
+      ]
+    },
+    {
+      "id": "render_chart",
+      "lane": "client",
+      "col": 2,
+      "type": "frontend",
+      "label": "Render Chart & Tools",
+      "sublabel": "Candles, RSI, drawings",
+      "sources": [
+        { "path": "frontend/src/components/chart/TradingChartCanvas.tsx", "line": 282, "end_line": 360, "label": "Chart & primitives" }
+      ]
+    },
+    {
+      "id": "submit_order",
+      "lane": "client",
+      "col": 3,
+      "type": "frontend",
+      "label": "Submit Paper Order",
+      "sublabel": "Side, qty, SL/TP, key",
+      "sources": [
+        { "path": "frontend/src/components/paper/PaperOrderTicket.tsx", "line": 50, "end_line": 105, "label": "Order ticket form" }
+      ]
+    },
+    {
+      "id": "risk_gate",
+      "lane": "risk",
+      "col": 4,
+      "type": "security",
+      "label": "Idempotency & Risk",
+      "sublabel": "Margin, RR, cooldown, kill",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 144, "end_line": 202, "label": "Server validation" }
+      ]
+    },
+    {
+      "id": "reject_order",
+      "lane": "risk",
+      "col": 5,
+      "type": "security",
+      "label": "Reject / 409 Conflict",
+      "sublabel": "Rule or key mismatch",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 150, "end_line": 189, "label": "Reject branches" }
+      ]
+    },
+    {
+      "id": "settle_order",
+      "lane": "ledger",
+      "col": 5,
+      "type": "database",
+      "label": "Persist & Snapshot",
+      "sublabel": "Orders, fills, equity",
+      "sources": [
+        { "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 204, "end_line": 236, "label": "Order fill & snapshot" }
+      ]
+    },
+    {
+      "id": "local_save",
+      "lane": "ledger",
+      "col": 1,
+      "type": "database",
+      "label": "Save Local Files",
+      "sublabel": "data/*.json atomic",
+      "sources": [
+        { "path": "frontend/localDataPlugin.ts", "line": 18, "end_line": 48, "label": "Serialized write queue" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "e1", "from": "mount_ui", "to": "fetch_dual", "variant": "emphasis" },
+    { "id": "e2", "from": "fetch_dual", "to": "render_chart", "label": "fresh bars", "variant": "emphasis" },
+    { "id": "e3", "from": "render_chart", "to": "pan_backfill", "label": "scroll left", "variant": "dashed", "role": "branch" },
+    { "id": "e4", "from": "pan_backfill", "to": "render_chart", "label": "prepend 1k", "variant": "dashed", "role": "return" },
+    { "id": "e5", "from": "render_chart", "to": "local_save", "label": "drawings/prefs", "variant": "dashed" },
+    { "id": "e6", "from": "render_chart", "to": "submit_order", "label": "trade action", "variant": "default" },
+    { "id": "e7", "from": "submit_order", "to": "risk_gate", "label": "POST /orders", "variant": "security" },
+    { "id": "e8", "from": "risk_gate", "to": "settle_order", "label": "pass", "variant": "emphasis" },
+    { "id": "e9", "from": "risk_gate", "to": "reject_order", "label": "blocked", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Fresh Market Guarantee",
+      "items": [
+        "Compares Postgres candle freshness against live Binance on boot",
+        "Falls back to keyless Binance if DB is sparse (<150 bars) or stale",
+        "Panning left fetches older 1,000-bar windows without resetting zoom"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Backend Order Gate",
+      "items": [
+        "Enforces idempotency key scoping, margin, and RiskDisciplineService",
+        "Records filled or pending orders and updates equity snapshots atomically"
+      ]
+    }
+  ]
+}

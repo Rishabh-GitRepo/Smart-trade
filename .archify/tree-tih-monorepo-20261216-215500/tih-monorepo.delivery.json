@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "25327cae-300f-4321-becc-28eddb40c2e8",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\tih-monorepo.html",
+  "specification": {
+    "sha256": "22d8d2cb311c0b5fee3ca75e6ead465dbd08dfdceee85603358567c740769402",
+    "bytes": 5380
+  },
+  "artifact": {
+    "sha256": "be5f871a5c6d4c9c1c3d1a1a3ff441cdd5ed19c9ee0faa1ad779de7af6e967ff",
+    "bytes": 954736
+  }
+}

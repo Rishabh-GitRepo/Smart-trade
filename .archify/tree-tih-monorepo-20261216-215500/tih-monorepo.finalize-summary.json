@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "tree",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\candidate.json",
+    "sha256": "22d8d2cb311c0b5fee3ca75e6ead465dbd08dfdceee85603358567c740769402",
+    "bytes": 5380
+  },
+  "artifact": {
+    "path": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\tih-monorepo.html",
+    "sha256": "be5f871a5c6d4c9c1c3d1a1a3ff441cdd5ed19c9ee0faa1ad779de7af6e967ff",
+    "bytes": 954736
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\tih-monorepo.finalize.json",
+    "summaryReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\tih-monorepo.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\tree-tih-monorepo-20261216-215500\\tih-monorepo.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+    "count": 17
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-16T06:24:56.739Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6236,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,1309 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 48,
+    "error": 0,
+    "warning": 25,
+    "info": 23,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": 0
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 39,
+      "ids": [
+        "COMP-39663e732b0a",
+        "COMP-fff409be2d63",
+        "COMP-9ea42c937267",
+        "COMP-3731baeaddac",
+        "COMP-95f7f33bc2fc",
+        "COMP-ab1ab3e72976",
+        "COMP-291aeb3f915a",
+        "COMP-37d510d8a920",
+        "COMP-c7ca5e8331b4",
+        "COMP-cfbd757a7654",
+        "COMP-e172ee28ad15",
+        "COMP-02524e9d5418",
+        "COMP-58b7caf7fe8f",
+        "COMP-4366889078de",
+        "COMP-841a2994b81c",
+        "COMP-aa4d4a558db5",
+        "COMP-3609d55810af",
+        "COMP-323ee31938aa",
+        "COMP-075528da1fa1",
+        "COMP-f74465a8d881",
+        "COMP-d5a02b06596f",
+        "COMP-9c506f452bec",
+        "COMP-3ab8a81829f0",
+        "COMP-cb9862f0d791",
+        "COMP-d3e6a150fdff",
+        "COMP-4df3bba60f3b",
+        "COMP-974cab16dc9f",
+        "COMP-b42a1ef6e6a5",
+        "COMP-8b57e5128f37",
+        "COMP-9c28955fe272",
+        "COMP-1c8bd266553c",
+        "COMP-f75b663503c0",
+        "COMP-460182fedc56",
+        "COMP-823ebc50278f",
+        "COMP-e2b7c9857e01",
+        "COMP-a5f8a1bfdc69",
+        "COMP-f5f272c5b64a",
+        "COMP-20ed8d744a38",
+        "COMP-e796da3494c2"
+      ]
+    },
+    {
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "count": 4,
+      "ids": [
+        "COUP-5aaa7d34e50c",
+        "COUP-ff7a3046d0ce",
+        "COUP-dd66a8fd9468",
+        "COUP-b903794e4b4a"
+      ]
+    },
+    {
+      "code": "coupling/cycle",
+      "severity": "warning",
+      "count": 1,
+      "ids": [
+        "COUP-5ed0137162f1"
+      ]
+    },
+    {
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "count": 4,
+      "ids": [
+        "COUP-f278e10438ac",
+        "COUP-8b1e9353dcfe",
+        "COUP-cd0ce8776ee9",
+        "COUP-69b2f07aaa92"
+      ]
+    }
+  ],
+  "priorities": [
+    "COUP-5ed0137162f1",
+    "COMP-39663e732b0a",
+    "COUP-5aaa7d34e50c"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COUP-5ed0137162f1",
+        "code": "coupling/cycle",
+        "severity": "warning",
+        "message": "2 modules form a package-level dependency component containing deferred, conditional, or type-only edges: frontend/src/services → frontend/src/utils → frontend/src/services. This grouping does not establish initialization behavior; it may also contain module-scope subcycles.",
+        "where": "frontend/src/services/commentStorage.ts:2",
+        "symbol": null,
+        "impact": {
+          "modules": 2,
+          "size": 0,
+          "fanIn": 10,
+          "files": 18
+        }
+      },
+      {
+        "id": "COMP-39663e732b0a",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "computeSingleSeriesValues in frontend/src/utils/indicatorCatalog.ts has cyclomatic complexity 312 (801 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "frontend/src/utils/indicatorCatalog.ts:318",
+        "symbol": "computeSingleSeriesValues",
+        "impact": {
+          "modules": 1,
+          "size": 312,
+          "fanIn": 5,
+          "files": 12
+        }
+      },
+      {
+        "id": "COUP-5aaa7d34e50c",
+        "code": "coupling/concentration",
+        "severity": "warning",
+        "message": "frontend/src/utils: 5 of the other 7 modules depend on it directly or through other modules (71%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+        "where": "module frontend-src-utils",
+        "symbol": null,
+        "impact": {
+          "modules": 1,
+          "size": 0,
+          "fanIn": 5,
+          "files": 12
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 8,
+      "edges": 20,
+      "hotspots": [
+        {
+          "id": "frontend-src-components",
+          "path": "frontend/src/components",
+          "files": 29,
+          "loc": 9629,
+          "fanIn": 2,
+          "fanOut": 4,
+          "instability": 0.667,
+          "entry": [
+            "frontend/src/components/layout/WorkspaceHeader.tsx",
+            "frontend/src/components/chart/DrawingToolbar.tsx",
+            "frontend/src/components/layout/CollapsibleBottomDock.tsx"
+          ],
+          "readingWeight": 24890.604
+        },
+        {
+          "id": "frontend-src-utils",
+          "path": "frontend/src/utils",
+          "files": 12,
+          "loc": 3183,
+          "fanIn": 5,
+          "fanOut": 2,
+          "instability": 0.286,
+          "entry": [
+            "frontend/src/utils/formatters.ts",
+            "frontend/src/utils/marketStream.ts",
+            "frontend/src/utils/chartSeries.ts"
+          ],
+          "readingWeight": 11410.936
+        },
+        {
+          "id": "frontend-src-services",
+          "path": "frontend/src/services",
+          "files": 6,
+          "loc": 2265,
+          "fanIn": 5,
+          "fanOut": 2,
+          "instability": 0.286,
+          "entry": [
+            "frontend/src/services/apiClient.ts",
+            "frontend/src/services/commentStorage.ts",
+            "frontend/src/services/publicMarketFeed.ts"
+          ],
+          "readingWeight": 8119.94
+        },
+        {
+          "id": "frontend-src-hooks",
+          "path": "frontend/src/hooks",
+          "files": 5,
+          "loc": 1117,
+          "fanIn": 2,
+          "fanOut": 3,
+          "instability": 0.6,
+          "entry": [
+            "frontend/src/hooks/useLiveMarketFeed.ts",
+            "frontend/src/hooks/useDrawingTools.ts",
+            "frontend/src/hooks/useEngineData.ts"
+          ],
+          "readingWeight": 2887.403
+        },
+        {
+          "id": "frontend-src-workspaces",
+          "path": "frontend/src/workspaces",
+          "files": 2,
+          "loc": 1257,
+          "fanIn": 1,
+          "fanOut": 5,
+          "instability": 0.833,
+          "entry": [
+            "frontend/src/workspaces/StrategyEngineWorkspace.tsx",
+            "frontend/src/workspaces/TradingTerminalWorkspace.tsx"
+          ],
+          "readingWeight": 2514
+        }
+      ],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [
+        {
+          "from": "frontend-src-components",
+          "to": "frontend-src-utils",
+          "weight": 37,
+          "sample": "frontend/src/components/chart/ChartLayoutSelector.tsx:10"
+        },
+        {
+          "from": "frontend-src-workspaces",
+          "to": "frontend-src-components",
+          "weight": 24,
+          "sample": "frontend/src/workspaces/StrategyEngineWorkspace.tsx:12"
+        },
+        {
+          "from": "frontend-src-components",
+          "to": "frontend-src-services",
+          "weight": 18,
+          "sample": "frontend/src/components/auth/AuthStatusModal.tsx:3"
+        },
+        {
+          "from": "frontend-src-workspaces",
+          "to": "frontend-src-utils",
+          "weight": 15,
+          "sample": "frontend/src/workspaces/StrategyEngineWorkspace.tsx:29"
+        },
+        {
+          "from": "frontend-src-components",
+          "to": "frontend-src-types",
+          "weight": 10,
+          "sample": "frontend/src/components/chart/EquityCurveChart.tsx:10"
+        }
+      ],
+      "structuralSignals": [
+        {
+          "id": "COUP-ff7a3046d0ce",
+          "code": "coupling/concentration",
+          "severity": "warning",
+          "message": "frontend/src/services: 5 of the other 7 modules depend on it directly or through other modules (71%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+          "where": "module frontend-src-services",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 5,
+            "files": 6
+          }
+        },
+        {
+          "id": "COUP-f278e10438ac",
+          "code": "coupling/internal-leak",
+          "severity": "info",
+          "message": "frontend/src/utils has no entry file: 5 modules import 12 of its 12 files directly (61 imports).",
+          "where": "frontend/src/App.tsx:10",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 5,
+            "files": 12
+          }
+        },
+        {
+          "id": "COUP-dd66a8fd9468",
+          "code": "coupling/concentration",
+          "severity": "warning",
+          "message": "frontend/src/components: it holds 53% of the analyzed source lines (9629 of 18077, in 29 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+          "where": "module frontend-src-components",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 2,
+            "files": 29
+          }
+        },
+        {
+          "id": "COUP-8b1e9353dcfe",
+          "code": "coupling/internal-leak",
+          "severity": "info",
+          "message": "frontend/src/services has no entry file: 5 modules import 6 of its 6 files directly (29 imports).",
+          "where": "frontend/src/App.tsx:5",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 5,
+            "files": 6
+          }
+        },
+        {
+          "id": "COUP-b903794e4b4a",
+          "code": "coupling/concentration",
+          "severity": "info",
+          "message": "frontend/src/types: 6 of the other 7 modules depend on it directly or through other modules (86%). It depends on no other module, the usual shape of a shared kernel: keep it small and stable.",
+          "where": "module frontend-src-types",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 5,
+            "files": 1
+          }
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "COUP-5ed0137162f1",
+      "code": "coupling/cycle",
+      "severity": "warning",
+      "componentIds": [
+        "trader",
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services",
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 2,
+        "size": 0,
+        "fanIn": 10,
+        "files": 18
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-39663e732b0a",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 312,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-fff409be2d63",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 162,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-9ea42c937267",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 84,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-3731baeaddac",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "frontend"
+      ],
+      "moduleIds": [
+        "frontend-src-hooks"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 59,
+        "fanIn": 2,
+        "files": 5
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-95f7f33bc2fc",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "frontend"
+      ],
+      "moduleIds": [
+        "frontend-src-hooks"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 55,
+        "fanIn": 2,
+        "files": 5
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-ab1ab3e72976",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-workspaces"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 52,
+        "fanIn": 1,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-291aeb3f915a",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 50,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-37d510d8a920",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 49,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c7ca5e8331b4",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "frontend",
+        "local_plugin",
+        "local_files"
+      ],
+      "moduleIds": [
+        "frontend"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 48,
+        "fanIn": 0,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-cfbd757a7654",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 45,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-e172ee28ad15",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 45,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-02524e9d5418",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 35,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-58b7caf7fe8f",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 34,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4366889078de",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 31,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-841a2994b81c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 31,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-aa4d4a558db5",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 28,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-3609d55810af",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 27,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-323ee31938aa",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 27,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-075528da1fa1",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 26,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f74465a8d881",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-workspaces"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 26,
+        "fanIn": 1,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d5a02b06596f",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 25,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-5aaa7d34e50c",
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-ff7a3046d0ce",
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-dd66a8fd9468",
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-9c506f452bec",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 23,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-3ab8a81829f0",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 22,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-cb9862f0d791",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d3e6a150fdff",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4df3bba60f3b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-974cab16dc9f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b42a1ef6e6a5",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-8b57e5128f37",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 18,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-9c28955fe272",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 18,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-1c8bd266553c",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f75b663503c0",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-460182fedc56",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-823ebc50278f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-e2b7c9857e01",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-a5f8a1bfdc69",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f5f272c5b64a",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-20ed8d744a38",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-e796da3494c2",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-f278e10438ac",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-utils"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 5,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-8b1e9353dcfe",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [
+        "binance_public"
+      ],
+      "moduleIds": [
+        "frontend-src-services"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 5,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-b903794e4b4a",
+      "code": "coupling/concentration",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-types"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 5,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-cd0ce8776ee9",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [
+        "trader"
+      ],
+      "moduleIds": [
+        "frontend-src-components"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 2,
+        "files": 29
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-69b2f07aaa92",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [
+        "frontend"
+      ],
+      "moduleIds": [
+        "frontend-src-hooks"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 2,
+        "files": 5
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "files": {
+      "analyzed": 59,
+      "excludedByRole": 17,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [
+      {
+        "adapter": "py",
+        "files": 25
+      },
+      {
+        "adapter": "java",
+        "files": 50
+      }
+    ],
+    "unresolved": {
+      "external": 85,
+      "outside": 0,
+      "unknown": 1,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "ambiguousModules": [
+      {
+        "id": "frontend",
+        "components": [
+          "frontend",
+          "local_files",
+          "local_plugin"
+        ]
+      }
+    ],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

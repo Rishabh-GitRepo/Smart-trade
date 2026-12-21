@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Trade Intelligence Hub — Repository & Module Tree",
+    "output": ".archify/tree-tih-monorepo-20261216-215500/tih-monorepo.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://localhost/quant-trading-engine.git",
+      "revision": "ef376ff4b6e56c6800e58303d2e5b43d6e95e21e",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "repo",
+      "label": "TradingView/",
+      "sublabel": "Quant & Terminal Workspace",
+      "sources": [{ "path": ".", "label": "Repo root" }]
+    },
+    {
+      "id": "frontend",
+      "label": "frontend/",
+      "parent": "repo",
+      "sublabel": "React 19, Vite, Tailwind",
+      "sources": [{ "path": "frontend/vite.config.ts", "line": 1, "end_line": 23, "label": "Vite config" }]
+    },
+    {
+      "id": "fe_workspaces",
+      "label": "src/workspaces/",
+      "parent": "frontend",
+      "sublabel": "Terminal & Engine views",
+      "sources": [{ "path": "frontend/src/App.tsx", "line": 34, "end_line": 44, "label": "Lazy workspaces" }]
+    },
+    {
+      "id": "fe_components",
+      "label": "src/components/",
+      "parent": "frontend",
+      "sublabel": "Chart, Drawings, Splits, Paper",
+      "sources": [{ "path": "frontend/src/components/chart/TradingChartCanvas.tsx", "line": 210, "end_line": 244, "label": "Chart canvas" }]
+    },
+    {
+      "id": "fe_hooks",
+      "label": "src/hooks/",
+      "parent": "frontend",
+      "sublabel": "Live Feed, Drawings, Paper",
+      "sources": [{ "path": "frontend/src/hooks/useLiveMarketFeed.ts", "line": 42, "end_line": 66, "label": "Market hook" }]
+    },
+    {
+      "id": "fe_services",
+      "label": "src/services/",
+      "parent": "frontend",
+      "sublabel": "API Client, Binance, Screener",
+      "sources": [{ "path": "frontend/src/services/publicMarketFeed.ts", "line": 204, "end_line": 245, "label": "Public REST" }]
+    },
+    {
+      "id": "fe_utils",
+      "label": "src/utils/",
+      "parent": "frontend",
+      "sublabel": "92+ Indicators, Drawings, Sizes",
+      "sources": [{ "path": "frontend/src/utils/drawings.ts", "line": 1, "end_line": 42, "label": "Drawings model" }]
+    },
+    {
+      "id": "fe_local_plugin",
+      "label": "localDataPlugin.ts",
+      "parent": "frontend",
+      "sublabel": "Vite /local-api middleware",
+      "sources": [{ "path": "frontend/localDataPlugin.ts", "line": 48, "end_line": 60, "label": "Middleware" }]
+    },
+    {
+      "id": "backend",
+      "label": "backend-api/",
+      "parent": "repo",
+      "sublabel": "Spring Boot 3 + Java 21",
+      "sources": [{ "path": "backend-api/src/main/resources/application.yml", "line": 1, "end_line": 34, "label": "Spring Boot config" }]
+    },
+    {
+      "id": "be_market",
+      "label": "market/ & ws/",
+      "parent": "backend",
+      "sublabel": "REST candles + Redis WS relay",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/market/MarketDataController.java", "line": 18, "end_line": 62, "label": "Market controller" }]
+    },
+    {
+      "id": "be_paper",
+      "label": "paper/ & risk/",
+      "parent": "backend",
+      "sublabel": "Order execution & guardrails",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/paper/PaperExecutionService.java", "line": 31, "end_line": 103, "label": "Paper engine" }]
+    },
+    {
+      "id": "be_quant",
+      "label": "quant/, journal/, intel/",
+      "parent": "backend",
+      "sublabel": "Worker bridge, analytics, AI",
+      "sources": [{ "path": "backend-api/src/main/java/com/tih/core/quant/QuantController.java", "line": 23, "end_line": 68, "label": "Quant bridge" }]
+    },
+    {
+      "id": "be_migrations",
+      "label": "db/migration/",
+      "parent": "backend",
+      "sublabel": "Flyway SQL V1–V7",
+      "sources": [{ "path": "backend-api/src/main/resources/db/migration/V1__foundation_auth.sql", "line": 1, "end_line": 35, "label": "V1 migration" }]
+    },
+    {
+      "id": "worker",
+      "label": "python-worker/",
+      "parent": "repo",
+      "sublabel": "FastAPI Quant & Ingestion",
+      "sources": [{ "path": "python-worker/app/main.py", "line": 37, "end_line": 97, "label": "Worker API" }]
+    },
+    {
+      "id": "py_market",
+      "label": "app/market/",
+      "parent": "worker",
+      "sublabel": "Binance REST/WS, Gap Detector",
+      "sources": [{ "path": "python-worker/app/market/binance_ws.py", "line": 15, "end_line": 70, "label": "Binance WS" }]
+    },
+    {
+      "id": "py_quant",
+      "label": "app/quant/ & intelligence/",
+      "parent": "worker",
+      "sublabel": "Backtester, Purged CV, PBO",
+      "sources": [{ "path": "python-worker/app/main.py", "line": 13, "end_line": 25, "label": "Quant imports" }]
+    },
+    {
+      "id": "local_dirs",
+      "label": "data/ & custom-indicators/",
+      "parent": "repo",
+      "sublabel": "Local JSON state & formulas",
+      "sources": [{ "path": "frontend/localDataPlugin.ts", "line": 52, "end_line": 56, "label": "Storage paths" }]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Single-Parent Containment",
+      "items": [
+        "Shows repository and module directory ownership across three runtimes",
+        "Frontend ships a standalone Vite plugin alongside Spring Boot and Python APIs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e3f6e693-465f-4424-b169-4f9da686fe7d",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-order-and-feed-20261216-215500\\candidate.json",
+  "output": "C:\\Users\\susha\\OneDrive\\Desktop\\Cv Projects\\quant_trading_engine_research_spine\\TradingView\\.archify\\lifecycle-tih-order-and-feed-20261216-215500\\tih-lifecycle.html",
+  "specification": {
+    "sha256": "76c4bd7459cecef55f169806b903c524427ba7e2af4aa0d079e14b47e50c6079",
+    "bytes": 4112
+  },
+  "artifact": {
+    "sha256": "5930a62ed03ba7703f6e568ec5dfc1aec8939911fe2562bd48cbc223a9fda765",
+    "bytes": 939271
+  }
+}
