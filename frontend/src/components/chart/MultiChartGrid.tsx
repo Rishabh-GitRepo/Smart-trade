@@ -20,6 +20,7 @@ import type { ActiveIndicatorInstance } from '../../utils/indicatorCatalog';
 import { buildCatalogIndicatorSeries } from '../../utils/indicatorCatalog';
 import { buildIndicatorBundle } from '../../utils/indicators';
 import { normalizeAndSortBars, upsertLiveBar } from '../../utils/marketStream';
+import type { OrderPreviewZone } from './positionZonePrimitive';
 import { TradingChartCanvas } from './TradingChartCanvas';
 
 interface MultiChartGridProps {
@@ -47,6 +48,7 @@ interface MultiChartGridProps {
   selectedDrawingId: string | null;
   panZoomEnabled: boolean;
   activePaperPosition: PaperPosition | null;
+  orderPreview?: OrderPreviewZone | null;
   onSelectDrawing: (id: string | null) => void;
   onAddDrawing: (drawing: ChartDrawing) => void;
   onUpdateDrawing: (drawing: ChartDrawing) => void;
@@ -217,6 +219,7 @@ export function MultiChartGrid({
   selectedDrawingId,
   panZoomEnabled,
   activePaperPosition,
+  orderPreview = null,
   onSelectDrawing,
   onAddDrawing,
   onUpdateDrawing,
@@ -271,6 +274,7 @@ export function MultiChartGrid({
         selectedDrawingId={selectedDrawingId}
         panZoomEnabled={panZoomEnabled}
         activePaperPosition={activePaperPosition}
+        orderPreview={orderPreview}
         trades={[]}
         skippedSignals={[]}
         comments={[]}

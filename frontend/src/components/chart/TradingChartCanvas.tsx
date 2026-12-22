@@ -63,13 +63,21 @@ import {
   type DrawingToolType,
 } from '../../utils/drawings';
 import {
+  formatCurrency,
   formatIstChartTooltip,
   formatIstTickMark,
   formatIstTimestamp,
+  formatPct,
   formatPrice,
 } from '../../utils/formatters';
 import { DrawingsPrimitive } from './drawingPrimitive';
 import { FvgBoxesPrimitive, KillzoneBandsPrimitive } from './ictPrimitives';
+import {
+  buildPositionZones,
+  PositionZonesPrimitive,
+  type OrderPreviewZone,
+  type PositionZoneItem,
+} from './positionZonePrimitive';
 
 interface TradingChartCanvasProps {
   bars: CandleBar[];
@@ -91,6 +99,7 @@ interface TradingChartCanvasProps {
   selectedDrawingId?: string | null;
   panZoomEnabled?: boolean;
   activePaperPosition?: PaperPosition | null;
+  orderPreview?: OrderPreviewZone | null;
   trades: TradeRecord[];
   skippedSignals: SkippedSignal[];
   comments: ChartComment[];
@@ -232,6 +241,7 @@ export function TradingChartCanvas({
   selectedDrawingId = null,
   panZoomEnabled = true,
   activePaperPosition = null,
+  orderPreview = null,
   trades,
   skippedSignals,
   comments,
@@ -257,11 +267,14 @@ export function TradingChartCanvas({
   const fvgPrimitiveRef = useRef<FvgBoxesPrimitive | null>(null);
   const kzPrimitiveRef = useRef<KillzoneBandsPrimitive | null>(null);
   const drawingsPrimitiveRef = useRef<DrawingsPrimitive | null>(null);
+  const positionZonesPrimitiveRef = useRef<PositionZonesPrimitive | null>(null);
   const pendingAnchorRef = useRef<DrawingAnchor | null>(null);
   const pendingPolylineRef = useRef<DrawingAnchor[]>([]);
   const priceLinesRef = useRef<IPriceLine[]>([]);
 
   const [hovered, setHovered] = useState<HoveredSnapshot | null>(null);
+  const [hoveredZone, setHoveredZone] = useState<PositionZoneItem | null>(null);
+  const [inspectedZoneId, setInspectedZoneId] = useState<string | null>(null);
   const [hasPendingAnchor, setHasPendingAnchor] = useState(false);
   const [pendingPointCount, setPendingPointCount] = useState(0);
   const [editingRangeId, setEditingRangeId] = useState<string | null>(null);
@@ -405,12 +418,14 @@ export function TradingChartCanvas({
 
     const kzPrimitive = new KillzoneBandsPrimitive();
     const fvgPrimitive = new FvgBoxesPrimitive();
+    const positionZonesPrimitive = new PositionZonesPrimitive();
     const drawingsPrimitive = new DrawingsPrimitive();
     drawingsPrimitive.setTheme(chartTheme);
     drawingsPrimitive.setDrawings(latestRef.current.drawings);
     drawingsPrimitive.setSelectedDrawingId(latestRef.current.selectedDrawingId);
     candleSeries.attachPrimitive(kzPrimitive);
     candleSeries.attachPrimitive(fvgPrimitive);
+    candleSeries.attachPrimitive(positionZonesPrimitive);
     candleSeries.attachPrimitive(drawingsPrimitive);
 
     const volumeSeries = chart.addSeries(HistogramSeries, {
@@ -487,6 +502,7 @@ export function TradingChartCanvas({
     markersPluginRef.current = markersPlugin;
     fvgPrimitiveRef.current = fvgPrimitive;
     kzPrimitiveRef.current = kzPrimitive;
+    positionZonesPrimitiveRef.current = positionZonesPrimitive;
     drawingsPrimitiveRef.current = drawingsPrimitive;
 
     const resolvePrice = (pointY?: number, fallbackBar?: CandleBar) => {
@@ -688,12 +704,20 @@ export function TradingChartCanvas({
     const handleCrosshairMove = (param: { time?: Time; point?: { x: number; y: number } }) => {
       if (!param.time) {
         setHovered(null);
+        setHoveredZone(null);
         return;
       }
       const ts = Number(param.time);
       const found = latestRef.current.barByTime.get(ts);
       if (found) {
         setHovered(found);
+      }
+
+      if (param.point) {
+        const hitZone = positionZonesPrimitive.hitTestPoint(param.point.x, param.point.y);
+        setHoveredZone((prev) => (prev?.id === hitZone?.id ? prev : hitZone));
+      } else {
+        setHoveredZone(null);
       }
 
       if (activeDrag) return;
@@ -822,7 +846,19 @@ export function TradingChartCanvas({
       }
 
       if (matchingTrade) {
+        setInspectedZoneId(matchingTrade.id);
         selectTrade(matchingTrade.id);
+        return;
+      }
+
+      const hitZone = param.point
+        ? positionZonesPrimitive.hitTestPoint(param.point.x, param.point.y)
+        : null;
+      if (hitZone) {
+        setInspectedZoneId((prev) => (prev === hitZone.id ? null : hitZone.id));
+        if (hitZone.kind === 'trade') {
+          selectTrade(hitZone.id);
+        }
         return;
       }
 
@@ -830,7 +866,10 @@ export function TradingChartCanvas({
         (t) => ts >= t.entryTime && ts <= t.exitTime,
       );
       if (enclosingTrade) {
+        setInspectedZoneId(enclosingTrade.id);
         selectTrade(enclosingTrade.id);
+      } else {
+        setInspectedZoneId(null);
       }
     };
 
@@ -900,6 +939,7 @@ export function TradingChartCanvas({
       chart.timeScale().unsubscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
       candleSeries.detachPrimitive(fvgPrimitive);
       candleSeries.detachPrimitive(kzPrimitive);
+      candleSeries.detachPrimitive(positionZonesPrimitive);
       candleSeries.detachPrimitive(drawingsPrimitive);
       setCandleSyncMeta(candleSeries, undefined);
       chart.remove();
@@ -911,6 +951,7 @@ export function TradingChartCanvas({
       markersPluginRef.current = null;
       fvgPrimitiveRef.current = null;
       kzPrimitiveRef.current = null;
+      positionZonesPrimitiveRef.current = null;
       drawingsPrimitiveRef.current = null;
       priceLinesRef.current = [];
     };
@@ -1133,29 +1174,6 @@ export function TradingChartCanvas({
 
     const markers: SeriesMarker<Time>[] = [];
 
-    for (const trade of trades) {
-      if (trade.entryTime <= maxTime) {
-        const isLong = trade.side === 'long';
-        markers.push({
-          time: trade.entryTime as Time,
-          position: isLong ? 'belowBar' : 'aboveBar',
-          color: isLong ? '#22c55e' : '#f97316',
-          shape: isLong ? 'arrowUp' : 'arrowDown',
-          text: `${isLong ? 'BUY' : 'SHORT'} ${trade.id}`,
-        });
-      }
-      if (trade.exitTime <= maxTime) {
-        const win = trade.pnl >= 0;
-        markers.push({
-          time: trade.exitTime as Time,
-          position: trade.side === 'long' ? 'aboveBar' : 'belowBar',
-          color: win ? '#38bdf8' : '#ef4444',
-          shape: trade.side === 'long' ? 'arrowDown' : 'arrowUp',
-          text: `EXIT ${trade.pnl >= 0 ? '+' : ''}${trade.pnlPct.toFixed(1)}%`,
-        });
-      }
-    }
-
     if (showSkipped) {
       for (const skip of skippedSignals) {
         if (skip.time <= maxTime) {
@@ -1164,7 +1182,7 @@ export function TradingChartCanvas({
             position: 'aboveBar',
             color: '#64748b',
             shape: 'square',
-            text: 'SKIP',
+            text: '',
           });
         }
       }
@@ -1177,21 +1195,37 @@ export function TradingChartCanvas({
           position: 'aboveBar',
           color: cmt.resolved ? '#10b981' : '#facc15',
           shape: 'circle',
-          text: cmt.resolved ? '✓ Note' : '💬 Why?',
+          text: cmt.resolved ? '✓' : '💬',
         });
       }
     }
 
     markers.sort((a, b) => Number(a.time) - Number(b.time));
     markersPlugin.setMarkers(markers);
-  }, [bars, indicators, fvgZones, sessions, showVolume, chartStyle, trades, skippedSignals, comments, showSkipped]);
+  }, [bars, indicators, fvgZones, sessions, showVolume, chartStyle, skippedSignals, comments, showSkipped]);
 
-  // 3. Draw Buy -> Sell connector line and SL/TP price lines for selected replay trade or live paper position.
+  const positionZones = useMemo(
+    () =>
+      buildPositionZones({
+        bars,
+        trades,
+        activePaperPosition,
+        orderPreview,
+      }),
+    [bars, trades, activePaperPosition, orderPreview],
+  );
+
+  // 3. Render TradingView-style Buy/Sell Position Zones cleanly; detailed price lines & info only on hover or click.
   useEffect(() => {
     const candleSeries = candleSeriesRef.current;
     const connectorSeries = connectorSeriesRef.current;
+    const zonePrimitive = positionZonesPrimitiveRef.current;
     if (!candleSeries || !connectorSeries) return;
 
+    zonePrimitive?.setZones(positionZones);
+    zonePrimitive?.setHighlightedIds(inspectedZoneId ?? selectedTradeId, hoveredZone?.id ?? null);
+
+    connectorSeries.setData([]);
     for (const line of priceLinesRef.current) {
       candleSeries.removePriceLine(line);
     }
@@ -1210,53 +1244,32 @@ export function TradingChartCanvas({
       );
     };
 
-    if (activePaperPosition) {
-      connectorSeries.setData([]);
-      addPriceLine(
-        activePaperPosition.avgEntryPrice,
-        activePaperPosition.side === 'LONG' ? '#22c55e' : '#f97316',
-        `${activePaperPosition.side} ${activePaperPosition.qty}`,
-        LineStyle.Dotted,
-      );
-      if (activePaperPosition.sl !== null) {
-        addPriceLine(activePaperPosition.sl, '#ef4444', 'Paper SL', LineStyle.Dashed);
-      }
-      if (activePaperPosition.tp !== null) {
-        addPriceLine(activePaperPosition.tp, '#22c55e', 'Paper TP', LineStyle.Dashed);
-      }
-      return;
-    }
+    const focusZone =
+      hoveredZone ??
+      positionZones.find((z) => z.id === inspectedZoneId) ??
+      positionZones.find((z) => z.kind === 'preview') ??
+      positionZones.find((z) => z.kind === 'paper');
 
-    const maxTime = bars.length > 0 ? bars[bars.length - 1].time : 0;
-    const selected = trades.find((t) => t.id === selectedTradeId);
+    if (!focusZone) return;
 
-    if (!selected || selected.entryTime > maxTime) {
-      connectorSeries.setData([]);
-      return;
+    addPriceLine(
+      focusZone.entryPrice,
+      focusZone.side === 'long' ? '#089981' : '#f23645',
+      focusZone.kind === 'preview' ? 'Entry Preview' : `${focusZone.side === 'long' ? 'BUY' : 'SELL'} Entry`,
+      LineStyle.Dotted,
+    );
+    if (focusZone.stopLoss !== undefined && focusZone.stopLoss !== null) {
+      addPriceLine(focusZone.stopLoss, '#f23645', 'SL', LineStyle.Dashed);
     }
+    if (focusZone.takeProfit !== undefined && focusZone.takeProfit !== null) {
+      addPriceLine(focusZone.takeProfit, '#089981', 'TP', LineStyle.Dashed);
+    }
+  }, [positionZones, hoveredZone, inspectedZoneId, schemaKey]);
 
-    const win = selected.pnl >= 0;
-    connectorSeries.applyOptions({
-      color: win ? '#22c55e' : '#ef4444',
-    });
-
-    if (selected.exitTime <= maxTime && selected.entryTime !== selected.exitTime) {
-      connectorSeries.setData([
-        { time: selected.entryTime as Time, value: selected.entryPrice },
-        { time: selected.exitTime as Time, value: selected.exitPrice },
-      ]);
-    } else {
-      connectorSeries.setData([]);
-    }
-
-    addPriceLine(selected.entryPrice, '#38bdf8', `${selected.id} Entry`, LineStyle.Dotted);
-    if (selected.stopLoss !== undefined) {
-      addPriceLine(selected.stopLoss, '#ef4444', 'SL', LineStyle.Dashed);
-    }
-    if (selected.takeProfit !== undefined) {
-      addPriceLine(selected.takeProfit, '#22c55e', 'TP', LineStyle.Dashed);
-    }
-  }, [selectedTradeId, trades, bars, activePaperPosition]);
+  const activeInfoZone = useMemo(
+    () => hoveredZone ?? positionZones.find((z) => z.id === inspectedZoneId) ?? null,
+    [hoveredZone, inspectedZoneId, positionZones],
+  );
 
   const activeBar = hovered ?? bars[bars.length - 1];
   const isBull = activeBar ? activeBar.close >= activeBar.open : true;
@@ -1416,6 +1429,118 @@ export function TradingChartCanvas({
         ref={containerRef}
         className={`w-full h-full ${commentMode || activeTool !== 'cursor' ? 'cursor-crosshair' : ''}`}
       />
+
+      {activeInfoZone && (
+        <div
+          className={`absolute top-12 right-20 z-20 w-72 rounded-lg border p-2.5 text-[11px] shadow-xl backdrop-blur-sm ${
+            isLight
+              ? 'bg-white/95 border-[#d0d7de] text-[#131722]'
+              : 'bg-[#181c27]/95 border-[#2a2e39] text-[#d1d4dc]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span
+              className={`font-semibold tracking-tight ${
+                activeInfoZone.side === 'long' ? 'text-[#089981]' : 'text-[#f23645]'
+              }`}
+            >
+              {activeInfoZone.title}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {activeInfoZone.rrRatio !== undefined && (
+                <span className="px-1.5 py-0.5 rounded bg-[#2962ff]/15 text-[#2962ff] font-mono text-[10px] font-semibold">
+                  1 : {activeInfoZone.rrRatio} R:R
+                </span>
+              )}
+              {inspectedZoneId === activeInfoZone.id && (
+                <button
+                  type="button"
+                  onClick={() => setInspectedZoneId(null)}
+                  className="text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)] px-1 text-xs"
+                  title="Close zone details"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[10px]">
+            <div className="flex justify-between">
+              <span className="text-[var(--tv-text-muted)]">Entry</span>
+              <span>{formatPrice(activeInfoZone.entryPrice)}</span>
+            </div>
+            {activeInfoZone.exitPrice !== undefined && (
+              <div className="flex justify-between">
+                <span className="text-[var(--tv-text-muted)]">
+                  {activeInfoZone.isOpen ? 'Mark' : 'Exit'}
+                </span>
+                <span>{formatPrice(activeInfoZone.exitPrice)}</span>
+              </div>
+            )}
+            {activeInfoZone.takeProfit !== undefined && activeInfoZone.takeProfit !== null && (
+              <div className="flex justify-between">
+                <span className="text-[#089981]">Target</span>
+                <span className="text-[#089981]">{formatPrice(activeInfoZone.takeProfit)}</span>
+              </div>
+            )}
+            {activeInfoZone.stopLoss !== undefined && activeInfoZone.stopLoss !== null && (
+              <div className="flex justify-between">
+                <span className="text-[#f23645]">Stop</span>
+                <span className="text-[#f23645]">{formatPrice(activeInfoZone.stopLoss)}</span>
+              </div>
+            )}
+            {activeInfoZone.pnl !== undefined && (
+              <div className="flex justify-between col-span-2 pt-1 border-t border-[var(--tv-border)]">
+                <span className="text-[var(--tv-text-muted)]">Net P&amp;L</span>
+                <span className={activeInfoZone.pnl >= 0 ? 'text-[#089981] font-semibold' : 'text-[#f23645] font-semibold'}>
+                  {formatCurrency(activeInfoZone.pnl)}
+                  {activeInfoZone.pnlPct !== undefined ? ` (${formatPct(activeInfoZone.pnlPct)})` : ''}
+                </span>
+              </div>
+            )}
+            {activeInfoZone.expectedProfitUsd !== undefined && activeInfoZone.expectedLossUsd !== undefined && (
+              <div className="flex justify-between col-span-2 pt-1 border-t border-[var(--tv-border)]">
+                <span className="text-[#089981]">
+                  Win +{formatCurrency(activeInfoZone.expectedProfitUsd)}
+                </span>
+                <span className="text-[#f23645]">
+                  Risk -{formatCurrency(activeInfoZone.expectedLossUsd)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {activeInfoZone.entryReason && (
+            <div className="mt-2 pt-1.5 border-t border-[var(--tv-border)] space-y-1 text-[10px] leading-snug text-[var(--tv-text-secondary)]">
+              <div>
+                <strong className="text-[var(--tv-text-primary)]">Reason:</strong>{' '}
+                {activeInfoZone.entryReason}
+              </div>
+              {activeInfoZone.exitReason && (
+                <div>
+                  <strong className="text-[var(--tv-text-primary)]">Exit:</strong>{' '}
+                  {activeInfoZone.exitReason}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  onRequestComment({
+                    time: activeInfoZone.entryTime,
+                    price: activeInfoZone.entryPrice,
+                    tradeId: activeInfoZone.kind === 'trade' ? activeInfoZone.id : undefined,
+                  })
+                }
+                className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-[#2962ff] hover:underline"
+              >
+                <MessageSquarePlus className="w-3 h-3" />
+                Ask engine about this trade
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {hasSubPane && (
         <div className="absolute bottom-7 left-3 z-10 flex items-center gap-1 rounded border border-[var(--tv-border)] bg-[var(--tv-bg-panel)]/90 px-1.5 py-0.5 text-[10px] text-[var(--tv-text-muted)] shadow-sm backdrop-blur-[2px]">
