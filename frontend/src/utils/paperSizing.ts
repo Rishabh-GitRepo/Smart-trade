@@ -95,3 +95,81 @@ export function computeUnrealizedPnlClient(
   const delta = side === 'LONG' ? markPrice - entryPrice : entryPrice - markPrice;
   return delta * qty;
 }
+
+export interface CapitalAllocationParams {
+  equity: number;
+  capitalPct: number;
+  leverage: number;
+  side: 'BUY' | 'SELL';
+  entryPrice: number;
+  stopPct: number;
+  rrRatio: number;
+}
+
+export interface CapitalAllocationPlan {
+  qty: number;
+  marginUsedUsd: number;
+  notionalUsd: number;
+  stopLoss: number;
+  takeProfit: number;
+  riskRewardRatio: number;
+  expectedProfitUsd: number;
+  expectedLossUsd: number;
+  expectedProfitPctOnMargin: number;
+  expectedLossPctOnMargin: number;
+}
+
+export function calculateCapitalAllocationPlan(
+  params: CapitalAllocationParams,
+): CapitalAllocationPlan | null {
+  const { equity, capitalPct, leverage, side, entryPrice, stopPct, rrRatio } = params;
+  if (
+    !Number.isFinite(equity) ||
+    !Number.isFinite(capitalPct) ||
+    !Number.isFinite(leverage) ||
+    !Number.isFinite(entryPrice) ||
+    !Number.isFinite(stopPct) ||
+    !Number.isFinite(rrRatio) ||
+    equity <= 0 ||
+    capitalPct <= 0 ||
+    leverage <= 0 ||
+    entryPrice <= 0 ||
+    stopPct <= 0 ||
+    rrRatio <= 0
+  ) {
+    return null;
+  }
+
+  const clampedPct = Math.min(100, capitalPct);
+  const marginUsedUsd = Number((equity * (clampedPct / 100)).toFixed(2));
+  const notionalUsd = Number((marginUsedUsd * leverage).toFixed(2));
+  const qty = Math.floor((notionalUsd / entryPrice) * 10000) / 10000;
+  if (qty <= 0) return null;
+
+  const stopDist = entryPrice * (stopPct / 100);
+  const precision = entryPrice >= 1000 ? 2 : entryPrice >= 1 ? 4 : 6;
+  const stopLoss = Number(
+    (side === 'BUY' ? entryPrice - stopDist : entryPrice + stopDist).toFixed(precision),
+  );
+  const takeProfit = Number(
+    (side === 'BUY' ? entryPrice + stopDist * rrRatio : entryPrice - stopDist * rrRatio).toFixed(
+      precision,
+    ),
+  );
+  const expectedLossUsd = Number((qty * stopDist).toFixed(2));
+  const expectedProfitUsd = Number((qty * stopDist * rrRatio).toFixed(2));
+  const denom = Math.max(marginUsedUsd, 0.01);
+
+  return {
+    qty,
+    marginUsedUsd,
+    notionalUsd,
+    stopLoss,
+    takeProfit,
+    riskRewardRatio: Number(rrRatio.toFixed(2)),
+    expectedProfitUsd,
+    expectedLossUsd,
+    expectedProfitPctOnMargin: Number(((expectedProfitUsd / denom) * 100).toFixed(2)),
+    expectedLossPctOnMargin: Number(((expectedLossUsd / denom) * 100).toFixed(2)),
+  };
+}

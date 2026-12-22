@@ -3,6 +3,7 @@ import { Bell, BellRing, PanelLeft, PanelRight, Search, X } from 'lucide-react';
 import { DrawingToolbar } from '../components/chart/DrawingToolbar';
 import { ChartLayoutSelector } from '../components/chart/ChartLayoutSelector';
 import { MultiChartGrid } from '../components/chart/MultiChartGrid';
+import type { OrderPreviewZone } from '../components/chart/positionZonePrimitive';
 import { JournalEntryModal } from '../components/journal/JournalEntryModal';
 import { CollapsibleBottomDock } from '../components/layout/CollapsibleBottomDock';
 import { SplitResizer } from '../components/layout/SplitResizer';
@@ -166,6 +167,7 @@ export function TradingTerminalWorkspace({
     savePanelSizes(panelSizes);
   }, [panelSizes]);
   const [editingJournalEntry, setEditingJournalEntry] = useState<JournalEntry | null>(null);
+  const [orderPreview, setOrderPreview] = useState<OrderPreviewZone | null>(null);
   const [questionnaireDraft, setQuestionnaireDraft] = useState<{
     side: 'BUY' | 'SELL';
     entry: number;
@@ -358,7 +360,7 @@ export function TradingTerminalWorkspace({
                     : 'Disconnected'}
             </span>
 
-            {!isFullscreen && backendAvailable && (
+            {!isFullscreen && (
               <button
                 type="button"
                 onClick={() => setOrderTicketOpen((v) => !v)}
@@ -498,6 +500,7 @@ export function TradingTerminalWorkspace({
             selectedDrawingId={selectedDrawingId}
             panZoomEnabled={panZoomEnabled}
             activePaperPosition={activePaperPosition}
+            orderPreview={orderTicketOpen ? orderPreview : null}
             onSelectDrawing={setSelectedDrawingId}
             onAddDrawing={addDrawing}
             onUpdateDrawing={updateDrawing}
@@ -507,7 +510,7 @@ export function TradingTerminalWorkspace({
           />
         </div>
 
-        {!isFullscreen && backendAvailable && (
+        {!isFullscreen && (
           orderTicketOpen ? (
             <>
               <SplitResizer
@@ -534,6 +537,7 @@ export function TradingTerminalWorkspace({
                   liveFeed.liveBars[liveFeed.liveBars.length - 1]?.close
                 }
                 authenticated={Boolean(authSession)}
+                backendAvailable={backendAvailable}
                 summary={paper.summary}
                 riskStatus={paper.riskStatus}
                 activeQuestionnaire={paper.activeQuestionnaire}
@@ -543,6 +547,7 @@ export function TradingTerminalWorkspace({
                 onOpenAuth={onOpenAuth}
                 onClose={() => setOrderTicketOpen(false)}
                 onOpenQuestionnaire={(draft) => setQuestionnaireDraft(draft)}
+                onQuickApproveQuestionnaire={paper.submitQuestionnaire}
                 onOpenRiskSettings={() => setRiskModalOpen(true)}
                 onToggleKillSwitch={(active) =>
                   void paper.setKillSwitchState(
@@ -552,6 +557,7 @@ export function TradingTerminalWorkspace({
                 }
                 onSubmitOrder={paper.submitOrder}
                 onSyncMarkPrice={(sym, price) => void paper.evaluateMarkPrice(sym, price)}
+                onChangeOrderPreview={setOrderPreview}
               />
             </>
           ) : (
