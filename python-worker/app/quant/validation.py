@@ -7,7 +7,7 @@ import uuid
 import psycopg
 from app.quant.backtester import run_event_driven_backtest
 from app.quant.models import Bar, CostConfig
-from app.quant.strategy import Strategy
+from app.quant.strategy import Strategy, get_strategy
 
 
 def run_walk_forward(
@@ -304,7 +304,28 @@ def save_experiment_to_postgres(
             cur.execute("SELECT id FROM strategies WHERE code = %s", (strategy_code,))
             row = cur.fetchone()
             if not row:
-                raise ValueError(f"Strategy not registered in database: {strategy_code}")
+                strat_obj = get_strategy(strategy_code)
+                generated_strat_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"tih.strategy.{strat_obj.code}"))
+                cur.execute(
+                    """
+                    INSERT INTO strategies (id, code, name, version, description, parameters_schema_json, code_ref)
+                    VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s)
+                    ON CONFLICT (code) DO NOTHING
+                    """,
+                    (
+                        generated_strat_id,
+                        strat_obj.code,
+                        strat_obj.name,
+                        strat_obj.version,
+                        strat_obj.description,
+                        json.dumps(strat_obj.default_params),
+                        f"app.quant.strategy:{type(strat_obj).__name__}",
+                    ),
+                )
+                cur.execute("SELECT id FROM strategies WHERE code = %s", (strategy_code,))
+                row = cur.fetchone()
+                if not row:
+                    raise ValueError(f"Strategy not registered in database: {strategy_code}")
             strategy_id = row[0]
 
             cur.execute(

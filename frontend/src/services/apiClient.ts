@@ -343,6 +343,24 @@ export interface BacktestMetricsSummary {
   endingEquity: number;
 }
 
+export interface BacktestTradeSummary {
+  entry_idx: number;
+  exit_idx: number;
+  entry_time: string;
+  exit_time: string;
+  side: 'LONG' | 'SHORT';
+  qty: number;
+  entry_price: number;
+  exit_price: number;
+  gross_pnl: number;
+  fee_cost: number;
+  slippage_cost: number;
+  funding_cost: number;
+  net_pnl: number;
+  entry_reason: string;
+  exit_reason: string;
+}
+
 export interface BacktestResponse {
   experimentId: string;
   configHash: string;
@@ -387,6 +405,7 @@ export interface BacktestResponse {
   }>;
   pboScore: number;
   isOosValidated: boolean;
+  trades?: BacktestTradeSummary[];
   equityCurve: Array<{ time: number; equity: number; drawdown_pct: number }>;
 }
 
@@ -729,6 +748,15 @@ export function runQuantBacktest(
     slippageBps?: number;
     fundingRatePer8h?: number;
     params?: Record<string, number>;
+    bars?: Array<{
+      time: number;
+      open: number;
+      high: number;
+      low: number;
+      close: number;
+      volume?: number;
+      fundingRate?: number;
+    }>;
   },
 ): Promise<BacktestResponse> {
   return requestJson<BacktestResponse>('/api/quant/backtest', {

@@ -91,6 +91,7 @@ export function StrategyEngineWorkspace({
     commentTarget,
     setCommentTarget,
     switchTimeframe,
+    applyEngineRun,
     loadRunFromFile,
     resetToDemoRun,
     addComment,
@@ -544,6 +545,7 @@ export function StrategyEngineWorkspace({
             defaultSymbol={run.symbol}
             defaultTimeframe={run.timeframe}
             onOpenAuth={onOpenAuth}
+            onLoadToChart={applyEngineRun}
             onClose={() => setQuantLabOpen(false)}
           />
         </Suspense>

@@ -119,3 +119,30 @@ def test_reconciles_fees_slippage_funding_and_is_reproducible() -> None:
         - res_real_1.total_funding_usd
     )
     assert abs(expected_net - res_real_1.net_profit_usd) <= 0.25
+
+
+def test_additional_strategies_are_registered_and_strictly_causal() -> None:
+    base_bars = _make_wave_bars(160)
+    mutated_bars = list(base_bars)
+    cutoff = 95
+    for i in range(cutoff, len(mutated_bars)):
+        b = mutated_bars[i]
+        mutated_bars[i] = Bar(
+            ts_utc=b.ts_utc,
+            open=b.open * 1.25,
+            high=b.high * 1.30,
+            low=b.low * 1.15,
+            close=b.close * 1.22,
+            volume=b.volume * 2.0,
+            funding_rate=b.funding_rate,
+        )
+
+    for code in ("MACD_TREND", "BOLLINGER_REVERSION", "DONCHIAN_BREAKOUT"):
+        strat = get_strategy(code)
+        res_a = run_event_driven_backtest(base_bars, strat, strat.default_params)
+        res_b = run_event_driven_backtest(mutated_bars, strat, strat.default_params)
+        early_a = [t for t in res_a.trades if t.exit_idx < cutoff]
+        early_b = [t for t in res_b.trades if t.exit_idx < cutoff]
+        assert early_a == early_b
+        assert res_a.equity_curve[:cutoff] == res_b.equity_curve[:cutoff]
+

@@ -1,5 +1,7 @@
 package com.tih.core;
 
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -49,9 +51,13 @@ class QuantIntegrationTest {
             mockMvc.perform(get("/api/quant/strategies")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(2))
-                    .andExpect(jsonPath("$[0].code").value("EMA_CROSS"))
-                    .andExpect(jsonPath("$[1].code").value("RSI_MEAN_REVERSION"));
+                    .andExpect(jsonPath("$.length()", greaterThanOrEqualTo(5)))
+                    .andExpect(jsonPath("$[*].code", hasItems(
+                            "EMA_CROSS",
+                            "RSI_MEAN_REVERSION",
+                            "MACD_TREND",
+                            "BOLLINGER_REVERSION",
+                            "DONCHIAN_BREAKOUT")));
 
             mockMvc.perform(get("/api/quant/experiments")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))

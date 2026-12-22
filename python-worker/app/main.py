@@ -245,7 +245,7 @@ def get_quant_experiments(user_id: str | None = None, limit: int = 30) -> list[d
 
 
 @app.post("/internal/quant/backtest", dependencies=[Depends(require_internal_token)])
-def execute_backtest(req: BacktestRequest) -> dict[str, object]:
+async def execute_backtest(req: BacktestRequest) -> dict[str, object]:
     symbol = req.symbol.strip().upper()
     if req.timeframe not in ALLOWED_INTERVALS:
         raise HTTPException(status_code=400, detail=f"Unsupported timeframe: {req.timeframe}")
@@ -269,6 +269,15 @@ def execute_backtest(req: BacktestRequest) -> dict[str, object]:
         ]
     else:
         bars = load_bars_from_postgres(settings.postgres_dsn, symbol=symbol, timeframe=req.timeframe, limit=req.limit)
+        if len(bars) < min(req.limit, 120) and symbol in SUPPORTED_SYMBOLS:
+            try:
+                client = BinanceFuturesRestClient(settings.binance_fapi_base_url, rate_limiter=_rest_limiter)
+                rows = await client.fetch_klines(symbol, req.timeframe, limit=min(1000, max(req.limit, 300)))
+                if rows:
+                    upsert_candles(settings.postgres_dsn, rows)
+                    bars = load_bars_from_postgres(settings.postgres_dsn, symbol=symbol, timeframe=req.timeframe, limit=req.limit)
+            except Exception as exc:
+                logger.warning("Backtest fallback history fetch skipped (%s): %s", symbol, exc)
 
     costs = CostConfig(
         initial_capital=req.initialCapital,
@@ -343,7 +352,7 @@ def execute_backtest(req: BacktestRequest) -> dict[str, object]:
         "sensitivity": sensitivity,
         "pboScore": pbo_score,
         "isOosValidated": is_oos_validated,
-        "trades": [asdict(t) for t in result.trades[-50:]],
+        "trades": [asdict(t) for t in result.trades[-200:]],
         "equityCurve": [asdict(p) for p in result.equity_curve],
     }
 
@@ -356,7 +365,7 @@ class IntelligenceRequest(BaseModel):
 
 
 @app.post("/internal/intelligence/analyze", dependencies=[Depends(require_internal_token)])
-def analyze_intelligence(req: IntelligenceRequest) -> dict[str, object]:
+async def analyze_intelligence(req: IntelligenceRequest) -> dict[str, object]:
     symbol = req.symbol.strip().upper()
     if req.timeframe not in ALLOWED_INTERVALS:
         raise HTTPException(status_code=400, detail=f"Unsupported timeframe: {req.timeframe}")
@@ -376,6 +385,15 @@ def analyze_intelligence(req: IntelligenceRequest) -> dict[str, object]:
         ]
     else:
         bars = load_bars_from_postgres(settings.postgres_dsn, symbol=symbol, timeframe=req.timeframe, limit=req.limit)
+        if len(bars) < min(req.limit, 120) and symbol in SUPPORTED_SYMBOLS:
+            try:
+                client = BinanceFuturesRestClient(settings.binance_fapi_base_url, rate_limiter=_rest_limiter)
+                rows = await client.fetch_klines(symbol, req.timeframe, limit=min(1000, max(req.limit, 300)))
+                if rows:
+                    upsert_candles(settings.postgres_dsn, rows)
+                    bars = load_bars_from_postgres(settings.postgres_dsn, symbol=symbol, timeframe=req.timeframe, limit=req.limit)
+            except Exception as exc:
+                logger.warning("Backtest fallback history fetch skipped (%s): %s", symbol, exc)
 
     if len(bars) < 30:
         raise HTTPException(
