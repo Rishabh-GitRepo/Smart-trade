@@ -266,7 +266,16 @@ public class PaperExecutionService {
         AccountDto account = repository.findAccountByIdAndUserForUpdate(accountId, userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Trading account not found"));
         String symbol = req.symbol().trim().toUpperCase();
-        evaluateAccountOnPrice(account.id(), symbol, scalePrice(req.markPrice()), true);
+        BigDecimal scaled = scalePrice(req.markPrice());
+        try {
+            redisTemplate.opsForValue().set(
+                    "tih:tick:" + EXCHANGE + ":" + symbol,
+                    "{\"markPrice\":" + scaled.toPlainString() + "}",
+                    java.time.Duration.ofMinutes(5));
+        } catch (Exception ignored) {
+            // Redis unavailable; position evaluation still completes below.
+        }
+        evaluateAccountOnPrice(account.id(), symbol, scaled, true);
         return getAccountSummary(userId, accountId);
     }
 

@@ -48,7 +48,7 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
   const accountIdRef = useRef<string | null>(null);
   const inFlightRef = useRef(false);
 
-  const refreshSummary = useCallback(async () => {
+  const refreshSummary = useCallback(async (clearError = true) => {
     const token = authSession?.accessToken;
     if (!token || !enabled) return;
 
@@ -71,7 +71,9 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
       setRiskStatus(nextRisk);
       setJournalEntries(nextJournal);
       setAnalytics(nextAnalytics);
-      setError(null);
+      if (clearError) {
+        setError(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load paper account');
     } finally {
@@ -139,7 +141,7 @@ export function usePaperTrading(authSession: AuthSession | null, enabled: boolea
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Paper order rejected');
-        await refreshSummary();
+        await refreshSummary(false);
         return false;
       } finally {
         inFlightRef.current = false;

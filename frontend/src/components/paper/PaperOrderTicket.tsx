@@ -48,7 +48,7 @@ interface PaperOrderTicketProps {
   onOpenRiskSettings: () => void;
   onToggleKillSwitch: (active: boolean) => void;
   onSubmitOrder: (payload: Omit<PlacePaperOrderPayload, 'accountId'>) => Promise<boolean>;
-  onSyncMarkPrice: (symbol: string, price: number) => void;
+  onSyncMarkPrice: (symbol: string, price: number) => Promise<void> | void;
   onChangeOrderPreview?: (preview: OrderPreviewZone | null) => void;
 }
 
@@ -291,6 +291,10 @@ export function PaperOrderTicket({
         });
         return;
       }
+    }
+
+    if (orderType === 'MARKET' && refPrice > 0) {
+      await onSyncMarkPrice(symbol, refPrice);
     }
 
     await onSubmitOrder({

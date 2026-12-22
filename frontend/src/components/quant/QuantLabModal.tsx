@@ -418,7 +418,7 @@ export function QuantLabModal({
                     <span className="text-[11px] text-slate-400">Bars History</span>
                     <input
                       type="number"
-                      min={120}
+                      min={100}
                       max={1000}
                       step={50}
                       value={limit}

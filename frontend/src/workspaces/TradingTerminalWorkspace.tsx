@@ -556,7 +556,7 @@ export function TradingTerminalWorkspace({
                   )
                 }
                 onSubmitOrder={paper.submitOrder}
-                onSyncMarkPrice={(sym, price) => void paper.evaluateMarkPrice(sym, price)}
+                onSyncMarkPrice={(sym, price) => paper.evaluateMarkPrice(sym, price)}
                 onChangeOrderPreview={setOrderPreview}
               />
             </>

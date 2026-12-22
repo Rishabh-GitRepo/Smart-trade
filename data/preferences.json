@@ -2,14 +2,14 @@
   "chartStyle": "candles",
   "chartTheme": "dark",
   "indicatorConfig": {
-    "volume": false,
+    "volume": true,
     "emaFast": {
-      "enabled": false,
+      "enabled": true,
       "period": 20,
       "color": "#38bdf8"
     },
     "emaSlow": {
-      "enabled": false,
+      "enabled": true,
       "period": 50,
       "color": "#f59e0b"
     },
@@ -19,7 +19,7 @@
       "color": "#e2e8f0"
     },
     "rsi": {
-      "enabled": false,
+      "enabled": true,
       "period": 14,
       "color": "#a855f7"
     },
@@ -35,11 +35,11 @@
       "color": "#14b8a6"
     },
     "fvg": {
-      "enabled": false,
+      "enabled": true,
       "showMitigated": false
     },
     "killzones": {
-      "enabled": false
+      "enabled": true
     }
   },
   "extraIndicators": []
