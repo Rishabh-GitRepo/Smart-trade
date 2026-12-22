@@ -15,8 +15,8 @@ import {
   formatCurrency,
   formatDuration,
   formatPct,
+  formatIstTimestamp,
   formatPrice,
-  formatUtcTimestamp,
 } from '../../utils/formatters';
 
 interface TradeReasonDrawerProps {
@@ -165,12 +165,12 @@ export function TradeReasonDrawer({
           <div>
             <div className="text-[10px] uppercase tracking-wider text-slate-500">Entry</div>
             <div className="font-mono text-slate-100 mt-0.5">{formatPrice(trade.entryPrice)}</div>
-            <div className="text-[11px] text-slate-400">{formatUtcTimestamp(trade.entryTime)}</div>
+            <div className="text-[11px] text-slate-400">{formatIstTimestamp(trade.entryTime)} IST</div>
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-wider text-slate-500">Exit</div>
             <div className="font-mono text-slate-100 mt-0.5">{formatPrice(trade.exitPrice)}</div>
-            <div className="text-[11px] text-slate-400">{formatUtcTimestamp(trade.exitTime)}</div>
+            <div className="text-[11px] text-slate-400">{formatIstTimestamp(trade.exitTime)} IST</div>
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-wider text-slate-500">Duration · Qty</div>

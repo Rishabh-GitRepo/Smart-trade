@@ -1,5 +1,5 @@
 import type { CandleBar, ChartComment, EngineRun, TradeRecord } from '../types/engine';
-import { formatCurrency, formatPct, formatPrice, formatUtcTimestamp } from '../utils/formatters';
+import { formatCurrency, formatIstTimestamp, formatPct, formatPrice } from '../utils/formatters';
 
 const STORAGE_KEY_PREFIX = 'quant-chart-comments:v1:';
 
@@ -46,7 +46,7 @@ export function buildEngineDiagnosticPrompt(params: {
 
   if (bar) {
     lines.push(
-      `### Candle Snapshot @ ${formatUtcTimestamp(bar.time)} UTC`,
+      `### Candle Snapshot @ ${formatIstTimestamp(bar.time)} IST`,
       `- Open: ${formatPrice(bar.open)} | High: ${formatPrice(bar.high)} | Low: ${formatPrice(bar.low)} | Close: ${formatPrice(bar.close)}${bar.volume !== undefined ? ` | Vol: ${bar.volume}` : ''}`,
     );
     const indVals = run.indicators
@@ -64,8 +64,8 @@ export function buildEngineDiagnosticPrompt(params: {
   if (trade) {
     lines.push(
       `### Trade Record (${trade.id} — ${trade.side.toUpperCase()})`,
-      `- **Entry:** ${formatUtcTimestamp(trade.entryTime)} @ ${formatPrice(trade.entryPrice)}`,
-      `- **Exit:** ${formatUtcTimestamp(trade.exitTime)} @ ${formatPrice(trade.exitPrice)}`,
+      `- **Entry:** ${formatIstTimestamp(trade.entryTime)} IST @ ${formatPrice(trade.entryPrice)}`,
+      `- **Exit:** ${formatIstTimestamp(trade.exitTime)} IST @ ${formatPrice(trade.exitPrice)}`,
       `- **PnL:** ${formatCurrency(trade.pnl)} (${formatPct(trade.pnlPct)}) | Fees: ${formatCurrency(trade.fee)} | Slippage: ${formatCurrency(trade.slippage)}`,
       `- **Entry Reason Logged:** ${trade.entryReason}`,
       `- **Exit Reason Logged:** ${trade.exitReason}`,
@@ -108,7 +108,7 @@ export function exportCommentsAsMarkdown(run: EngineRun, comments: ChartComment[
     const trade = c.tradeId ? run.trades.find((t) => t.id === c.tradeId) : undefined;
     const status = c.resolved ? 'RESOLVED' : 'OPEN';
     return [
-      `## ${idx + 1}. [${c.category.toUpperCase()} · ${status}] @ ${formatUtcTimestamp(c.time)} UTC`,
+      `## ${idx + 1}. [${c.category.toUpperCase()} · ${status}] @ ${formatIstTimestamp(c.time)} IST`,
       trade
         ? `- **Linked Trade:** ${trade.id} (${trade.side.toUpperCase()}, PnL ${formatCurrency(trade.pnl)})`
         : '',

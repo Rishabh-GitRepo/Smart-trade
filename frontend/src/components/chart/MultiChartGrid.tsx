@@ -114,7 +114,11 @@ function SecondaryPaneCell({
       socket.onmessage = (evt) => {
         if (disposed || typeof evt.data !== 'string') return;
         const parsed = parseBinanceCombinedWsFrame(evt.data);
-        if (parsed?.type === 'kline') {
+        if (
+          parsed?.type === 'kline' &&
+          parsed.symbol === pane.symbol &&
+          parsed.timeframe === pane.timeframe
+        ) {
           setBars((prev) =>
             upsertLiveBar(prev, {
               time: parsed.time,

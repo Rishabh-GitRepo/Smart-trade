@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { CandleBar } from '../types/engine';
-import { formatUtcTimestamp, toUnixMs } from './formatters';
+import {
+  formatIstChartTooltip,
+  formatIstTickMark,
+  formatIstTimestamp,
+  formatUtcTimestamp,
+  toUnixMs,
+} from './formatters';
 import {
   decideSeriesSyncMode,
   normalizeAndSortBars,
@@ -125,5 +131,17 @@ describe('marketStream utilities', () => {
 
     const cleared = decideSeriesSyncMode(appendNext.nextMeta, [], true);
     expect(cleared.mode).toBe('clear');
+  });
+
+  it('formats timestamps and chart ticks in IST (+05:30) deterministically', () => {
+    // 1735689600s = 2025-01-01 00:00:00 UTC -> 2025-01-01 05:30:00 IST
+    expect(formatIstTimestamp(1735689600)).toBe('2025-01-01 05:30');
+    expect(formatIstTimestamp(1735689600000)).toBe('2025-01-01 05:30');
+    expect(formatIstChartTooltip(1735689600)).toBe('2025-01-01 05:30 IST');
+    // 2025-01-01 19:15:00 UTC -> 2025-01-02 00:45:00 IST (date rollover)
+    expect(formatIstTimestamp(1735758900)).toBe('2025-01-02 00:45');
+    expect(formatIstTickMark(1735758900, 3)).toBe('00:45');
+    expect(formatIstTickMark(1735758900, 2)).toBe('02 Jan');
+    expect(formatIstTickMark(1735758900, 0)).toBe('2025');
   });
 });

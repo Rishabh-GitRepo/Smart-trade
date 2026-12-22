@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ClipboardCheck, Copy, MessageSquarePlus, X } from 'lucide-react';
 import { buildEngineDiagnosticPrompt } from '../../services/commentStorage';
 import type { CommentCategory, EngineRun } from '../../types/engine';
-import { formatPrice, formatUtcTimestamp } from '../../utils/formatters';
+import { formatIstTimestamp, formatPrice } from '../../utils/formatters';
 
 interface CommentComposerModalProps {
   run: EngineRun;
@@ -98,7 +98,7 @@ export function CommentComposerModal({
             <span>
               Candle:{' '}
               <strong className="font-mono text-slate-100">
-                {formatUtcTimestamp(target.time)}
+                {formatIstTimestamp(target.time)} IST
               </strong>
               {(target.price ?? bar?.close) !== undefined && (
                 <>

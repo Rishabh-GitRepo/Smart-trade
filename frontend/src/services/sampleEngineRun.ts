@@ -373,3 +373,239 @@ export function createSampleEngineRun(): {
 
   return { run, starterComments };
 }
+
+/**
+ * Evaluates strictly causal EMA(20)/EMA(50) + RSI(14) signals over a full
+ * historical candle series so Strategy Engine supports 1,000+ live Binance bars
+ * and any timeframe (`1m`, `5m`, `15m`, `1h`, `4h`, `1d`) without look-ahead bias.
+ */
+export function buildCausalEngineRunFromBars(params: {
+  symbol: string;
+  timeframe: string;
+  bars: CandleBar[];
+  initialCapital?: number;
+  strategyName?: string;
+  engineVersion?: string;
+  runId?: string;
+}): EngineRun {
+  const {
+    symbol,
+    timeframe,
+    bars,
+    initialCapital = 100_000,
+    strategyName = 'Momentum EMA Cross + RSI',
+    engineVersion = 'Causal Engine',
+    runId = `live-${symbol.toLowerCase()}-${timeframe}`,
+  } = params;
+
+  if (bars.length === 0) {
+    return {
+      runId,
+      engineVersion,
+      strategyName,
+      symbol,
+      timeframe,
+      initialCapital,
+      bars: [],
+      indicators: [],
+      trades: [],
+      skippedSignals: [],
+      equityCurve: [],
+    };
+  }
+
+  const ema20 = computeEma(bars, 20);
+  const ema50 = computeEma(bars, 50);
+  const rsi14 = computeRsi(bars, 14);
+
+  const trades: TradeRecord[] = [];
+  const skippedSignals: SkippedSignal[] = [];
+
+  interface OpenPos {
+    side: 'long' | 'short';
+    entryIdx: number;
+    entryPrice: number;
+    stopLoss: number;
+    takeProfit: number;
+    qty: number;
+    mae: number;
+    mfe: number;
+    entryReason: string;
+    evidence: TradeRecord['evidence'];
+  }
+
+  let open: OpenPos | null = null;
+  let tradeSeq = 1;
+  let skipSeq = 1;
+
+  for (let i = 51; i < bars.length; i += 1) {
+    const bar = bars[i];
+    const prevE20 = ema20[i - 1].value;
+    const prevE50 = ema50[i - 1].value;
+    const currE20 = ema20[i].value;
+    const currE50 = ema50[i].value;
+    const currRsi = rsi14[i].value;
+
+    const crossedBull = prevE20 <= prevE50 && currE20 > currE50;
+    const crossedBear = prevE20 >= prevE50 && currE20 < currE50;
+
+    if (open) {
+      const unrealMove = open.side === 'long' ? bar.low - open.entryPrice : open.entryPrice - bar.high;
+      const favMove = open.side === 'long' ? bar.high - open.entryPrice : open.entryPrice - bar.low;
+      open.mae = Math.min(open.mae, Number((unrealMove * open.qty).toFixed(2)));
+      open.mfe = Math.max(open.mfe, Number((favMove * open.qty).toFixed(2)));
+
+      if ((open.side === 'long' && crossedBull) || (open.side === 'short' && crossedBear)) {
+        skippedSignals.push({
+          id: `SKIP-${String(skipSeq++).padStart(3, '0')}`,
+          time: bar.time,
+          side: open.side,
+          reason: `Already holding ${open.side.toUpperCase()} position; pyramiding disabled.`,
+          ruleBlockedBy: 'PositionSizer.noPyramiding',
+        });
+      }
+
+      let exitPrice: number | null = null;
+      let exitReason = '';
+
+      if (open.side === 'long') {
+        if (bar.low <= open.stopLoss) {
+          exitPrice = open.stopLoss;
+          exitReason = 'Protective stop-loss (-1.2%) hit intrabar.';
+        } else if (bar.high >= open.takeProfit) {
+          exitPrice = open.takeProfit;
+          exitReason = 'Take-profit target (+2.4%, 2.0R) achieved.';
+        } else if (crossedBear) {
+          exitPrice = bar.close;
+          exitReason = 'EMA(20) crossed below EMA(50) trend exit.';
+        }
+      } else {
+        if (bar.high >= open.stopLoss) {
+          exitPrice = open.stopLoss;
+          exitReason = 'Protective stop-loss (-1.2%) hit intrabar.';
+        } else if (bar.low <= open.takeProfit) {
+          exitPrice = open.takeProfit;
+          exitReason = 'Take-profit target (+2.4%, 2.0R) achieved.';
+        } else if (crossedBull) {
+          exitPrice = bar.close;
+          exitReason = 'EMA(20) crossed above EMA(50) trend exit.';
+        }
+      }
+
+      if (exitPrice !== null) {
+        const grossPnl =
+          open.side === 'long'
+            ? (exitPrice - open.entryPrice) * open.qty
+            : (open.entryPrice - exitPrice) * open.qty;
+        const notional = open.entryPrice * open.qty;
+        const fee = Number((notional * 0.0008).toFixed(2));
+        const slippage = Number((notional * 0.0003).toFixed(2));
+        const pnl = Number((grossPnl - fee - slippage).toFixed(2));
+        const pnlPct = Number(((pnl / Math.max(notional, 1)) * 100).toFixed(2));
+
+        trades.push({
+          id: `T-${String(tradeSeq++).padStart(3, '0')}`,
+          side: open.side,
+          entryTime: bars[open.entryIdx].time,
+          entryPrice: Number(open.entryPrice.toFixed(4)),
+          exitTime: bar.time,
+          exitPrice: Number(exitPrice.toFixed(4)),
+          qty: open.qty,
+          fee,
+          slippage,
+          pnl,
+          pnlPct,
+          mae: open.mae,
+          mfe: open.mfe,
+          stopLoss: Number(open.stopLoss.toFixed(4)),
+          takeProfit: Number(open.takeProfit.toFixed(4)),
+          entryReason: open.entryReason,
+          exitReason,
+          researchBasis: `${strategyName} (${symbol} ${timeframe})`,
+          evidence: open.evidence,
+          tags: [timeframe, open.side, pnl >= 0 ? 'winner' : 'loser'],
+        });
+        open = null;
+      }
+      continue;
+    }
+
+    if (i >= bars.length - 2) continue;
+
+    if (crossedBull && currRsi >= 46) {
+      const entryPrice = bar.close;
+      const qty = Number(((initialCapital * 0.25) / Math.max(entryPrice, 0.0001)).toFixed(4));
+      open = {
+        side: 'long',
+        entryIdx: i,
+        entryPrice,
+        stopLoss: entryPrice * 0.988,
+        takeProfit: entryPrice * 1.024,
+        qty,
+        mae: 0,
+        mfe: 0,
+        entryReason: `EMA(20) crossed above EMA(50) (${currE20} > ${currE50}) with RSI(14) at ${currRsi}.`,
+        evidence: [
+          { label: 'EMA(20) > EMA(50)', value: `${currE20} > ${currE50}`, passed: true },
+          { label: 'RSI(14) >= 46', value: `${currRsi}`, passed: true },
+          { label: 'Candle Close Confirmed', value: 'True', passed: true },
+        ],
+      };
+    } else if (crossedBear && currRsi <= 54) {
+      const entryPrice = bar.close;
+      const qty = Number(((initialCapital * 0.25) / Math.max(entryPrice, 0.0001)).toFixed(4));
+      open = {
+        side: 'short',
+        entryIdx: i,
+        entryPrice,
+        stopLoss: entryPrice * 1.012,
+        takeProfit: entryPrice * 0.976,
+        qty,
+        mae: 0,
+        mfe: 0,
+        entryReason: `EMA(20) crossed below EMA(50) (${currE20} < ${currE50}) with RSI(14) at ${currRsi}.`,
+        evidence: [
+          { label: 'EMA(20) < EMA(50)', value: `${currE20} < ${currE50}`, passed: true },
+          { label: 'RSI(14) <= 54', value: `${currRsi}`, passed: true },
+          { label: 'Candle Close Confirmed', value: 'True', passed: true },
+        ],
+      };
+    }
+  }
+
+  const pnlByExit = new Map<number, number>();
+  for (const t of trades) {
+    pnlByExit.set(t.exitTime, (pnlByExit.get(t.exitTime) ?? 0) + t.pnl);
+  }
+
+  let equity = initialCapital;
+  let peak = initialCapital;
+  const equityCurve: EquityPoint[] = bars.map((bar) => {
+    equity += pnlByExit.get(bar.time) ?? 0;
+    if (equity > peak) peak = equity;
+    const drawdownPct = peak > 0 ? ((equity - peak) / peak) * 100 : 0;
+    return {
+      time: bar.time,
+      equity: Number(equity.toFixed(2)),
+      drawdownPct: Number(drawdownPct.toFixed(2)),
+    };
+  });
+
+  return {
+    runId,
+    engineVersion,
+    strategyName: `${strategyName} (${timeframe})`,
+    symbol,
+    timeframe,
+    initialCapital,
+    bars,
+    indicators: [
+      { id: 'ema20', name: 'EMA 20', color: '#38bdf8', pane: 'price', points: ema20 },
+      { id: 'ema50', name: 'EMA 50', color: '#f59e0b', pane: 'price', points: ema50 },
+      { id: 'rsi14', name: 'RSI 14', color: '#a855f7', pane: 'sub', points: rsi14 },
+    ],
+    trades,
+    skippedSignals,
+    equityCurve,
+  };
+}

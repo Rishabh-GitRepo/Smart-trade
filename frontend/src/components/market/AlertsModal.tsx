@@ -8,7 +8,7 @@ import {
   type AlertsStoreState,
   type PriceAlertRule,
 } from '../../utils/alertsEngine';
-import { formatPrice, formatUtcTimestamp } from '../../utils/formatters';
+import { formatIstTimestamp, formatPrice } from '../../utils/formatters';
 
 interface AlertsModalProps {
   symbol: string;
@@ -308,7 +308,7 @@ export function AlertsModal({
                       </div>
                     </div>
                     <span className="font-mono text-[10px] text-[#787b86] shrink-0">
-                      {formatUtcTimestamp(Math.floor(Date.parse(l.triggeredAtIso) / 1000))} UTC
+                      {formatIstTimestamp(Math.floor(Date.parse(l.triggeredAtIso) / 1000))} IST
                     </span>
                   </div>
                 ))

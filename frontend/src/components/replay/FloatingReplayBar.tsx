@@ -9,7 +9,7 @@ import {
   StepForward,
 } from 'lucide-react';
 import type { CandleBar, ReplayState } from '../../types/engine';
-import { formatUtcTimestamp } from '../../utils/formatters';
+import { formatIstTimestamp } from '../../utils/formatters';
 
 interface FloatingReplayBarProps {
   replay: ReplayState;
@@ -130,7 +130,7 @@ export function FloatingReplayBar({
         />
         {currentBar && (
           <span className="font-mono text-[var(--tv-text-muted)] tabular-nums whitespace-nowrap hidden sm:inline">
-            {formatUtcTimestamp(currentBar.time)} UTC
+            {formatIstTimestamp(currentBar.time)} IST
           </span>
         )}
         <button

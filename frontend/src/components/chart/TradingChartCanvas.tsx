@@ -62,7 +62,12 @@ import {
   type DrawingAnchor,
   type DrawingToolType,
 } from '../../utils/drawings';
-import { formatPrice, formatUtcTimestamp } from '../../utils/formatters';
+import {
+  formatIstChartTooltip,
+  formatIstTickMark,
+  formatIstTimestamp,
+  formatPrice,
+} from '../../utils/formatters';
 import { DrawingsPrimitive } from './drawingPrimitive';
 import { FvgBoxesPrimitive, KillzoneBandsPrimitive } from './ictPrimitives';
 
@@ -379,6 +384,9 @@ export function TradingChartCanvas({
         autoScale: true,
         scaleMargins: { top: 0.08, bottom: 0.14 },
       },
+      localization: {
+        timeFormatter: formatIstChartTooltip,
+      },
       timeScale: {
         borderColor: isLight ? '#e0e3eb' : '#2a2e39',
         timeVisible: true,
@@ -386,6 +394,8 @@ export function TradingChartCanvas({
         barSpacing: 9,
         minBarSpacing: 3,
         rightOffset: 4,
+        tickMarkFormatter: (time: Time, tickMarkType: number) =>
+          formatIstTickMark(time, tickMarkType),
       },
       width: el.clientWidth,
       height: el.clientHeight,
@@ -1279,7 +1289,7 @@ export function TradingChartCanvas({
             </span>
           )}
           <span className="text-[#787b86] font-mono hidden sm:inline">
-            {formatUtcTimestamp(activeBar.time)}
+            {formatIstTimestamp(activeBar.time)} IST
           </span>
           <span className="text-[#787b86] tabular-nums">
             O{' '}

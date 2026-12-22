@@ -18,7 +18,7 @@ import {
   formatCurrency,
   formatPct,
   formatPrice,
-  formatUtcTimestamp,
+  formatIstTimestamp,
 } from '../../utils/formatters';
 import { EquityCurveChart } from '../chart/EquityCurveChart';
 
@@ -224,7 +224,7 @@ export function StrategyTesterPanel({
                       <td className="px-3 py-2 font-mono text-[11px] text-slate-300 whitespace-nowrap">
                         {formatPrice(t.entryPrice)} → {formatPrice(t.exitPrice)}
                         <div className="text-[10px] text-slate-500">
-                          {formatUtcTimestamp(t.entryTime)}
+                          {formatIstTimestamp(t.entryTime)} IST
                         </div>
                       </td>
                       <td
@@ -273,7 +273,7 @@ export function StrategyTesterPanel({
                         {c.category}
                       </span>
                       <span className="font-mono text-sky-400">
-                        {formatUtcTimestamp(c.time)}
+                        {formatIstTimestamp(c.time)} IST
                       </span>
                       {c.tradeId && (
                         <span className="font-mono text-slate-400">· {c.tradeId}</span>
@@ -331,7 +331,7 @@ export function StrategyTesterPanel({
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-slate-200 font-semibold">{s.id}</span>
                       <span className="font-mono text-sky-400">
-                        {formatUtcTimestamp(s.time)}
+                        {formatIstTimestamp(s.time)} IST
                       </span>
                       <span className="px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300 text-[10px] uppercase">
                         {s.side} blocked

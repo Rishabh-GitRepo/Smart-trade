@@ -84,11 +84,13 @@ export function StrategyEngineWorkspace({
   const {
     run,
     comments,
+    loadingMarketRun,
     loadError,
     selectedTradeId,
     setSelectedTradeId,
     commentTarget,
     setCommentTarget,
+    switchTimeframe,
     loadRunFromFile,
     resetToDemoRun,
     addComment,
@@ -227,6 +229,7 @@ export function StrategyEngineWorkspace({
         onSelectWorkspace={onSelectWorkspace}
         symbol={run.symbol}
         timeframe={run.timeframe}
+        onSelectTimeframe={switchTimeframe}
         chartStyle={chartStyle}
         onChangeChartStyle={onChangeChartStyle}
         chartTheme={chartTheme}
@@ -237,11 +240,6 @@ export function StrategyEngineWorkspace({
         backendHealth={backendHealth}
         authSession={authSession}
         onOpenAuth={onOpenAuth}
-        leftSlot={
-          <span className="px-2 py-0.5 rounded bg-[var(--tv-bg-elevated)] border border-[var(--tv-border)] text-[10px] font-mono text-[#2962ff]">
-            {run.engineVersion}
-          </span>
-        }
         rightSlot={
           <>
             <button
@@ -380,6 +378,7 @@ export function StrategyEngineWorkspace({
               chartTheme={chartTheme}
               symbolLabel={run.symbol}
               timeframeLabel={`${run.timeframe} · ${run.strategyName}`}
+              isLoading={loadingMarketRun}
               isFullscreen={isFullscreen}
               onToggleFullscreen={onToggleFullscreen}
               drawings={drawings}

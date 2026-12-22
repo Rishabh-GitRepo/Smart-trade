@@ -21,7 +21,7 @@ import {
 import type { FeedMode, WsConnectionStatus } from '../../hooks/useLiveMarketFeed';
 import type { AuthSession, BackendHealth } from '../../services/apiClient';
 import type { EngineRun, ReplayState } from '../../types/engine';
-import { formatUtcTimestamp } from '../../utils/formatters';
+import { formatIstTimestamp } from '../../utils/formatters';
 import { SUPPORTED_TIMEFRAMES, type SupportedTimeframe } from '../../utils/marketStream';
 
 interface TopToolbarProps {
@@ -373,7 +373,7 @@ export function TopToolbar({
           />
           {currentBar && (
             <span className="font-mono text-slate-300 whitespace-nowrap">
-              {formatUtcTimestamp(currentBar.time)} UTC
+              {formatIstTimestamp(currentBar.time)} IST
             </span>
           )}
         </div>
