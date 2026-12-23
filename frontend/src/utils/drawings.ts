@@ -1,5 +1,7 @@
 export type DrawingToolType =
   | 'cursor'
+  | 'long_position'
+  | 'short_position'
   | 'trendline'
   | 'fib'
   | 'polyline'
@@ -52,12 +54,23 @@ export interface RangeDrawing {
   text: string;
 }
 
+export interface PositionBoxDrawing {
+  id: string;
+  type: 'long_position' | 'short_position';
+  entry: DrawingAnchor;
+  endTime: number;
+  stopLoss: number;
+  takeProfit: number;
+  color: string;
+}
+
 export type ChartDrawing =
   | HorizontalDrawing
   | TrendlineDrawing
   | FibDrawing
   | PolylineDrawing
-  | RangeDrawing;
+  | RangeDrawing
+  | PositionBoxDrawing;
 
 export interface FibLevelLine {
   ratio: number;
@@ -142,6 +155,14 @@ function isValidDrawing(val: unknown): val is ChartDrawing {
       typeof d.text === 'string'
     );
   }
+  if (d.type === 'long_position' || d.type === 'short_position') {
+    return (
+      isFiniteAnchor(d.entry) &&
+      Number.isFinite(d.endTime) &&
+      Number.isFinite(d.stopLoss) &&
+      Number.isFinite(d.takeProfit)
+    );
+  }
   return false;
 }
 
@@ -158,8 +179,28 @@ export function updateDrawingHandle(
       ? { ...drawing, start: nextAnchor }
       : { ...drawing, end: nextAnchor };
   }
-  const points = drawing.points.map((pt, idx) => (idx === handleIndex ? nextAnchor : pt));
-  return { ...drawing, points };
+  if (drawing.type === 'long_position' || drawing.type === 'short_position') {
+    if (handleIndex === 0) {
+      return { ...drawing, entry: nextAnchor };
+    }
+    if (handleIndex === 1) {
+      return {
+        ...drawing,
+        endTime: Math.max(drawing.entry.time, nextAnchor.time),
+        takeProfit: nextAnchor.price,
+      };
+    }
+    return {
+      ...drawing,
+      endTime: Math.max(drawing.entry.time, nextAnchor.time),
+      stopLoss: nextAnchor.price,
+    };
+  }
+  if (drawing.type === 'polyline') {
+    const points = drawing.points.map((pt, idx) => (idx === handleIndex ? nextAnchor : pt));
+    return { ...drawing, points };
+  }
+  return drawing;
 }
 
 export function loadDrawings(scopeKey: string): ChartDrawing[] {

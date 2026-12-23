@@ -4,6 +4,9 @@ import { IndicatorConfigModal } from './components/chart/IndicatorConfigModal';
 import type { ActiveWorkspace } from './components/layout/WorkspaceHeader';
 import {
   fetchBackendHealth,
+  loadAuthSession,
+  refreshAuthSession,
+  saveAuthSession,
   type AuthSession,
   type BackendHealth,
 } from './services/apiClient';
@@ -46,7 +49,7 @@ const StrategyEngineWorkspace = lazy(() =>
 export function App() {
   const [activeWorkspace, setActiveWorkspace] = useState<ActiveWorkspace>('trading');
   const [backendHealth, setBackendHealth] = useState<BackendHealth>({ status: 'OFFLINE' });
-  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [authSession, setAuthSession] = useState<AuthSession | null>(() => loadAuthSession());
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -93,6 +96,30 @@ export function App() {
   useEffect(() => {
     saveChartStyle(chartStyle);
   }, [chartStyle]);
+
+  useEffect(() => {
+    saveAuthSession(authSession);
+  }, [authSession]);
+
+  // Silently refresh persisted session on startup so refreshing keeps the user logged in.
+  useEffect(() => {
+    const saved = loadAuthSession();
+    if (!saved?.refreshToken) return;
+    let active = true;
+    void refreshAuthSession(saved.refreshToken)
+      .then((refreshed) => {
+        if (active) setAuthSession(refreshed);
+      })
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : '';
+        if (active && /401|403|invalid|expired|revoked/i.test(msg)) {
+          setAuthSession(null);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     saveChartTheme(chartTheme);

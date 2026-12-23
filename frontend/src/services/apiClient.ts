@@ -533,6 +533,47 @@ export function logoutAccount(accessToken: string, refreshToken: string): Promis
   });
 }
 
+export function refreshAuthSession(refreshToken: string): Promise<AuthSession> {
+  return requestJson<AuthSession>('/api/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken }),
+  });
+}
+
+const AUTH_SESSION_STORAGE_KEY = 'tih_auth_session_v1';
+
+export function loadAuthSession(): AuthSession | null {
+  try {
+    const raw = localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthSession;
+    if (
+      parsed &&
+      typeof parsed.accessToken === 'string' &&
+      typeof parsed.refreshToken === 'string' &&
+      parsed.user &&
+      typeof parsed.user.email === 'string'
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAuthSession(session: AuthSession | null): void {
+  try {
+    if (!session) {
+      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    } else {
+      localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session));
+    }
+  } catch {
+    // Ignore storage quota / privacy errors.
+  }
+}
+
 export function fetchMarketSymbols(
   accessToken: string,
   exchange = 'binance_perp',

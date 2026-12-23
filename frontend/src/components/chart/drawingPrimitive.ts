@@ -95,12 +95,26 @@ interface RenderedRange {
   selected: boolean;
 }
 
+interface RenderedPositionBox {
+  kind: 'position_box';
+  id: string;
+  side: 'long' | 'short';
+  x1: number;
+  x2: number;
+  yEntry: number;
+  ySl: number;
+  yTp: number;
+  rrLabel: string;
+  selected: boolean;
+}
+
 type RenderedShape =
   | RenderedHLine
   | RenderedTrendline
   | RenderedFib
   | RenderedPolyline
-  | RenderedRange;
+  | RenderedRange
+  | RenderedPositionBox;
 
 const XABCD_LABELS = ['X', 'A', 'B', 'C', 'D'];
 
@@ -317,6 +331,57 @@ class DrawingsPaneRenderer implements IPrimitivePaneRenderer {
             drawHandle(ctx, shape.x1, shape.y1, shape.color, shape.selected, this.isLight);
             drawHandle(ctx, shape.x2, shape.y2, shape.color, shape.selected, this.isLight);
           }
+        } else if (shape.kind === 'position_box') {
+          const left = Math.min(shape.x1, shape.x2);
+          const right = Math.max(left + 48, Math.max(shape.x1, shape.x2));
+
+          // Profit zone (green)
+          const tpTop = Math.min(shape.yEntry, shape.yTp);
+          const tpH = Math.max(2, Math.abs(shape.yTp - shape.yEntry));
+          ctx.fillStyle = shape.selected ? 'rgba(8, 153, 129, 0.28)' : 'rgba(8, 153, 129, 0.18)';
+          ctx.fillRect(left, tpTop, right - left, tpH);
+          ctx.strokeStyle = shape.selected ? '#089981' : 'rgba(8, 153, 129, 0.72)';
+          ctx.lineWidth = shape.selected ? 1.5 : 1;
+          ctx.strokeRect(left, tpTop, right - left, tpH);
+
+          // Stop zone (red)
+          const slTop = Math.min(shape.yEntry, shape.ySl);
+          const slH = Math.max(2, Math.abs(shape.ySl - shape.yEntry));
+          ctx.fillStyle = shape.selected ? 'rgba(242, 54, 69, 0.28)' : 'rgba(242, 54, 69, 0.18)';
+          ctx.fillRect(left, slTop, right - left, slH);
+          ctx.strokeStyle = shape.selected ? '#f23645' : 'rgba(242, 54, 69, 0.72)';
+          ctx.lineWidth = shape.selected ? 1.5 : 1;
+          ctx.strokeRect(left, slTop, right - left, slH);
+
+          // Entry baseline
+          ctx.strokeStyle = this.isLight ? '#131722' : '#d1d4dc';
+          ctx.lineWidth = shape.selected ? 1.6 : 1.1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(left, shape.yEntry);
+          ctx.lineTo(right, shape.yEntry);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Compact R:R badge when selected
+          if (shape.selected) {
+            const label = `${shape.side === 'long' ? 'LONG' : 'SHORT'} · ${shape.rrLabel}`;
+            const badgeW = Math.max(76, ctx.measureText(label).width + 12);
+            const badgeX = Math.max(4, Math.min(width - badgeW - 4, (left + right) / 2 - badgeW / 2));
+            const topEdge = Math.min(tpTop, slTop);
+            const badgeY = Math.max(4, topEdge - 20);
+            ctx.fillStyle = this.isLight ? '#ffffff' : '#131722';
+            ctx.fillRect(badgeX, badgeY, badgeW, 16);
+            ctx.strokeStyle = '#2962ff';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(badgeX, badgeY, badgeW, 16);
+            ctx.fillStyle = this.isLight ? '#131722' : '#e2e8f0';
+            ctx.fillText(label, badgeX + 6, badgeY + 11.5);
+          }
+
+          drawHandle(ctx, left, shape.yEntry, '#2962ff', shape.selected, this.isLight);
+          drawHandle(ctx, right, shape.yTp, '#089981', shape.selected, this.isLight);
+          drawHandle(ctx, right, shape.ySl, '#f23645', shape.selected, this.isLight);
         }
       }
 
@@ -421,6 +486,22 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
             handles.push({ drawingId: d.id, handleIndex: idx, x, y });
           }
         });
+      } else if (d.type === 'long_position' || d.type === 'short_position') {
+        const x1 = timeScale.timeToCoordinate(d.entry.time as Time);
+        const rawX2 = timeScale.timeToCoordinate(d.endTime as Time);
+        const yEntry = series.priceToCoordinate(d.entry.price);
+        const yTp = series.priceToCoordinate(d.takeProfit);
+        const ySl = series.priceToCoordinate(d.stopLoss);
+        if (x1 !== null && yEntry !== null) {
+          handles.push({ drawingId: d.id, handleIndex: 0, x: x1, y: yEntry });
+        }
+        const right = x1 !== null && rawX2 !== null ? Math.max(x1 + 48, Math.max(x1, rawX2)) : rawX2;
+        if (right !== null && yTp !== null) {
+          handles.push({ drawingId: d.id, handleIndex: 1, x: right, y: yTp });
+        }
+        if (right !== null && ySl !== null) {
+          handles.push({ drawingId: d.id, handleIndex: 2, x: right, y: ySl });
+        }
       }
     }
     return handles;
@@ -472,6 +553,19 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
           x >= left - threshold &&
           x <= right + threshold &&
           y >= topY - 24 &&
+          y <= bottomY + threshold
+        ) {
+          return s.id;
+        }
+      } else if (s.kind === 'position_box') {
+        const left = Math.min(s.x1, s.x2);
+        const right = Math.max(left + 48, Math.max(s.x1, s.x2));
+        const topY = Math.min(s.yEntry, s.ySl, s.yTp);
+        const bottomY = Math.max(s.yEntry, s.ySl, s.yTp);
+        if (
+          x >= left - threshold &&
+          x <= right + threshold &&
+          y >= topY - 20 &&
           y <= bottomY + threshold
         ) {
           return s.id;
@@ -592,6 +686,29 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
           color: d.color,
           text: d.text,
           metricLabel: buildRangeMetric(d.start, d.end),
+          selected,
+        });
+      } else if (d.type === 'long_position' || d.type === 'short_position') {
+        const x1 = resolveX(d.entry.time);
+        const rawX2 = resolveX(d.endTime);
+        const yEntry = resolveY(d.entry.price);
+        const ySl = resolveY(d.stopLoss);
+        const yTp = resolveY(d.takeProfit);
+        if (x1 === null || yEntry === null || ySl === null || yTp === null) continue;
+        const x2 = rawX2 !== null ? Math.max(x1 + 48, rawX2) : x1 + 120;
+        const risk = Math.abs(d.entry.price - d.stopLoss);
+        const reward = Math.abs(d.takeProfit - d.entry.price);
+        const rr = risk > 0 ? (reward / risk).toFixed(2) : '—';
+        out.push({
+          kind: 'position_box',
+          id: d.id,
+          side: d.type === 'long_position' ? 'long' : 'short',
+          x1,
+          x2,
+          yEntry,
+          ySl,
+          yTp,
+          rrLabel: `1:${rr} R:R`,
           selected,
         });
       }

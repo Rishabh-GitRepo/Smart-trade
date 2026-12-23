@@ -1,5 +1,7 @@
 import {
   AlignJustify,
+  ArrowDownFromLine,
+  ArrowUpFromLine,
   Crosshair,
   Minus,
   Share2,
@@ -27,8 +29,21 @@ const TOOLS: Array<{
   id: DrawingToolType;
   label: string;
   Icon: typeof Crosshair;
+  accent?: string;
 }> = [
   { id: 'cursor', label: 'Crosshair / Select & Drag Handles', Icon: Crosshair },
+  {
+    id: 'long_position',
+    label: 'Long Position / Buy Area Maker (1 click, drag handles)',
+    Icon: ArrowUpFromLine,
+    accent: 'text-[#089981]',
+  },
+  {
+    id: 'short_position',
+    label: 'Short Position / Sell Area Maker (1 click, drag handles)',
+    Icon: ArrowDownFromLine,
+    accent: 'text-[#f23645]',
+  },
   { id: 'trendline', label: 'Trend Line (Click-drag or 2 clicks)', Icon: TrendingUp },
   { id: 'fib', label: 'Fib Retracement / Levels (Click-drag or 2 clicks)', Icon: AlignJustify },
   { id: 'polyline', label: '5-Point XABCD / Polyline (Click 5 nodes)', Icon: Share2 },
@@ -49,7 +64,7 @@ export function DrawingToolbar({
 }: DrawingToolbarProps) {
   return (
     <div className="w-11 shrink-0 border-r border-[var(--tv-border)] bg-[var(--tv-bg-panel)] py-2 flex flex-col items-center gap-1.5 select-none">
-      {TOOLS.map(({ id, label, Icon }) => {
+      {TOOLS.map(({ id, label, Icon, accent }) => {
         const active = activeTool === id;
         const isCursorActive = id === 'cursor' && active;
         return (
@@ -65,7 +80,7 @@ export function DrawingToolbar({
                 ? 'rounded-lg bg-[var(--tv-bg-hover)] border-[var(--tv-border)] text-[var(--tv-text-primary)] shadow-sm'
                 : active
                   ? 'rounded-md bg-[#2962ff]/15 border-[#2962ff]/70 text-[#2962ff]'
-                  : 'rounded-md bg-transparent border-transparent text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)] hover:bg-[var(--tv-bg-elevated)] hover:border-[var(--tv-border)]'
+                  : `rounded-md bg-transparent border-transparent ${accent ?? 'text-[var(--tv-text-muted)]'} hover:text-[var(--tv-text-primary)] hover:bg-[var(--tv-bg-elevated)] hover:border-[var(--tv-border)]`
             }`}
           >
             <Icon className="w-4 h-4" />

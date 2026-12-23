@@ -202,7 +202,7 @@ export function PaperOrderTicket({
 
   useEffect(() => {
     if (!onChangeOrderPreview) return;
-    if (refPrice <= 0 || !Number.isFinite(qty) || qty <= 0) {
+    if (!authenticated || refPrice <= 0 || !Number.isFinite(qty) || qty <= 0) {
       onChangeOrderPreview(null);
       return;
     }
@@ -218,6 +218,7 @@ export function PaperOrderTicket({
       capitalPct: Number.isFinite(capitalPct) ? capitalPct : undefined,
     });
   }, [
+    authenticated,
     onChangeOrderPreview,
     side,
     refPrice,

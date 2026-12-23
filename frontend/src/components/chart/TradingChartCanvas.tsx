@@ -795,6 +795,36 @@ export function TradingChartCanvas({
           return;
         }
 
+        if (curTool === 'long_position' || curTool === 'short_position') {
+          const allBars = latestRef.current.bars;
+          const clickedIdx = allBars.findIndex((b) => b.time === ts);
+          const barStepSec =
+            allBars.length >= 2
+              ? Math.max(60, allBars[allBars.length - 1].time - allBars[allBars.length - 2].time)
+              : 900;
+          const lastBarTime = allBars.length > 0 ? allBars[allBars.length - 1].time : ts;
+          const targetIdx = clickedIdx >= 0 ? Math.min(allBars.length - 1, clickedIdx + 18) : -1;
+          const endTime =
+            targetIdx >= 0 && allBars[targetIdx].time > ts
+              ? allBars[targetIdx].time
+              : Math.min(lastBarTime, ts + barStepSec * 12);
+          const isLong = curTool === 'long_position';
+          const sl = isLong ? clickedPrice * 0.99 : clickedPrice * 1.01;
+          const tp = isLong ? clickedPrice * 1.02 : clickedPrice * 0.98;
+          const newDrawing: ChartDrawing = {
+            id: createDrawingId(isLong ? 'longpos' : 'shortpos'),
+            type: curTool,
+            entry: { time: ts, price: clickedPrice },
+            endTime: endTime > ts ? endTime : ts,
+            stopLoss: Number(sl.toFixed(4)),
+            takeProfit: Number(tp.toFixed(4)),
+            color: isLong ? '#089981' : '#f23645',
+          };
+          addDrawing(newDrawing);
+          latestRef.current.onSelectDrawing?.(newDrawing.id);
+          return;
+        }
+
         if (curTool === 'polyline') {
           const nextPts = [...pendingPolylineRef.current, { time: ts, price: clickedPrice }];
           if (nextPts.length < 5) {
@@ -1360,7 +1390,11 @@ export function TradingChartCanvas({
                 ? `Click node ${pendingPointCount + 1} of 5 for Polyline (Esc to cancel)`
                 : hasPendingAnchor
                   ? 'Click 2nd point to finish drawing (Esc to cancel)'
-                  : `Click & drag or 2-click for ${
+                  : activeTool === 'long_position'
+                    ? 'Click any candle to place a Buy / Long Area (drag Entry, TP, SL handles)'
+                    : activeTool === 'short_position'
+                      ? 'Click any candle to place a Sell / Short Area (drag Entry, TP, SL handles)'
+                      : `Click & drag or 2-click for ${
                       activeTool === 'fib'
                         ? 'Fib Retracement'
                         : activeTool === 'range'
