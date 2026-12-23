@@ -19,7 +19,7 @@ import { RiskSettingsModal } from '../components/risk/RiskSettingsModal';
 import { useDrawingTools } from '../hooks/useDrawingTools';
 import { useLiveMarketFeed } from '../hooks/useLiveMarketFeed';
 import { usePaperTrading } from '../hooks/usePaperTrading';
-import type { AuthSession, BackendHealth, JournalEntry } from '../services/apiClient';
+import type { AuthSession, BackendHealth, JournalEntry, PlacePaperOrderPayload } from '../services/apiClient';
 import {
   applyPanePatch,
   DEFAULT_MULTI_CHART_STATE,
@@ -173,6 +173,7 @@ export function TradingTerminalWorkspace({
     entry: number;
     sl?: number;
     tp?: number;
+    pendingOrder?: Omit<PlacePaperOrderPayload, 'accountId' | 'questionnaireId' | 'symbol' | 'side'>;
   } | null>(null);
 
   const drawingScope = useMemo(
@@ -555,7 +556,13 @@ export function TradingTerminalWorkspace({
                     active ? 'Triggered from Order Ticket' : 'Cleared by trader',
                   )
                 }
-                onSubmitOrder={paper.submitOrder}
+                onSubmitOrder={async (payload) => {
+                  const ok = await paper.submitOrder(payload);
+                  if (ok) {
+                    setBottomOpen(true);
+                  }
+                  return ok;
+                }}
                 onSyncMarkPrice={(sym, price) => paper.evaluateMarkPrice(sym, price)}
                 onChangeOrderPreview={setOrderPreview}
               />
@@ -636,7 +643,31 @@ export function TradingTerminalWorkspace({
           initialTp={questionnaireDraft.tp}
           minRr={paper.riskStatus?.profile.minRiskRewardRatio ?? 1.5}
           currentSession={paper.riskStatus?.currentUtcSession ?? 'UTC'}
-          onSubmit={paper.submitQuestionnaire}
+          onSubmit={async (payload) => {
+            const saved = await paper.submitQuestionnaire(payload);
+            if (saved && questionnaireDraft.pendingOrder) {
+              const ord = questionnaireDraft.pendingOrder;
+              if (ord.orderType === 'MARKET' && questionnaireDraft.entry > 0) {
+                await paper.evaluateMarkPrice(liveFeed.selectedSymbol, questionnaireDraft.entry);
+              }
+              const ok = await paper.submitOrder({
+                symbol: liveFeed.selectedSymbol,
+                side: questionnaireDraft.side,
+                orderType: ord.orderType,
+                qty: ord.qty,
+                limitPrice: ord.limitPrice,
+                triggerPrice: ord.triggerPrice,
+                stopLoss: ord.stopLoss,
+                takeProfit: ord.takeProfit,
+                reduceOnly: ord.reduceOnly,
+                questionnaireId: saved.id,
+              });
+              if (ok) {
+                setBottomOpen(true);
+              }
+            }
+            return saved;
+          }}
           onClose={() => setQuestionnaireDraft(null)}
         />
       )}

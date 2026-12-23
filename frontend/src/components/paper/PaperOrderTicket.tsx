@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Calculator,
   ClipboardCheck,
+  Eye,
+  EyeOff,
   OctagonAlert,
   RefreshCw,
   Shield,
@@ -41,6 +43,7 @@ interface PaperOrderTicketProps {
     entry: number;
     sl?: number;
     tp?: number;
+    pendingOrder?: Omit<PlacePaperOrderPayload, 'accountId' | 'questionnaireId' | 'symbol' | 'side'>;
   }) => void;
   onQuickApproveQuestionnaire?: (
     payload: SubmitQuestionnairePayload,
@@ -84,6 +87,7 @@ export function PaperOrderTicket({
   const [stopPctStr, setStopPctStr] = useState('1');
   const [rrRatioStr, setRrRatioStr] = useState('2');
   const [autoSizeEnabled, setAutoSizeEnabled] = useState(true);
+  const [showChartPreview, setShowChartPreview] = useState(false);
   const [manualQtyStr, setManualQtyStr] = useState('0.05');
   const [manualSlStr, setManualSlStr] = useState('');
   const [manualTpStr, setManualTpStr] = useState('');
@@ -202,7 +206,7 @@ export function PaperOrderTicket({
 
   useEffect(() => {
     if (!onChangeOrderPreview) return;
-    if (!authenticated || refPrice <= 0 || !Number.isFinite(qty) || qty <= 0) {
+    if (!showChartPreview || !authenticated || refPrice <= 0 || !Number.isFinite(qty) || qty <= 0) {
       onChangeOrderPreview(null);
       return;
     }
@@ -218,6 +222,7 @@ export function PaperOrderTicket({
       capitalPct: Number.isFinite(capitalPct) ? capitalPct : undefined,
     });
   }, [
+    showChartPreview,
     authenticated,
     onChangeOrderPreview,
     side,
@@ -289,6 +294,15 @@ export function PaperOrderTicket({
           entry: refPrice,
           sl: stopLoss,
           tp: takeProfit,
+          pendingOrder: {
+            orderType,
+            qty,
+            limitPrice: orderType === 'LIMIT' ? refPrice : undefined,
+            triggerPrice: orderType === 'STOP' ? refPrice : undefined,
+            stopLoss,
+            takeProfit,
+            reduceOnly,
+          },
         });
         return;
       }
@@ -298,7 +312,7 @@ export function PaperOrderTicket({
       await onSyncMarkPrice(symbol, refPrice);
     }
 
-    await onSubmitOrder({
+    const ok = await onSubmitOrder({
       symbol,
       orderType,
       side,
@@ -310,6 +324,11 @@ export function PaperOrderTicket({
       reduceOnly,
       questionnaireId,
     });
+    if (ok) {
+      setShowChartPreview(false);
+      setInlineThesis('');
+      setInlineInvalidation('');
+    }
   };
 
   const canSubmit =
@@ -488,19 +507,36 @@ export function PaperOrderTicket({
           <div className="flex items-center justify-between text-[10px]">
             <span className="inline-flex items-center gap-1 font-semibold text-[var(--tv-text-secondary)]">
               <Calculator className="w-3 h-3 text-[#2962ff]" />
-              Capital &amp; Win/Loss Planner
+              Capital &amp; Win/Loss
             </span>
-            <button
-              type="button"
-              onClick={() => setAutoSizeEnabled((v) => !v)}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
-                autoSizeEnabled
-                  ? 'bg-[#2962ff]/15 border-[#2962ff]/50 text-[#2962ff]'
-                  : 'border-[var(--tv-border)] text-[var(--tv-text-muted)]'
-              }`}
-            >
-              {autoSizeEnabled ? 'Auto Calc ON' : 'Manual Mode'}
-            </button>
+            <div className="flex items-center gap-1">
+              {authenticated && (
+                <button
+                  type="button"
+                  onClick={() => setShowChartPreview((v) => !v)}
+                  title={showChartPreview ? 'Hide Order Preview box from chart' : 'Show Order Preview box on chart'}
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${
+                    showChartPreview
+                      ? 'bg-[#089981]/20 border-[#089981]/60 text-[#089981]'
+                      : 'border-[var(--tv-border)] text-[var(--tv-text-muted)] hover:text-[var(--tv-text-primary)]'
+                  }`}
+                >
+                  {showChartPreview ? <EyeOff className="w-2.5 h-2.5" /> : <Eye className="w-2.5 h-2.5" />}
+                  {showChartPreview ? 'Hide Box' : 'Preview'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setAutoSizeEnabled((v) => !v)}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                  autoSizeEnabled
+                    ? 'bg-[#2962ff]/15 border-[#2962ff]/50 text-[#2962ff]'
+                    : 'border-[var(--tv-border)] text-[var(--tv-text-muted)]'
+                }`}
+              >
+                {autoSizeEnabled ? 'Auto' : 'Manual'}
+              </button>
+            </div>
           </div>
 
           {/* Capital % slider & presets */}
